@@ -1,0 +1,358 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME_PATH})
+ try{
+ const page=await b.newPage({viewport:{width:390,height:840}})
+ page.setDefaultTimeout(4000)
+ const errors=[]
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)})
+ await page.route('http://panel.test/',route=>route.fulfill({contentType:'text/html',body:'<html></html>'}))
+ await page.route('http://panel.test/light_captain/captain-deviations.js*',route=>route.fulfill({contentType:'text/javascript',path:'custom_components/light_captain/frontend/captain-deviations.js'}))
+ await page.goto('http://panel.test/')
+ await page.setContent('<style>body{margin:0}</style><light-captain-panel></light-captain-panel>')
+ await page.addScriptTag({path:'custom_components/light_captain/panel.js'})
+ await page.evaluate(()=>{
+   const zones=[],states={
+    'sun.sun':{state:'above_horizon',attributes:{next_rising:new Date(Date.now()+3600000).toISOString(),next_setting:'unknown'}},
+    'light.sofa':{state:'on',attributes:{friendly_name:'Sofaecke',brightness:200,supported_color_modes:['rgb','color_temp']}},
+    'sensor.lux':{state:'70',attributes:{device_class:'illuminance',unit_of_measurement:'lx'}},
+    'binary_sensor.home':{state:'on',attributes:{device_class:'occupancy'}},
+    'person.visitor':{state:'not_home',attributes:{friendly_name:'Test Person'}},
+    'device_tracker.entry':{state:'home',attributes:{friendly_name:'Portable tracker'}},
+    'binary_sensor.gate':{state:'off',attributes:{device_class:'door'}},
+    'binary_sensor.d7':{state:'off',attributes:{device_class:'smoke'}},
+    'alarm_control_panel.central':{state:'disarmed',attributes:{}},
+    'sensor.w':{state:'12',attributes:{device_class:'power',unit_of_measurement:'W'}}
+   }
+   window.calls=[]
+   document.querySelector('light-captain-panel').hass={states,areas:{w:{area_id:'w',name:'Wohnzimmer'}},
+    entities:Object.fromEntries(Object.keys(states).map(id=>[id,{entity_id:id,area_id:'w',device_id:'test-device'}])),
+    callWS:async msg=>{
+     window.calls.push(structuredClone(msg))
+     if(msg.type==='light_captain/connect_v3')return [{plugin_id:'example_captain',plugin_version:'2.0',connect_version:'3.0',rooms:[{area_id:'w',conflicts:1,missing:0}],devices:1,capabilities:['room.occupancy'],status:'connected'}]
+     if(msg.type==='light_captain/connect_deviations')return [{signature:'0123456789abcdef',rule:'device.area',entity_id:'light.sofa',device_id:'test-device',area_id:'w',pause:true,accepted:msg.accepted===true,accepted_by:msg.accepted?'light_captain':null,sides:[{plugin_id:'light_captain',value:'w'},{plugin_id:'home_assistant',value:'<b>other</b>'}]}]
+     if(msg.type==='light_captain/preview')return {time:'2026-01-05T22:30',priority:'Regel',reason:'Testentscheidung',issues:[],attributes:{brightness:'Dimmen'},suppressed:[['brightness','Automatik','priority']]}
+     if(msg.type==='fab3d/get')return {doc:{plans:[{rooms:[{name:'Wohnzimmer',area:'w',points:[[0,0],[4,0],[4,3],[0,3]]}]}]}}
+     if(msg.type==='light_captain/save')zones.splice(0,zones.length,...msg.zones)
+     return {zones,energyToday:{kwh:.25,cost:.1,derived:1,overlap:1,duplicates:0,missing:0,sources:1},details:[{lux:70,presence:'on',watts:12,conflicts:[]}],
+       journal:[{time:'2026-12-17T08:18:27',zone:'Wohnzimmer',trial:true,reason:'Nachtlicht',action:'10 %'}],
+       stats:[{forecast:{week_kwh:1.75,days:10,source:'kwh'},measured:true,kwh:.1,cost:.035,months:{"2026-11":{days:10,kwh:3,cost:1.05,seconds:3600,measured:true}}}],status:['Bereit'],captains:['fab3d']}
+    }}
+ })
+ const click=name=>page.getByRole('button',{name,exact:true}).click()
+ await click('＋ Zone einrichten')
+ await page.locator('#area').selectOption('w')
+ await page.locator('#comfort > summary').click()
+ for(const field of ['residents','guideSensors'])
+   assert.equal(await page.locator('[name='+field+']:checked').count(),0)
+ await page.locator('#find-residents').fill('test person')
+ assert.equal(await page.locator('[name=residents]:visible').count(),1)
+ await page.locator('[name=residents][value="person.visitor"]').check()
+ await page.locator('#find-residents').fill('tracker.entry')
+ await page.locator('[name=residents][value="device_tracker.entry"]').check()
+ assert.equal(await page.locator('[name=residents]:checked').count(),2)
+ await page.locator('#find-residents').fill('')
+ await page.locator('[name=firstArrival]').check()
+ await page.locator('[name=guideSensors][value="binary_sensor.gate"]').check()
+ await page.locator('[name=guideStart]').fill('20:15')
+ await page.locator('[name=guideLevel]').fill('9')
+ await page.locator('[name=arrivalSeconds]').fill('150')
+ await page.locator('#arrivalOverrides summary').click()
+ const arrival=page.locator('.arrivalRow').filter({hasText:'Test Person'})
+ await arrival.locator('input[type=checkbox]').check()
+ await arrival.locator('input[type=number]').first().fill('37')
+ await arrival.locator('input[type=number]').last().fill('77')
+ await page.locator('[name=residents][value="person.visitor"]').uncheck()
+ assert.equal(await arrival.isVisible(),false)
+ await page.locator('[name=residents][value="person.visitor"]').check()
+ assert.equal(await arrival.locator('input[type=number]').last().inputValue(),'77')
+ for(const width of [320,390,1024,1440]){
+   await page.setViewportSize({width,height:840})
+   assert.equal(await page.locator('#comfort').evaluate(el=>el.scrollWidth<=el.clientWidth),true,'Comfort width '+width)
+ }
+ await page.setViewportSize({width:390,height:840})
+ if(process.env.COMFORT_SHOT){
+   await page.setViewportSize({width:390,height:1700})
+   console.log((await page.locator('#comfort').screenshot({type:'jpeg'})).toString('base64'))
+   await page.setViewportSize({width:390,height:840})
+ }
+ assert.equal(await page.locator('[name=protectionMode]').inputValue(),'off')
+ assert.equal(await page.locator('[name=smokeSensor]').inputValue(),'')
+ assert.equal(await page.locator('[name=smokeSensor] option').count(),2)
+ await page.locator('summary').filter({hasText:'Zusatzlicht'}).click()
+ await page.locator('[name=protectionMode]').selectOption('preview')
+ await page.locator('[name=smokeSensor]').selectOption('binary_sensor.d7')
+ await page.locator('[name=panicEnabled]').check()
+ await page.evaluate(()=>{
+   const p=document.querySelector('light-captain-panel'),ws=p.h.callWS
+   p.h.callWS=async m=>m.type==='light_captain/preview'?{...await ws(m),raw_lux:70}:ws(m)
+ })
+ await page.getByText('Konstantlicht und Farbtemperatur abstimmen',{exact:true}).click()
+ await page.locator('#calibration summary').click()
+ await page.locator('#referenceLux').fill('105')
+ await click('Faktor berechnen')
+ assert.equal(await page.locator('[name=luxFactor]').inputValue(),'1')
+ await click('In Entwurf übernehmen')
+ assert.equal(await page.locator('[name=luxFactor]').inputValue(),'1.5')
+ await page.locator('[name=luxMedian]').check()
+ await page.getByText('Lichtvorlage auswählen',{exact:true}).click()
+ await page.locator('#starter').selectOption('path')
+ assert.equal(await page.locator('[name=delay]').inputValue(),'35')
+ assert.equal(await page.locator('[name=auto]').isChecked(),false)
+ assert.equal(await page.locator('[name=share]').isChecked(),false)
+ await page.locator('[name=adaptive]').check()
+ await page.locator('#curves summary').click()
+ await page.locator('#curve .changeCurve').click()
+ assert.match(await page.locator('#curve .curveReadout').textContent(),/Nächster Sonnenaufgang/)
+ assert.doesNotMatch(await page.locator('#curve .curveReadout').textContent(),/Sonnenuntergang|NaN/)
+ await page.locator('#curve .insertPoint').click()
+ assert.equal(await page.locator('#curve select option').count(),10)
+ assert.equal(await page.locator('#curve [data-k=minute]').inputValue(),'150')
+ await page.locator('#curve .dropPoint').click()
+ assert.equal(await page.locator('#curve select option').count(),9)
+ await page.locator('#curve select').selectOption('2')
+ await page.locator('#curve [data-k=level]').fill('53')
+ await page.locator('#curve [data-k=level]').blur()
+ await page.locator('#curves summary').click()
+ await page.locator('[name=solar]').check()
+ await page.locator('[name=learn]').check()
+ await page.locator('[name=trial]').check()
+ await page.locator('[name=share]').check()
+ await click('＋ Regel')
+ await page.locator('#rules .title').fill('Nacht')
+ await page.locator('#rules .start').fill('22:00')
+ await page.locator('#rules .end').fill('06:00')
+ await page.locator('.days input').first().check()
+ await click('+ Bedingung')
+ await page.getByPlaceholder('Entität',{exact:true}).fill('binary_sensor.home')
+ await page.getByPlaceholder('Wert',{exact:true}).fill('on')
+ await click('＋ Regel')
+ const modifier=page.locator('#rules fieldset').last()
+ await modifier.locator('.title').fill('Warm')
+ await modifier.locator('.action').selectOption('brightness')
+ assert.equal(await modifier.locator('.kelvin').isVisible(),false)
+ await modifier.locator('.action').selectOption('temperature')
+ assert.equal(await modifier.locator('.level').isVisible(),false)
+ await modifier.locator('.kelvin').fill('3200')
+ await page.locator('#testDay').selectOption('0')
+ await page.locator('#testClock').fill('22:30')
+ await page.locator('#comfortTest').selectOption('arrival')
+ await page.locator('#arrivalSource').selectOption('person.visitor')
+ await click('Entwurf prüfen')
+ const assumed=await page.evaluate(()=>window.calls.at(-1))
+ assert.equal(assumed.arrival_source,'person.visitor')
+ assert.deepEqual(assumed.zone.arrivalProfiles,{'person.visitor':{level:37,seconds:77}})
+ await page.locator('#comfortTest').selectOption('guide')
+ await click('Entwurf prüfen')
+ await page.getByText(/Testentscheidung/).waitFor()
+ const draft=await page.evaluate(()=>window.calls.at(-1))
+ assert.equal(draft.weekday,0)
+ assert.equal(draft.comfort_event,'guide')
+ assert.equal(draft.arrival_source,undefined)
+ assert.equal(draft.zone.guideStart,'20:15')
+ assert.equal(draft.zone.guideLevel,9)
+ assert.deepEqual(draft.zone.guideSensors,['binary_sensor.gate'])
+ assert.equal(draft.zone.luxMedian,true)
+ assert.equal(draft.zone.luxFactor,1.5)
+ assert.equal(draft.zone.rules[1].action,'temperature')
+ assert.equal(draft.zone.rules[1].kelvin,3200)
+ assert.match(await page.locator('#decision').textContent(),/Übersprungen.*Automatik.*niedrigere Priorität/)
+ assert.equal(draft.zone.curve[2].level,53)
+ assert.deepEqual(draft.zone.weekendCurve,[])
+ assert.equal(draft.time,'22:30')
+ assert.equal(draft.zone.rules[0].conditions[0].value,'on')
+ assert.equal(await page.evaluate(()=>window.calls.some(x=>x.type==='light_captain/save')),false)
+ await click('Speichern')
+ const download=page.waitForEvent('download')
+ await click('Neutrale Vorlage speichern')
+ const template=JSON.parse(await require('node:fs/promises').readFile(await (await download).path(),'utf8'))
+ assert.equal(template.settings.delay,35)
+ assert.doesNotMatch(JSON.stringify(template),/Wohnzimmer|sofa|home|light\.|sensor\.|auto"|share|trial|rules|Nacht/)
+ await click('Zone bearbeiten')
+ await page.getByText('Lichtvorlage auswählen',{exact:true}).click()
+ await page.locator('#profileFile').setInputFiles({name:'profile.json',mimeType:'application/json',
+   buffer:Buffer.from(JSON.stringify({...template,settings:{...template.settings,auto:true,delay:5,lights:['light.foreign']}}))})
+ await page.locator('#profileStatus').getByText(/Vorlage übernommen/).waitFor()
+ assert.equal(await page.locator('[name=delay]').inputValue(),'5')
+ assert.equal(await page.locator('[name=auto]').isChecked(),false)
+ assert.equal(await page.locator('[name=lights]').inputValue(),'light.sofa')
+ await click('Speichern')
+ await click('＋ Szene')
+ await page.locator('#sceneTemplate').selectOption('6')
+ assert.equal(await page.locator('.level').first().inputValue(),'75')
+ await page.locator('[name=title]').fill('Lesen')
+ await page.locator('[aria-label=Farbmodus]').selectOption('rgb')
+ await click('Szene speichern')
+ await click('▶ Lesen')
+ await click('＋ Szenenfolge')
+ await page.locator('#sequenceTitle').fill('Abend')
+ await page.locator('#cycles').fill('2')
+ await page.locator('#steps input').fill('120')
+ await click('＋ Schritt')
+ assert.match(await page.locator('#sequencePreview').textContent(),/420 s/)
+ assert.equal(await page.evaluate(()=>window.calls.some(msg=>msg.type==='light_captain/timeline')),false)
+ await click('Folge speichern')
+ assert.equal(await page.locator('[data-play="0,start,0"]').isDisabled(),true)
+ const calls=await page.evaluate(()=>window.calls)
+ const saved=calls.filter(x=>x.zones).at(-1).zones[0]
+ assert.equal(saved.trial,true)
+ assert.equal(saved.protectionMode,'preview')
+ assert.equal(saved.smokeSensor,'binary_sensor.d7')
+ assert.equal(saved.panicEnabled,true)
+ assert.deepEqual(saved.residents,['person.visitor','device_tracker.entry'])
+ assert.equal(saved.firstArrival,true)
+ assert.equal(saved.arrivalSeconds,150)
+ assert.deepEqual(saved.arrivalProfiles,{'person.visitor':{level:37,seconds:77}})
+ assert.doesNotMatch(JSON.stringify(template),/residents|guideSensors|visitor|tracker|gate|firstArrival/)
+ assert.doesNotMatch(JSON.stringify(template),/panicEnabled|protectionMode|smokeSensor|alarmPanel|binary_sensor.d7/)
+ assert.equal(saved.timelines[0].cycles,2)
+ assert.equal(saved.timelines[0].steps[1].after,120)
+ assert.deepEqual(saved.rules[0].days,[0])
+ assert.equal(saved.rules[0].conditions[0].entity,'binary_sensor.home')
+ assert.equal(calls.find(x=>x.type.endsWith('/run')).zone,'Wohnzimmer')
+ assert.equal(calls.filter(x=>x.zones).at(-1).zones[0].presets[0].items[0].color,'#ffc580')
+ await page.evaluate(()=>{
+   const panel=document.querySelector('light-captain-panel')
+   panel.h.states['light.sofa'].attributes.effect_list=['Ocean']
+ })
+ await click('＋ Szene')
+ await page.locator('[name=title]').fill('Küste')
+ await page.locator('[aria-label=Farbmodus]').selectOption('fx:Ocean')
+ await click('Szene speichern')
+ page.once('dialog',d=>d.dismiss())
+ await click('▶ Küste')
+ assert.equal(await page.evaluate(()=>window.calls.some(x=>x.preset==='Küste')),false)
+ page.once('dialog',d=>d.accept())
+ await click('▶ Küste')
+ assert.deepEqual(await page.evaluate(()=>window.calls.find(x=>x.preset==='Küste').confirmed),['Effekt · light.sofa → Ocean'])
+ await click('Analyse')
+ await page.getByText(/1\.750 kWh/).waitFor()
+ await page.getByText(/überlappende Gruppen/).waitFor()
+ await page.getByText('12.0 W',{exact:true}).waitFor()
+ await page.locator('summary').filter({hasText:'Monatsverlauf'}).click()
+ await page.getByText('2026-11').waitFor()
+ if(process.env.SHOT)await page.screenshot({path:process.env.SHOT.replace('.png','-analysis.png'),fullPage:true})
+ await click('Einstellungen')
+ await page.locator('.settingsList [data-tab="2"]').click()
+ await page.locator('#partners').getByText(/API 3.0 · Verbunden/).waitFor()
+ await page.getByText('Captain Connect · Privat',{exact:true}).waitFor()
+ const differences=page.locator('#deviations')
+ await differences.getByText('Raum unterschiedlich hinterlegt').waitFor()
+ assert.ok((await differences.innerText()).includes('<b>other</b>'))
+ if(process.env.SHOT_DIFF)await differences.screenshot({path:process.env.SHOT_DIFF})
+ await differences.getByRole('button',{name:'Ist so gewollt'}).click()
+ await differences.getByText('Gewollte Unterschiede (1)').waitFor()
+ assert.deepEqual(await page.evaluate(()=>window.calls.filter(c=>c.signature)),[{type:'light_captain/connect_deviations',signature:'0123456789abcdef',accepted:true}])
+ await click('EN')
+ await page.locator('#partners').getByText(/API 3.0 · Connected/).waitFor()
+ await click('DE')
+ await click('Raumkarte')
+ await page.getByRole('button',{name:/Wohnzimmer · 70 lx/}).waitFor()
+ await page.locator('polygon[data-room]').click()
+ await page.getByText('Sofaecke',{exact:true}).first().waitFor()
+ await click('Präsenz')
+ await page.getByRole('button',{name:/Wohnzimmer · Belegt/}).waitFor()
+ await click('Leistung')
+ await click('Protokoll')
+ const logDownload=page.waitForEvent('download')
+ await click('Protokoll als CSV')
+ assert.match(await require('node:fs/promises').readFile(await (await logDownload).path(),'utf8'),/Nachtlicht/)
+ await click('Diagnose')
+ await page.getByText('Noch keine vergleichbare Einschaltzeit').waitFor()
+ assert.match(await page.evaluate(()=>document.querySelector('light-captain-panel').comparison({
+   comparison_week:{both_off:36000,both_on:90,actual_only:30,virtual_only:60}
+ })),/50 %/)
+ await click('Übersicht')
+ await page.evaluate(()=>{
+   const panel=document.querySelector('light-captain-panel')
+   panel.data.captains=[]
+   panel.data.zones[0].share=false
+   panel.h.callWS=async msg=>{throw new Error('Unexpected request '+msg.type)}
+   panel.draw()
+ })
+ // Without 3D Captain the overview covers the rooms, so the floor plan page is gone.
+ assert.equal(await page.locator('[data-tab="6"]').count(),0)
+ await click('Raum öffnen · Wohnzimmer')
+ await page.getByText('Sofaecke',{exact:true}).first().waitFor()
+ await page.locator('[data-area-back]').click()
+ // Fallback when 3D Captain is loaded but has no plan yet
+ await page.evaluate(()=>{
+   const panel=document.querySelector('light-captain-panel')
+   Object.assign(panel,{tab:6,floorDoc:null,room:undefined})
+   panel.draw()
+ })
+ await page.getByText('Home-Assistant-Bereiche',{exact:true}).waitFor()
+ await page.getByRole('button',{name:/Wohnzimmer · 70 lx/}).click()
+ await page.getByText('Sofaecke',{exact:true}).first().waitFor()
+ await click('Übersicht')
+ assert.deepEqual(errors,[])
+ if(process.env.SHOT)await page.screenshot({path:process.env.SHOT})
+ // A different, standalone installation has neither a floor plan nor room sensors.
+ await page.setViewportSize({width:1024,height:768})
+ await page.evaluate(()=>{
+   const panel=document.querySelector('light-captain-panel')
+   panel.disconnectedCallback()
+   const data={zones:[],captains:[],status:[],stats:[],journal:[],details:[]}
+   window.calls=[]
+   panel.h={states:{'light.fixture':{state:'off',attributes:{friendly_name:'Test <fixture>',supported_color_modes:['onoff']}}},
+     callWS:async msg=>{
+       window.calls.push(structuredClone(msg))
+       if(msg.type==='light_captain/save')data.zones=msg.zones
+       return data
+     }}
+   panel.data=data
+   panel.draw()
+ })
+ await click('＋ Zone einrichten')
+ await page.locator('[name=name]').fill('Library')
+ await page.locator('[name=lights]').selectOption('light.fixture')
+ await click('Speichern')
+ await page.getByText('Test <fixture>',{exact:true}).waitFor()
+ assert.equal(await page.locator('[data-light]').count(),0)
+ const simple=await page.evaluate(()=>window.calls.find(x=>x.zones).zones[0])
+ assert.deepEqual(simple.residents,[])
+ assert.deepEqual(simple.guideSensors,[])
+ for(const k of ['trial','auto','control','share','sync','simulate','learn'])assert.equal(simple[k],false)
+ for(const k of ['presence','lux','energy','power','cover','climate','mode'])assert.equal(simple[k],'')
+ await click('Übersicht')
+ await click('Raum öffnen · Ohne Raum')
+ await page.getByText('Test <fixture>',{exact:true}).first().waitFor()
+ await click('Zonen')
+ await page.evaluate(()=>{
+   const panel=document.querySelector('light-captain-panel')
+   panel.h.areas={a:{area_id:'a',name:'New area'}}
+   panel.h.devices={d:{area_id:'a'}}
+   panel.h.entities={}
+   for(const [name,attrs] of Object.entries({
+     'light.single':{},'light.group':{entity_id:['light.single']},
+     'light.offline':{},'binary_sensor.p1':{device_class:'motion'},
+     'binary_sensor.p2':{device_class:'occupancy'},'sensor.unrelated':{device_class:'power'}
+   })){
+     panel.h.states[name]={state:name==='light.offline'?'unavailable':'off',attributes:attrs}
+     panel.h.entities[name]={entity_id:name,device_id:name==='sensor.unrelated'?'other':'d',area_id:name==='sensor.unrelated'?'a':null}
+   }
+ })
+ await click('＋ Zone einrichten')
+ await page.locator('#area').selectOption('a')
+ assert.deepEqual(await page.locator('[name=lights]').evaluate(s=>[...s.selectedOptions].map(o=>o.value)),['light.single'])
+ assert.equal(await page.locator('[name=presence]').inputValue(),'')
+ assert.equal(await page.locator('[name=power]').inputValue(),'')
+ assert.equal(await page.locator('[name=warnAfterMinutes]').inputValue(),'0')
+ await page.locator('[name=warnAfterMinutes]').fill('90')
+ await page.locator('summary').filter({hasText:'Zusatzlicht'}).click()
+ await page.locator('[name=protectionMode]').selectOption('live')
+ await page.locator('[name=panicEnabled]').check()
+ page.once('dialog',d=>d.dismiss())
+ await click('Speichern')
+ assert.equal(await page.evaluate(()=>window.calls.filter(m=>m.zones).length),1)
+ page.once('dialog',d=>d.accept())
+ await click('Speichern')
+ const enabled=await page.evaluate(()=>window.calls.filter(m=>m.zones).at(-1))
+ assert.equal(enabled.confirm_protection,true)
+ assert.equal(enabled.zones[1].protectionMode,'live')
+ assert.equal(enabled.zones[1].warnAfterMinutes,90)
+ assert.deepEqual(errors,[])
+ console.log('Panel smoke tests passed')
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

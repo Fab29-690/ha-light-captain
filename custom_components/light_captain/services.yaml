@@ -1,0 +1,83 @@
+activate_scene:
+  fields:
+    scene:
+      required: true
+      example: abendlicht
+      selector:
+        text:
+    minutes:
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+stop_scene:
+  fields:
+    scene:
+      selector:
+        text:
+start_function:
+  fields:
+    function:
+      required: true
+      selector:
+        text:
+stop_function:
+  fields:
+    function:
+      required: true
+      selector:
+        text:
+set_house_state:
+  fields:
+    state:
+      required: true
+      selector:
+        select:
+          translation_key: house_state
+          options:
+            - sleep
+            - vacation
+            - guest
+            - eco
+    active:
+      required: true
+      default: true
+      selector:
+        boolean:
+    hours:
+      selector:
+        number:
+          min: 1
+          max: 720
+          unit_of_measurement: h
+set_activity:
+  fields:
+    area:
+      required: true
+      selector:
+        area:
+    activity:
+      selector:
+        text:
+home_action:
+  fields:
+    action:
+      required: true
+      selector:
+        select:
+          translation_key: home_action
+          options:
+            - all_off
+            - leave
+            - arrive
+            - night
+            - morning
+            - vacation
+            - guest
+release_override:
+  fields:
+    light:
+      selector:
+        entity:
+          domain: light

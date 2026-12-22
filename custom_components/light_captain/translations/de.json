@@ -1,0 +1,210 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Light Captain",
+        "description": "Lokale Lichtsteuerung einrichten. Die Automatik startet deaktiviert."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "switch": {
+      "zone_automation": {
+        "name": "Automatik"
+      }
+    },
+    "sensor": {
+      "zone_status": {
+        "name": "Lichtstatus",
+        "state": {
+          "ready": "Bereit",
+          "on": "Automatik leuchtet",
+          "trial": "Probelauf",
+          "paused": "Pausiert",
+          "override": "Von Hand bedient",
+          "scene": "Szene aktiv",
+          "blocked": "Gesperrt",
+          "conflict": "Andere Automatik aktiv",
+          "fault": "Störung",
+          "extra_light": "Zusatzlicht aktiv",
+          "manual": "Ohne Automatik"
+        },
+        "state_attributes": {
+          "reason": {
+            "name": "Grund"
+          },
+          "automation": {
+            "name": "Betriebsart",
+            "state": {
+              "automatic": "Automatik",
+              "trial": "Probelauf",
+              "manual": "Ohne Automatik"
+            }
+          },
+          "light": {
+            "name": "Licht",
+            "state": {
+              "on": "An",
+              "off": "Aus"
+            }
+          },
+          "brightness": {
+            "name": "Zielhelligkeit"
+          },
+          "color_temp_kelvin": {
+            "name": "Zielfarbtemperatur"
+          },
+          "occupancy": {
+            "name": "Belegung"
+          },
+          "unavailable_lights": {
+            "name": "Nicht erreichbare Leuchten"
+          },
+          "paused_until": {
+            "name": "Pause bis"
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "connect_device_area": {
+      "title": "Raum von {subject} ist unterschiedlich hinterlegt",
+      "description": "Die Plugins haben unterschiedliche Werte:\n\n{values}\n\nDie gemeinsame Automatik pausiert für dieses Gerät. Jedes Plugin läuft allein weiter.\n\nGleiche den Wert in einem Plugin an oder bestätige ihn dort unter Captain Connect → Abweichungen mit „Ist so gewollt“."
+    },
+    "connect_room_floor": {
+      "title": "Etage von {subject} ist unterschiedlich hinterlegt",
+      "description": "Die Plugins haben unterschiedliche Werte:\n\n{values}\n\nDas ist nur ein Hinweis, nichts pausiert.\n\nGleiche den Wert in einem Plugin an oder bestätige ihn dort unter Captain Connect → Abweichungen mit „Ist so gewollt“."
+    },
+    "connect_window_azimuth": {
+      "title": "Fensterausrichtung von {subject} ist unterschiedlich hinterlegt",
+      "description": "Die Plugins haben unterschiedliche Werte:\n\n{values}\n\nDie gemeinsame Automatik pausiert für dieses Gerät. Jedes Plugin läuft allein weiter.\n\nGleiche den Wert in einem Plugin an oder bestätige ihn dort unter Captain Connect → Abweichungen mit „Ist so gewollt“."
+    },
+    "connect_cover_thermostat": {
+      "title": "Thermostat für {subject} ist unterschiedlich hinterlegt",
+      "description": "Die Plugins haben unterschiedliche Werte:\n\n{values}\n\nDie gemeinsame Automatik pausiert für dieses Gerät. Jedes Plugin läuft allein weiter.\n\nGleiche den Wert in einem Plugin an oder bestätige ihn dort unter Captain Connect → Abweichungen mit „Ist so gewollt“."
+    }
+  },
+  "services": {
+    "activate_scene": {
+      "name": "Szene starten",
+      "description": "Startet eine in Light Captain angelegte Szene.",
+      "fields": {
+        "scene": {
+          "name": "Szene",
+          "description": "Name oder Kennung der Szene."
+        },
+        "minutes": {
+          "name": "Dauer",
+          "description": "Danach übernimmt die Automatik wieder. Ohne Angabe gilt die Einstellung der Szene."
+        }
+      }
+    },
+    "stop_scene": {
+      "name": "Szene beenden",
+      "description": "Beendet eine laufende Szene von Light Captain.",
+      "fields": {
+        "scene": {
+          "name": "Szene",
+          "description": "Name oder Kennung. Ohne Angabe enden alle laufenden Szenen."
+        }
+      }
+    },
+    "start_function": {
+      "name": "Sonderfunktion starten",
+      "description": "Startet eine Sonderfunktion wie Einschlaflicht oder Reinigungslicht. Sie muss in Light Captain eingeschaltet sein.",
+      "fields": {
+        "function": {
+          "name": "Sonderfunktion",
+          "description": "Name oder Kennung der Funktion."
+        }
+      }
+    },
+    "stop_function": {
+      "name": "Sonderfunktion beenden",
+      "description": "Beendet eine laufende Sonderfunktion.",
+      "fields": {
+        "function": {
+          "name": "Sonderfunktion",
+          "description": "Name oder Kennung der Funktion."
+        }
+      }
+    },
+    "set_house_state": {
+      "name": "Hauszustand setzen",
+      "description": "Schaltet Schlaf-, Urlaubs-, Gäste- oder Energiesparmodus in Light Captain.",
+      "fields": {
+        "state": {
+          "name": "Zustand",
+          "description": "Welcher Zustand geschaltet wird."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Ein oder aus."
+        },
+        "hours": {
+          "name": "Dauer",
+          "description": "Endet nach dieser Zeit von selbst."
+        }
+      }
+    },
+    "set_activity": {
+      "name": "Raumaktivität wählen",
+      "description": "Wählt, was in einem Raum gemacht wird, zum Beispiel Lesen oder Kochen.",
+      "fields": {
+        "area": {
+          "name": "Raum",
+          "description": "Raum der Aktivität."
+        },
+        "activity": {
+          "name": "Aktivität",
+          "description": "Name oder Kennung. Ohne Angabe endet die laufende Aktivität."
+        }
+      }
+    },
+    "home_action": {
+      "name": "Hausaktion ausführen",
+      "description": "Führt eine Aktion für das ganze Haus aus. Sie muss in Light Captain freigegeben sein.",
+      "fields": {
+        "action": {
+          "name": "Aktion",
+          "description": "Welche Aktion ausgeführt wird."
+        }
+      }
+    },
+    "release_override": {
+      "name": "Automatik fortsetzen",
+      "description": "Beendet die Pause nach einer Handbedienung für Lichtprofile außerhalb von Zonen.",
+      "fields": {
+        "light": {
+          "name": "Leuchte",
+          "description": "Ohne Angabe gilt es für alle Leuchten."
+        }
+      }
+    }
+  },
+  "selector": {
+    "house_state": {
+      "options": {
+        "sleep": "Schlafmodus",
+        "vacation": "Urlaubsmodus",
+        "guest": "Gästemodus",
+        "eco": "Energiesparmodus"
+      }
+    },
+    "home_action": {
+      "options": {
+        "all_off": "Alles ausschalten",
+        "leave": "Haus verlassen",
+        "arrive": "Nach Hause kommen",
+        "night": "Gute Nacht",
+        "morning": "Guten Morgen",
+        "vacation": "Urlaubsmodus",
+        "guest": "Gästemodus"
+      }
+    }
+  }
+}

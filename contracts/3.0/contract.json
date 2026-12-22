@@ -1,0 +1,13 @@
+{
+  "version": "3.0",
+  "manifest": ["plugin_id","plugin_version","connect_version","capabilities","status"],
+  "snapshot": ["schema_version","plugin_id","generated_at","rooms"],
+  "room": ["area_id","floor_id","values"],
+  "optional_room_fields": ["capabilities","conflicts"],
+  "grouped_source": ["plugin_id","config_entry_id"],
+  "grouped_measurement": ["source","kind","value","unit","measured_at","quality"],
+  "value": ["entity_id","source","capability","value","unit","kind","quality","measured_at"],
+  "kind": ["measured","calculated","estimated","requested"],
+  "quality": ["ok","unavailable","stale"],
+  "captain_connect_updated": ["schema_version","source","timestamp","area_ids","changed_capabilities"]
+}

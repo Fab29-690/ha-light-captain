@@ -1,0 +1,210 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Light Captain",
+        "description": "Set up the local lighting panel. Automation starts disabled."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "entity": {
+    "switch": {
+      "zone_automation": {
+        "name": "Automation"
+      }
+    },
+    "sensor": {
+      "zone_status": {
+        "name": "Light status",
+        "state": {
+          "ready": "Ready",
+          "on": "On by automation",
+          "trial": "Trial run",
+          "paused": "Paused",
+          "override": "Controlled by hand",
+          "scene": "Scene active",
+          "blocked": "Blocked",
+          "conflict": "Other automation active",
+          "fault": "Problem",
+          "extra_light": "Extra light active",
+          "manual": "No automation"
+        },
+        "state_attributes": {
+          "reason": {
+            "name": "Reason"
+          },
+          "automation": {
+            "name": "Mode",
+            "state": {
+              "automatic": "Automatic",
+              "trial": "Trial run",
+              "manual": "No automation"
+            }
+          },
+          "light": {
+            "name": "Light",
+            "state": {
+              "on": "On",
+              "off": "Off"
+            }
+          },
+          "brightness": {
+            "name": "Target brightness"
+          },
+          "color_temp_kelvin": {
+            "name": "Target colour temperature"
+          },
+          "occupancy": {
+            "name": "Occupancy"
+          },
+          "unavailable_lights": {
+            "name": "Unavailable lights"
+          },
+          "paused_until": {
+            "name": "Paused until"
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "connect_device_area": {
+      "title": "Room of {subject} is stored differently",
+      "description": "The plugins store different values:\n\n{values}\n\nJoint automation is paused for this device. Each plugin keeps running on its own.\n\nAlign the value in one plugin, or confirm it there under Captain Connect → Differences with “This is intended”."
+    },
+    "connect_room_floor": {
+      "title": "Floor of {subject} is stored differently",
+      "description": "The plugins store different values:\n\n{values}\n\nThis is for information only, nothing is paused.\n\nAlign the value in one plugin, or confirm it there under Captain Connect → Differences with “This is intended”."
+    },
+    "connect_window_azimuth": {
+      "title": "Window orientation of {subject} is stored differently",
+      "description": "The plugins store different values:\n\n{values}\n\nJoint automation is paused for this device. Each plugin keeps running on its own.\n\nAlign the value in one plugin, or confirm it there under Captain Connect → Differences with “This is intended”."
+    },
+    "connect_cover_thermostat": {
+      "title": "Thermostat for {subject} is stored differently",
+      "description": "The plugins store different values:\n\n{values}\n\nJoint automation is paused for this device. Each plugin keeps running on its own.\n\nAlign the value in one plugin, or confirm it there under Captain Connect → Differences with “This is intended”."
+    }
+  },
+  "services": {
+    "activate_scene": {
+      "name": "Start scene",
+      "description": "Starts a scene created in Light Captain.",
+      "fields": {
+        "scene": {
+          "name": "Scene",
+          "description": "Name or key of the scene."
+        },
+        "minutes": {
+          "name": "Duration",
+          "description": "After this time automation takes over again. Without a value the setting of the scene applies."
+        }
+      }
+    },
+    "stop_scene": {
+      "name": "Stop scene",
+      "description": "Ends a running Light Captain scene.",
+      "fields": {
+        "scene": {
+          "name": "Scene",
+          "description": "Name or key. Without a value all running scenes end."
+        }
+      }
+    },
+    "start_function": {
+      "name": "Start special function",
+      "description": "Starts a special function such as fall-asleep light or cleaning light. It has to be switched on in Light Captain.",
+      "fields": {
+        "function": {
+          "name": "Special function",
+          "description": "Name or key of the function."
+        }
+      }
+    },
+    "stop_function": {
+      "name": "Stop special function",
+      "description": "Ends a running special function.",
+      "fields": {
+        "function": {
+          "name": "Special function",
+          "description": "Name or key of the function."
+        }
+      }
+    },
+    "set_house_state": {
+      "name": "Set house state",
+      "description": "Switches sleep, vacation, guest or energy saving mode in Light Captain.",
+      "fields": {
+        "state": {
+          "name": "State",
+          "description": "Which state to switch."
+        },
+        "active": {
+          "name": "Active",
+          "description": "On or off."
+        },
+        "hours": {
+          "name": "Duration",
+          "description": "Ends by itself after this time."
+        }
+      }
+    },
+    "set_activity": {
+      "name": "Set room activity",
+      "description": "Chooses what is being done in a room, for example reading or cooking.",
+      "fields": {
+        "area": {
+          "name": "Room",
+          "description": "Room of the activity."
+        },
+        "activity": {
+          "name": "Activity",
+          "description": "Name or key. Without a value the current activity ends."
+        }
+      }
+    },
+    "home_action": {
+      "name": "Run whole-home action",
+      "description": "Runs an action for the whole home. It has to be released in Light Captain.",
+      "fields": {
+        "action": {
+          "name": "Action",
+          "description": "Which action to run."
+        }
+      }
+    },
+    "release_override": {
+      "name": "Continue automation",
+      "description": "Ends the pause after manual control for light profiles outside zones.",
+      "fields": {
+        "light": {
+          "name": "Light",
+          "description": "Without a value this applies to all lights."
+        }
+      }
+    }
+  },
+  "selector": {
+    "house_state": {
+      "options": {
+        "sleep": "Sleep mode",
+        "vacation": "Vacation mode",
+        "guest": "Guest mode",
+        "eco": "Energy saving mode"
+      }
+    },
+    "home_action": {
+      "options": {
+        "all_off": "Everything off",
+        "leave": "Leave home",
+        "arrive": "Come home",
+        "night": "Good night",
+        "morning": "Good morning",
+        "vacation": "Vacation mode",
+        "guest": "Guest mode"
+      }
+    }
+  }
+}

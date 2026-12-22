@@ -1,0 +1,13 @@
+# 1.0.0 · Erste Version
+
+Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit.
+
+- **Zonen und Automatik** mit Bewegung, Helligkeit, Nachlauf und Konstantlicht. Ein Probelauf zeigt vorher, was Light Captain tun würde.
+- **Umstieg von alten Automationen**: Light Captain findet je Zone die Automationen, die dieselben Leuchten schalten, und schaltet sie auf Wunsch aus. Ein Knopf stellt den alten Zustand wieder her.
+- **Lichtprofile und Szenen** für Haus, Raum, Lichtbereich oder Leuchte, mit Kurven über den Tag, Abläufen und Farbpaletten.
+- **Sonderfunktionen** wie Aufwachlicht, Nachtweg, Urlaubslicht, Gästemodus und Fernsehlicht. Alle sind anfangs aus.
+- **Bedienung im Haushalt**: eine einfache Seite für Benutzer ohne Admin-Rechte, dazu je Zone der Schalter „Automatik“ und der Sensor „Lichtstatus“.
+- **Nicht erreichbare Leuchten**: Eine Leuchte, die beim Ausschalten nicht erreichbar war, geht aus, sobald sie wieder da ist und der Raum noch leer ist.
+- **Captain Connect 3.1** tauscht freigegebene Daten mit 3D Captain, Heating Captain und Shutter Captain aus. Light Captain läuft auch ohne sie.
+
+Für Testinstallationen aus der Entwicklung: 1.0.0 entspricht dem Entwicklungsstand 1.12.0. Die kleinere Nummer ist gewollt, Einstellungen und Freigaben bleiben erhalten. Die früheren Stände stehen in [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).

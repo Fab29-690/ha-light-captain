@@ -1,0 +1,17 @@
+__pycache__/
+*.zip
+*backup*.json
+.env
+node_modules/
+*.local.*
+Light-Captain-Langzeittest.md
+Connect-Testlauf-vor-Neustart.md
+praxis_build.py
+Light-Captain.html
+*.csv
+light-captain-*.json
+private/
+dist/
+*.local
+*.patch
+connect3d.py

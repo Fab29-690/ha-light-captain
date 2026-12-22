@@ -1,0 +1,33 @@
+{
+  "schema_version": "3.0",
+  "plugin_id": "example_captain",
+  "config_entry_id": "sample_entry",
+  "generated_at": "2026-01-01T10:00:00+00:00",
+  "rooms": [{
+    "area_id": "a",
+    "floor_id": null,
+    "capabilities": {
+      "lighting.state": [{
+        "source": {"plugin_id":"example_captain","config_entry_id":"sample_entry","entity_id":"light.fixture"},
+        "value": "on",
+        "unit": "state",
+        "kind": "measured",
+        "quality": "ok",
+        "measured_at": "2026-01-01T09:59:58+00:00"
+      }]
+    },
+    "values": [{
+      "entity_id": "light.fixture",
+      "entity_registry_id": null,
+      "device_id": null,
+      "area_id": "a",
+      "source": "light.fixture",
+      "capability": "lighting.state",
+      "value": "on",
+      "unit": "state",
+      "kind": "measured",
+      "quality": "ok",
+      "measured_at": "2026-01-01T09:59:58+00:00"
+    }]
+  }]
+}

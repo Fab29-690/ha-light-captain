@@ -1,0 +1,22 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    name: Attach zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the version
+        run: test "v$(jq -r .version custom_components/light_captain/manifest.json)" = "$GITHUB_REF_NAME"
+      - name: Zip
+        run: cd custom_components/light_captain && zip -r ../../light_captain.zip .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: light_captain.zip
