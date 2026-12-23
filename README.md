@@ -4,6 +4,10 @@ Light Captain controls the lights in Home Assistant by presence, daylight and ti
 
 [Deutsch](README.de.md)
 
+[![Introduction video](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/video-en.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/videos/Light-Captain-English.mp4)
+
+[Introduction video, 1:44 minutes, 9 MB](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/videos/Light-Captain-English.mp4). Computer-generated voice, the home shown is invented.
+
 | English | Deutsch |
 |---|---|
 | [![Overview](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview-en.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview-en.png) | [![Übersicht](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview.png) |

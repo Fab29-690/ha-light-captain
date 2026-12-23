@@ -4,6 +4,10 @@ Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslich
 
 [English](README.md)
 
+[![Vorstellungsvideo](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/video.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/videos/Light-Captain-Deutsch.mp4)
+
+[Vorstellungsvideo, 1:50 Minuten, 9 MB](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/videos/Light-Captain-Deutsch.mp4). Stimme computergeneriert, das gezeigte Zuhause ist erfunden.
+
 | Deutsch | English |
 |---|---|
 | [![Übersicht](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview.png) | [![Overview](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview-en.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview-en.png) |
