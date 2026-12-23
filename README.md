@@ -4,7 +4,11 @@ Light Captain controls the lights in Home Assistant by presence, daylight and ti
 
 [Deutsch](README.de.md)
 
-![Overview](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview.png)
+| English | Deutsch |
+|---|---|
+| [![Overview](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview-en.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview-en.png) | [![Übersicht](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/overview.png) |
+| [![A room](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/room-en.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/room-en.png) | [![Ein Raum](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/room.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/room.png) |
+| [![Light profiles](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/profiles-en.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/profiles-en.png) | [![Lichtprofile](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/profiles.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/profiles.png) |
 
 [User guide](docs/USER_GUIDE.md) · [Room pictures](ROOM_IMAGE_MANAGEMENT.md) · [API](docs/API.md) · [Captain Connect](CAPTAIN_CONNECT.md) · [Architecture](ARCHITECTURE.md) · [Feature matrix](FEATURE_MATRIX.md) · [Tests](TESTING.md) · [Changelog](CHANGELOG.md) (these documents are in German)
 
@@ -27,7 +31,9 @@ The admin panel is in German, and large parts are also available in English. Swi
 
 ## Moving from old automations
 
-![Moving a zone to Light Captain](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move.png)
+| English | Deutsch |
+|---|---|
+| [![Moving a zone to Light Captain](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move-en.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move-en.png) | [![Eine Zone auf Light Captain umstellen](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move.png) |
 
 - You find **Move to Light Captain** under **Automations** and in every zone. It first shows which automations switch the same lights, what else they do and which zones depend on them. Nothing is switched until you press the last button.
 - **Back to the old automation** only turns the automations back on that were turned off for the move. Zones that share an automation go back together.
