@@ -193,6 +193,10 @@ BASE = {vol.Required("id"): ID, vol.Required("name"): NAME,
 WINDOW = {vol.Optional("start", default="22:00"): CLOCK, vol.Optional("end", default="06:00"): CLOCK}
 SOURCES = vol.All([vol.Match(r"^(binary_sensor|input_boolean|switch|person|device_tracker|media_player)\.[a-z0-9_]+\Z")],
                   vol.Length(min=1, max=64), vol.Unique())
+# Optional trigger of functions a person can also start by hand. "*" stands for every press of a button.
+TRIGGER = {vol.Optional("entity", default=""): vol.Any("", ENTITY),
+           vol.Optional("state", default="on"): vol.All(str, vol.Length(min=1, max=60)),
+           vol.Optional("endWith", default=False): bool}
 FUNCTIONS = {
     "wake": {
         vol.Required("targets"): vol.All(TARGETS, vol.Length(min=1)),
@@ -206,7 +210,7 @@ FUNCTIONS = {
     "sleep": {
         vol.Required("targets"): vol.All(TARGETS, vol.Length(min=1)),
         vol.Optional("minutes", default=20): integer(1, 120), vol.Optional("level", default=25): integer(1, 100),
-        vol.Optional("kelvin", default=2000): integer(1000, 10000),
+        vol.Optional("kelvin", default=2000): integer(1000, 10000), **TRIGGER,
     },
     "follow": {
         vol.Required("rooms"): vol.All([{
@@ -244,7 +248,7 @@ FUNCTIONS = {
     "cleaning": {
         vol.Required("targets"): vol.All(TARGETS, vol.Length(min=1)),
         vol.Optional("level", default=100): integer(1, 100), vol.Optional("kelvin", default=4500): integer(0, 10000),
-        vol.Optional("minutes", default=60): integer(1, 480),
+        vol.Optional("minutes", default=60): integer(1, 480), **TRIGGER,
     },
     "tv": {
         vol.Required("players"): vol.All([vol.Match(r"^(media_player|binary_sensor|input_boolean|switch)\.[a-z0-9_]+\Z")],

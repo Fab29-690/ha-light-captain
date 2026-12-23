@@ -244,6 +244,76 @@ async def special():
     assert len(home.calls) == count and home.studio.env.trials["clean"]
 
 
+async def triggers():
+    """Sleep and cleaning light start by hand or by a chosen trigger, a switch as well as a button."""
+    sofa, hall, shelf = (light("light."+n) for n in ("sofa", "hall", "shelf"))
+    fns = [dict(id="night", name="Einschlafen", type="sleep", run="live", targets=[sofa], entity="input_boolean.sleep", minutes=10, level=40),
+           dict(id="clean", name="Putzen", type="cleaning", run="live", targets=[hall], entity="input_boolean.clean", endWith=True, level=100, minutes=60),
+           dict(id="remote", name="Taster", type="sleep", run="live", targets=[shelf], entity="event.remote", state="long_press", endWith=True, minutes=10, level=50),
+           dict(id="bell", name="Klingel", type="notify", run="live", targets=[light("light.plug")], entity="event.bell", quiet=False, pulses=1, seconds=2, pause=5)]
+    kinds = dict(event_types=["initial_press", "long_press"])
+    home = Home(FLAT, [], dict(functions=fns), sensors={"input_boolean.sleep": "on", "input_boolean.clean": "off", "input_button.go": "unknown"})
+    home.sensor("event.remote", "unknown", **kinds); home.sensor("event.bell", "2026-01-01T10:00:00", event_types=["ring"], event_type="ring")
+    running = lambda key: "start" in home.studio.memory.get(key, {})
+    await home.tick(1)
+    assert not home.calls and not running("night"), "a trigger that is already on at the start does not count"
+    home.sensor("input_boolean.sleep", "off"); await home.tick(1)
+    # A light somebody has set before is taken over, exactly as with a start by hand
+    home.hand("light.sofa", 80); home.hand("light.sofa", 90); await home.tick(1)
+    assert "light.sofa" in home.studio.overrides
+    home.sensor("input_boolean.sleep", "on"); await home.tick(1)
+    assert running("night") and home.level("light.sofa") == 40 and not home.studio.overrides
+    assert any(r["name"] == "Einschlafen" and r["text"] == "Gestartet" for r in home.studio.data["log"])
+    home.sensor("input_boolean.sleep", "unavailable"); await home.tick(300, 10)
+    home.sensor("input_boolean.sleep", "off"); await home.tick(1)
+    assert running("night") and 15 < home.level("light.sofa") < 25, "without the option the end of the trigger changes nothing"
+    await home.tick(320, 10)
+    assert not running("night") and home.level("light.sofa") == 0
+    # Cleaning ends with its switch and restores the light
+    home.hand("light.hall", 30); await home.tick(1)
+    home.sensor("input_boolean.clean", "on"); await home.tick(1)
+    assert home.level("light.hall") == 100
+    home.sensor("input_boolean.clean", "unavailable"); await home.tick(30, 10)
+    assert home.level("light.hall") == 100, "a lost switch does not end it"
+    home.sensor("input_boolean.clean", "off"); await home.tick(1)
+    assert home.level("light.hall") == 30 and not running("clean")
+    # Started by hand while the switch is off: it stays until its time is over
+    home.studio.run_function("clean", True, TIME.tick); await home.tick(30, 10)
+    assert home.level("light.hall") == 100
+    home.studio.run_function("clean", False, TIME.tick); await home.tick(1)
+    # Buttons: only the chosen press counts, also the very first one and one followed by another before the next look
+    home.sensor("event.remote", "2026-01-01T20:00:00", event_type="initial_press", **kinds); await home.tick(1)
+    assert not running("remote")
+    home.sensor("event.remote", "2026-01-01T20:00:01", event_type="long_press", **kinds)
+    home.sensor("event.remote", "2026-01-01T20:00:02", event_type="initial_press", **kinds); await home.tick(1)
+    assert running("remote") and home.level("light.shelf") == 50
+    await home.tick(700, 10)
+    assert not running("remote") and home.level("light.shelf") == 0
+    home.sensor("event.remote", "unavailable", **kinds); home.sensor("event.remote", "2026-01-01T20:00:01", event_type="long_press", **kinds); await home.tick(1)
+    assert not running("remote"), "a returning device is no press"
+    for press, state in (("event.remote", "*"), ("event.remote", "on"), ("input_button.go", "on")):
+        home.sensor("event.remote", "unknown", **kinds); home.sensor("input_button.go", "unknown"); home.studio.memory.clear()
+        home.configure(functions=[dict(fns[2], entity=press, state=state)]); await home.tick(1)
+        home.sensor(press, "2026-01-02T20:00:00", event_type="initial_press", **kinds); await home.tick(1)
+        assert running("remote"), (press, state)
+        home.studio.run_function("remote", False, TIME.tick); await home.tick(1)
+    # The light signal understands buttons too. Off means off, a trial sends nothing.
+    home.configure(functions=[dict(fns[3], run="off"), dict(fns[0], run="trial")]); home.sensor("input_boolean.sleep", "off"); await home.tick(1)
+    count = len(home.calls)
+    home.sensor("event.bell", "2026-01-01T10:00:01", event_types=["ring"], event_type="ring"); home.sensor("input_boolean.sleep", "on"); await home.tick(1)
+    assert len(home.calls) == count and home.studio.env.trials["night"] and "bell" not in home.studio.memory
+    home.configure(functions=[fns[3]]); await home.tick(1)
+    home.sensor("event.bell", "2026-01-01T10:00:02", event_types=["ring"], event_type="ring"); await home.tick(1)
+    assert running("bell") and home.level("light.plug")
+    # A button nobody has pressed yet is no fault, and the simulator can press it
+    home.sensor("event.remote", "unknown", **kinds); home.configure(functions=fns)
+    from custom_components.light_captain import health
+    assert "event.remote" not in [r.get("entity") for r in health.faults(home.studio, TIME.wall)]
+    for assume, key in ((("event.remote", "pressed"), "remote"), (("input_boolean.sleep", "on"), "night"), (("input_boolean.clean", "on"), "clean")):
+        result = await home.ws(api.simulate_studio, assume=dict([assume]), home=True, house=[], scene="", function="", offline=[], manual=[], dark=True, time="21:00")
+        assert next(f for f in result["functions"] if f["id"] == key)["active"], key
+
+
 async def rooms_and_house():
     rooms = [dict(name=n, sensors=["binary_sensor."+n], targets=[light(e)]) for n, e in (("a", "light.sofa"), ("b", "light.hall"), ("c", "light.shelf"))]
     fns = [dict(id="walk", name="Mit", type="follow", run="live", rooms=rooms, links=[[0, 1]], dark=False, leave=15, start="23:00", end="23:01"),
@@ -501,7 +571,7 @@ async def household_services():
     assert await call("person", "activate_scene", scene="Film") == "Unauthorized"
 
 
-TESTS = (untouched, scenes_and_priorities, manual_and_adaptive, adaptive_steps, zones_with_studio, daylight, special, rooms_and_house, robustness, last_changed, panel, services, household_services, simulation, large)
+TESTS = (untouched, scenes_and_priorities, manual_and_adaptive, adaptive_steps, zones_with_studio, daylight, special, triggers, rooms_and_house, robustness, last_changed, panel, services, household_services, simulation, large)
 
 
 async def main():

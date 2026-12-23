@@ -1,3 +1,14 @@
+# 1.2.0 · Auslöser für Einschlaflicht und Reinigungslicht
+
+- **Neu:** Einschlaflicht und Reinigungslicht haben ein Feld „Auslöser“. Wähle zum Beispiel einen Schalter, Taster, Melder oder eine Auswahlliste aus Home Assistant und den Zustand, bei dem es startet. Eine eigene Automation ist dafür nicht mehr nötig. Der Start von Hand und über `light_captain.start_function` bleibt.
+- **Neu:** Auf Wunsch endet die Funktion, sobald der Auslöser endet, zum Beispiel wenn du den Schalter ausschaltest. Bei Tastern gibt es das nicht, weil ein Tastendruck kein Ende hat.
+- Ein Auslöser, der beim Start von Home Assistant oder beim Speichern schon an ist, startet nichts. Erst die nächste Änderung zählt.
+- Beim Gästemodus und beim Energiesparen stand der Auslöser unter „Erweitert“. Jetzt ist er gleich zu sehen. Das Urlaubslicht nennt die Stelle, an der du den Urlaubsmodus verknüpfst.
+- **Behoben:** Das Lichtsignal reagierte nicht auf Taster und Klingeln, die Home Assistant als Ereignis meldet. Jetzt löst jeder Tastendruck es aus, oder nur eine bestimmte Art wie „lang gedrückt“.
+- Der gewählte Auslöser steht auf der Karte der Sonderfunktion. Ein noch nie gedrückter Taster gilt in der Diagnose nicht als Störung.
+- Light Captain nutzt eine Gerätesuche nicht mehr, die Home Assistant 2027.8 entfernt. Ältere Versionen werden weiter unterstützt.
+- **Captain Connect:** keine neuen oder geänderten Felder. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.1.0 · Übersicht und Analyse für Benutzer ohne Admin-Rechte
 
 - **Neu:** Benutzer ohne Admin-Rechte sehen nach der Freigabe die Übersicht und die Räume so, wie du sie eingerichtet hast. Sie schalten und dimmen Leuchten, starten freigegebene Szenen und pausieren die Automatik. Einstellungen, Regeln, Zonen und das Bearbeiten der Übersicht fehlen dort.

@@ -11,11 +11,11 @@ FILE = Path("studio_fixture.json")
 LAMPS = {"light.sofa": ("living", COLOR), "light.ceiling": ("living", WHITE), "light.strip": ("living", COLOR), "light.desk": ("office", WHITE),
          "light.hall": ("hall", DIM), "light.stairs": ("hall", DIM), "light.bath": ("bath", WHITE), "light.plug": ("bath", PLUG)}
 SENSORS = {"binary_sensor.hall": "off", "binary_sensor.living": "on", "binary_sensor.bell": "off", "binary_sensor.door": "off",
-           "sensor.lux": 180, "media_player.tv": "idle", "person.a": "home", "input_boolean.guests": "off"}
+           "sensor.lux": 180, "media_player.tv": "idle", "person.a": "home", "input_boolean.guests": "off", "input_boolean.sleep": "off"}
 NAMES = {"light.sofa": "Stehlampe <Sofa>", "light.ceiling": "Decke Wohnen", "light.strip": "Lichtband", "light.desk": "Schreibtisch", "light.hall": "Flur",
          "light.stairs": "Treppe", "light.bath": "Bad", "light.plug": "Spiegel", "binary_sensor.hall": "Bewegung Flur", "binary_sensor.living": "Präsenz Wohnen",
          "binary_sensor.bell": "Klingel", "binary_sensor.door": "Badtür", "sensor.lux": "Helligkeit Büro", "media_player.tv": "Fernseher", "person.a": "Bewohner A",
-         "input_boolean.guests": "Gäste da"}
+         "input_boolean.guests": "Gäste da", "input_boolean.sleep": "Schlafmodus", "event.remote": "Taster Bett"}
 FLOORS = {"living": "ground", "office": "upper", "hall": "ground", "bath": "upper"}
 STUDIO = dict(
     groups=[dict(id="decke", name="Deckenlicht", kind="ceiling", area="living", lights=["light.ceiling"])],
@@ -53,6 +53,7 @@ async def later(home, command):
 async def record():
     TIME.tick, TIME.wall = 1000.0, TIME.wall.replace(year=2026, month=3, day=18, hour=18, minute=30, second=0, microsecond=0)
     home = Home(LAMPS, zones(), STUDIO, FLOORS, SENSORS)
+    home.put("event.remote", "unknown", event_types=["initial_press", "long_press"])
     home.lamp("light.sofa", "on", brightness=120, color_mode="color_temp", color_temp_kelvin=2700)
     for _ in range(3):
         await home.tick(10)

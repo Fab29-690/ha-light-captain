@@ -1,4 +1,4 @@
-# Light Captain 1.1.0
+# Light Captain 1.2.0
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -23,7 +23,7 @@ Alle Lichtquellen melden Wünsche an eine gemeinsame Stelle: Zonen, Regeln, Szen
 - **Lichtprofile** mit Kurven über den Tag, Punkten an Sonnenauf- und -untergang, Zuordnung zu Haus, Raum, Lichtbereich oder Leuchte.
 - **Szenen** für Raum oder Haus mit Abläufen, eigener Überblendung je Leuchte, Farbpaletten und Rückkehr zum vorherigen Licht. Auf Wunsch als Szene in Home Assistant.
 - **Tageslicht und Anwesenheit** mit mehreren gewichteten Sensoren, gemessenem Anteil der Leuchten, wachsendem Nachlauf und Türkontakt.
-- **Sonderfunktionen**: Aufwachlicht, Einschlaflicht, mitlaufendes Licht, Urlaubslicht, Nachtweg, Gästemodus, Reinigungslicht, Fernsehlicht, Alarmlicht, Lichtsignal, Energiesparen.
+- **Sonderfunktionen**: Aufwachlicht, Einschlaflicht, mitlaufendes Licht, Urlaubslicht, Nachtweg, Gästemodus, Reinigungslicht, Fernsehlicht, Alarmlicht, Lichtsignal, Energiesparen. Einschlaflicht und Reinigungslicht startest du von Hand oder mit einem Auslöser, zum Beispiel einem Schalter oder Taster.
 - **Diagnose** mit Hinweisen, Simulator und einer Erklärung zu jeder Leuchte.
 - **Vorlagen**, Raumaktivitäten, Hausaktionen, Laufzeit je Leuchte und Dienste für eigene Automationen.
 

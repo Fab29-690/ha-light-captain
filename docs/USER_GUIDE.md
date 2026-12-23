@@ -41,18 +41,20 @@ Deine Szenen in den Zonen und in Home Assistant bleiben unverändert.
 | Funktion | Kurz erklärt |
 |---|---|
 | Aufwachlicht | Dimmt vor der Weckzeit hoch, Bedienung beendet es |
-| Einschlaflicht | Dimmt ab und schaltet aus |
+| Einschlaflicht | Dimmt ab und schaltet aus. Startet von Hand oder mit deinem Auslöser |
 | Mitlaufendes Licht | Nächster Raum an, verlassener Raum aus |
 | Urlaubslicht | Spielt deine aufgezeichneten Zeiten leicht verändert ab |
 | Nachtweg | Dunkles, warmes Licht entlang eines Wegs |
 | Gästemodus | Längerer Nachlauf, Automatik auf Wunsch aus |
-| Reinigungslicht | Hell für eine begrenzte Zeit, danach wie vorher |
+| Reinigungslicht | Hell für eine begrenzte Zeit, danach wie vorher. Startet von Hand oder mit deinem Auslöser |
 | Fernsehlicht | Folgt dem Medienspieler |
 | Alarmlicht | Szene bei Alarm, nur nach ausdrücklicher Bestätigung |
 | Lichtsignal | Sanfte Impulse, zum Beispiel bei der Türklingel |
 | Energiesparen | Obergrenze für automatisches Licht |
 
 Jede Funktion hat drei Stellungen. **Aus** tut nichts. **Probelauf** rechnet mit und schreibt ins Protokoll. **Aktiv** schaltet Leuchten.
+
+**Auslöser:** Beim Bearbeiten wählst du unter „Auslöser“ ein Gerät oder einen Helfer aus Home Assistant und unter „Startet bei“ den passenden Zustand. Bei einem Taster wählst du jeden Tastendruck oder eine bestimmte Art. War der Auslöser beim Speichern schon an, zählt erst das nächste Einschalten. Aufwachlicht startet nach der Uhrzeit, Urlaubslicht mit dem Urlaubsmodus unter Einstellungen → Hauszustände.
 
 Das Alarmlicht ist eine Komfortfunktion. Es ersetzt keine zertifizierte Alarmanlage, Notbeleuchtung oder Brandmeldeanlage.
 

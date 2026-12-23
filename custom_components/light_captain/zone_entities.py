@@ -89,14 +89,20 @@ def follow(c, create, wanted, add):
     refresh()
 
 
+def device_of(c, key):
+    """The device of a zone. Home Assistant 2027.8 drops the lookup without a config entry, older versions only have that one."""
+    if find := getattr(c.devices, "async_get_device_by_identifier", None):
+        return find((DOMAIN, key), c.entry.entry_id)
+    return c.devices.async_get_device(identifiers={(DOMAIN, key)})
+
+
 def remove(c, entity, key):
     """The zone is gone. Its entity and device leave Home Assistant as well."""
     if entity.registry_entry:
         c.registry.async_remove(entity.entity_id)
     elif entity.hass:
         c.hass.async_create_task(entity.async_remove())
-    device = c.devices.async_get_device(identifiers={(DOMAIN, key)})
-    if device:
+    if device := device_of(c, key):
         c.devices.async_remove_device(device.id)
 
 
@@ -135,7 +141,7 @@ class ZoneEntity:
         """After saving. A new zone name reaches the device, a name chosen in Home Assistant stays."""
         if self.zone["name"] != self.name_now:
             self.name_now = self.zone["name"]
-            if device := self.c.devices.async_get_device(identifiers={(DOMAIN, self.key)}):
+            if device := device_of(self.c, self.key):
                 self.c.devices.async_update_device(device.id, name=self.name_now)
         self.publish()
 

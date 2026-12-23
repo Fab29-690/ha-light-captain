@@ -10,8 +10,10 @@ from hashlib import sha256
 from .sensing import in_window, number, occupied, usable
 
 ALL = ("power", "brightness", "color", "effect")
-# Functions a person starts by hand. All others react to their own trigger.
+# Functions a person can start by hand. Sleep and cleaning light may have a trigger as well, all others need theirs.
 MANUAL = ("sleep", "cleaning", "guest")
+# Buttons and events have no lasting state. Home Assistant keeps the time of the last press instead.
+PRESS = ("event.", "button.", "input_button.")
 NAMES = {"wake": "Aufwachlicht", "sleep": "Einschlaflicht", "follow": "Mitlaufendes Licht", "replay": "Urlaubslicht",
          "path": "Nachtweg", "guest": "Gästemodus", "cleaning": "Reinigungslicht", "tv": "Fernsehlicht",
          "alarm": "Alarmlicht", "notify": "Lichtsignal", "eco": "Energiesparen"}
@@ -46,6 +48,42 @@ def rising(memory, name, value):
     if value is not None:
         memory[name] = value
     return before is not None and value is not None and bool(value) and not before
+
+
+def pressed(fn, old, new):
+    """True for a new press of the chosen button. A device that only comes back does not count."""
+    if "state" not in fn or not fn["entity"].startswith(PRESS):
+        return False
+    if not old or old.state == "unavailable" or not usable(new) or old.state == new.state:
+        return False
+    if not fn["entity"].startswith("event."):
+        return True
+    kinds = new.attributes.get("event_types") or ()
+    return fn["state"] in ("*", new.attributes.get("event_type")) or fn["state"] == "on" and "on" not in kinds
+
+
+def trigger(fn, env, memory):
+    """Whether the chosen trigger has just started or just ended. A press has no end."""
+    fired = memory.pop("fired", False)
+    if not fn["entity"] or fn["entity"].startswith(PRESS):
+        return fired, False
+    state, before = env.get(fn["entity"]), memory.get("prev")
+    value = state.state == fn["state"] if usable(state) else None
+    return rising(memory, "prev", value) or fired, before is True and value is False
+
+
+def running(fn, env, memory):
+    """Sleep and cleaning light run after a start by hand or by their trigger."""
+    fired, ended = trigger(fn, env, memory)
+    if "start" not in memory:
+        if not fired:
+            memory["note"] = "Bereit"
+            return False
+        memory.update(start=env.clock, dropped=set())
+    elif ended and fn["endWith"]:
+        finish(memory, "Auslöser ist zurückgesetzt")
+        return False
+    return True
 
 
 def ask(fn, env, wanted, memory, **extra):
@@ -118,8 +156,7 @@ def wake(fn, env, memory):
 
 
 def sleep(fn, env, memory):
-    if "start" not in memory:
-        memory["note"] = "Bereit"
+    if not running(fn, env, memory):
         return []
     part = (env.clock-memory["start"])/(fn["minutes"]*60)
     if part >= 1:
@@ -276,8 +313,7 @@ def guest(fn, env, memory):
 
 
 def cleaning(fn, env, memory):
-    if "start" not in memory:
-        memory["note"] = "Bereit"
+    if not running(fn, env, memory):
         return []
     left = memory["start"]+fn["minutes"]*60-env.clock
     if left <= 0:
@@ -348,10 +384,7 @@ def alarm(fn, env, memory):
 
 
 def notify(fn, env, memory):
-    fired = memory.pop("fired", False)
-    if fn["entity"]:
-        state = env.get(fn["entity"])
-        fired = rising(memory, "prev", state.state == fn["state"] if usable(state) else None) or fired
+    fired, _ = trigger(fn, env, memory)
     if "start" not in memory:
         if not fired:
             return finish(memory, memory.get("note", "Wartet auf den Auslöser"), ("ended",))
@@ -416,5 +449,11 @@ def prime(fn, env, memory):
                 break
     elif kind == "follow":
         memory["rooms"] = {i: {"seen": False} for i in range(len(fn["rooms"]))}
-    elif kind in ("path", "tv", "notify"):
+    elif kind in ("path", "tv"):
         memory["prev"] = False
+    elif kind in ("sleep", "cleaning", "notify"):
+        if fn["entity"] and not fn["entity"].startswith(PRESS):
+            memory["prev"] = False
+        else:
+            state = env.get(fn["entity"]) if fn["entity"] else None
+            memory["fired"] = not state or state.state != "unavailable"

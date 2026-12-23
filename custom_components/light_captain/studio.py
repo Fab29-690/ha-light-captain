@@ -504,6 +504,10 @@ class Studio:
                 LOG.exception("Function %s", fn["name"])
                 memory["note"] = "Fehler, siehe Protokoll von Home Assistant"
                 continue
+            if memories is self.memory and not running and "start" in memory and fn["type"] in functions.MANUAL and fn["run"] == "live":
+                # Like a start by hand: the function takes over lights somebody has set before.
+                for eid in functions.lights(env, fn["targets"]):
+                    self.overrides.pop(eid, None)
             if memories is self.memory and running != ("start" in memory) and fn["type"] != "follow":
                 self.log(fn["name"], memory["note"] if running else "Gestartet", cls=found[0]["cls"] if found else "mode",
                          trial=fn["run"] == "trial")
@@ -579,6 +583,10 @@ class Studio:
     @callback
     def input_changed(self, event):
         old, new = event.data.get("old_state"), event.data.get("new_state")
+        for fn in self.config["functions"]:
+            # The next press may follow before the next evaluation, so each one is remembered right here.
+            if fn["run"] != "off" and fn.get("entity") == event.data.get("entity_id") and functions.pressed(fn, old, new):
+                self.memory.setdefault(fn["id"], {})["fired"] = True
         if not old or not new or old.state != new.state:
             self.c.schedule(0)
 

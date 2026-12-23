@@ -83,32 +83,35 @@ const entity=(k,l,domains,x={})=>({k,kind:'entity',l,domains,...x})
 const adv={adv:true}
 const NIGHT=[{k:'start',kind:'time',l:['Beginn','Start'],adv:true},{k:'end',kind:'time',l:['Ende','End'],adv:true}]
 const TONE={k:'tone',kind:'tone',l:['Lichtfarbe','Light colour']}
+const PRESS=/^(event|button|input_button)\./
+// Trigger of functions a person can also start by hand. live() hides what makes no sense for the chosen one.
+const TRIGGER=[entity('entity',['Auslöser. Ohne Auswahl startest du von Hand.','Trigger. Without a choice you start it by hand.'],'binary_sensor|input_boolean|switch|event|input_button|input_select|select|schedule|media_player|person|device_tracker',{watch:true}),{k:'state',kind:'state',l:['Startet bei','Starts on']},flag('endWith',['Beenden, wenn der Auslöser endet','End when the trigger ends'])]
 const FUNCTIONS={
   wake:{icon:'white-balance-sunny',l:['Aufwachlicht','Wake-up light'],text:['Dimmt vor der Weckzeit langsam von warm nach neutral hoch. Wer das Licht bedient, beendet es.','Slowly dims up from warm to neutral before the alarm time. Using the light ends it.'],
     fields:[targets('targets',['Leuchten','Lights'],{required:true}),{k:'time',kind:'time',l:['Aufwachzeit','Wake-up time']},{k:'days',kind:'days',l:['Wochentage. Ohne Auswahl jeden Tag.','Days. Every day without a choice.']},num('minutes',['Dauer des Hochdimmens','Dimming time'],1,120,'min'),num('level',['Endhelligkeit','Final brightness'],1,100,'%'),num('stay',['Danach anlassen (0 = bleibt an)','Keep on afterwards (0 = stays on)'],0,240,'min'),
       num('warm',['Lichtfarbe am Anfang','Light colour at the start'],1000,10000,'K',adv),num('cool',['Lichtfarbe am Ende','Light colour at the end'],1000,10000,'K',adv),entity('person',['Nur wenn diese Person zu Hause ist','Only if this person is home'],'person|device_tracker',adv),flag('shutter',['Shutter Captain um Tageslicht bitten. Ob ein Rollladen fährt, entscheidet Shutter Captain.','Ask Shutter Captain for daylight. Shutter Captain decides whether a shutter moves.'],adv)]},
-  sleep:{icon:'eye-off-outline',manual:true,l:['Einschlaflicht','Fall-asleep light'],text:['Dimmt in der gewählten Zeit langsam ab und schaltet aus. Du startest es von Hand oder über Home Assistant.','Slowly dims down in the chosen time and switches off. Start it by hand or from Home Assistant.'],
-    fields:[targets('targets',['Leuchten','Lights'],{required:true}),num('minutes',['Dauer','Duration'],1,120,'min'),num('level',['Helligkeit am Anfang','Brightness at the start'],1,100,'%'),num('kelvin',['Lichtfarbe','Light colour'],1000,10000,'K',adv)]},
+  sleep:{icon:'eye-off-outline',manual:true,l:['Einschlaflicht','Fall-asleep light'],text:['Dimmt in der gewählten Zeit langsam ab und schaltet aus. Es startet mit deinem Auslöser, zum Beispiel einem Schalter oder Taster, oder von Hand.','Slowly dims down in the chosen time and switches off. It starts with your trigger, for example a switch or button, or by hand.'],
+    fields:[targets('targets',['Leuchten','Lights'],{required:true}),...TRIGGER,num('minutes',['Dauer','Duration'],1,120,'min'),num('level',['Helligkeit am Anfang','Brightness at the start'],1,100,'%'),num('kelvin',['Lichtfarbe','Light colour'],1000,10000,'K',adv)]},
   follow:{icon:'motion-sensor',l:['Mitlaufendes Licht','Follow-me light'],text:['Schaltet den Raum ein, den jemand betritt, und den verlassenen aus. Nimm Räume, die keine eigene Automatik für dieselben Leuchten haben.','Lights the room somebody enters and switches off the one left. Use rooms without their own automation for the same lights.'],
     fields:[{k:'rooms',kind:'rows',l:['Räume','Rooms'],add:['Raum hinzufügen','Add room'],min:2,blank:{name:'',sensors:[],targets:[]},fields:[{k:'name',kind:'text',l:['Name','Name']},entities('sensors',['Bewegungs- oder Präsenzmelder','Motion or presence sensors'],'binary_sensor|input_boolean',{required:true}),targets('targets',['Leuchten','Lights'],{required:true})]},
       num('level',['Helligkeit','Brightness'],1,100,'%'),num('leave',['Verlassenen Raum ausschalten nach','Switch off the room left after'],0,3600,'s'),num('kelvin',['Lichtfarbe (0 = unverändert)','Light colour (0 = unchanged)'],0,10000,'K',adv),num('alone',['Ausschalten, wenn niemand mehr erkannt wird, nach','Switch off if nobody is seen anywhere after'],5,7200,'s',adv),num('nightLevel',['Helligkeit in der Nacht','Brightness at night'],1,100,'%',adv),...NIGHT,flag('dark',['Nur wenn es draußen dunkel ist','Only when it is dark outside'],adv),{k:'links',kind:'links',l:['Direkte Übergänge. Ohne Auswahl sind alle erlaubt.','Direct ways between rooms. All are allowed without a choice.'],adv:true}]},
-  replay:{icon:'history',l:['Urlaubslicht','Vacation light'],text:['Merkt sich in Home Assistant, wann diese Leuchten an waren. Im Urlaubsmodus spielt es ähnliche Zeiten ab. Es ist kein Einbruchschutz.','Remembers in Home Assistant when these lights were on. In vacation mode it plays similar times. It is no burglary protection.'],
+  replay:{icon:'history',l:['Urlaubslicht','Vacation light'],text:['Merkt sich in Home Assistant, wann diese Leuchten an waren. Im Urlaubsmodus spielt es ähnliche Zeiten ab. Den Schalter dafür wählst du unter Einstellungen → Hauszustände. Es ist kein Einbruchschutz.','Remembers in Home Assistant when these lights were on. In vacation mode it plays similar times. Choose the switch for it under Settings → House states. It is no burglary protection.'],
     fields:[targets('targets',['Leuchten','Lights'],{required:true}),entities('exclude',['Diese Leuchten auslassen','Leave out these lights'],'light',adv),num('jitter',['Zufällige Abweichung','Random deviation'],0,60,'min'),num('level',['Helligkeit','Brightness'],1,100,'%'),flag('record',['Schaltzeiten lokal aufzeichnen','Record switching times locally'],adv),num('keep',['Aufzeichnung behalten','Keep the recording'],7,90,['Tage','days'],adv)]},
   path:{icon:'arrow-up',l:['Nachtweg','Night path'],text:['Beleuchtet nachts den Weg zum Beispiel vom Schlafzimmer zum Bad, dunkel und warm.','Lights the way at night, for example from the bedroom to the bathroom, dim and warm.'],
     fields:[entities('sensors',['Auslösende Bewegungsmelder','Triggering motion sensors'],PRESENT,{required:true}),{k:'steps',kind:'rows',l:['Leuchten in Laufrichtung','Lights along the way'],add:['Leuchte hinzufügen','Add light'],min:1,blank:{target:{type:'light',id:''},delay:0},fields:[{k:'target',kind:'target',l:['Leuchte oder Bereich','Light or area'],required:true},num('delay',['Einschalten nach','Switch on after'],0,120,'s')]},
       num('level',['Helligkeit','Brightness'],1,60,'%'),num('hold',['Nachlauf','Follow-up time'],5,3600,'s'),...NIGHT.map(f=>({...f,adv:false})),num('kelvin',['Lichtfarbe','Light colour'],1000,6500,'K',adv),targets('protect',['Diese Leuchten solange unverändert lassen','Leave these lights unchanged meanwhile'],adv)]},
   guest:{icon:'account-group',manual:true,l:['Gästemodus','Guest mode'],text:['Verlängert den Nachlauf in den gewählten Räumen und endet von selbst.','Extends the follow-up time in the chosen rooms and ends by itself.'],
-    fields:[targets('targets',['Räume oder Zonen','Rooms or zones'],{required:true}),num('factor',['Nachlauf verlängern','Extend the follow-up time'],1,10,['-fach','times']),num('hours',['Endet spätestens nach','Ends at the latest after'],1,720,'h'),targets('pause',['Automatik hier ganz aussetzen','Suspend automation here'],adv),entity('entity',['Zusätzlich über diesen Schalter aktivieren','Also activate with this switch'],'input_boolean|switch|binary_sensor',adv)]},
-  cleaning:{icon:'lightbulb-group-outline',manual:true,l:['Reinigungslicht','Cleaning light'],text:['Volle Helligkeit in den gewählten Räumen. Danach kehrt der vorherige Zustand zurück.','Full brightness in the chosen rooms. Afterwards the previous state returns.'],
-    fields:[targets('targets',['Räume oder Leuchten','Rooms or lights'],{required:true}),num('level',['Helligkeit','Brightness'],1,100,'%'),num('minutes',['Endet nach','Ends after'],1,480,'min'),num('kelvin',['Lichtfarbe (0 = unverändert)','Light colour (0 = unchanged)'],0,10000,'K',adv)]},
+    fields:[targets('targets',['Räume oder Zonen','Rooms or zones'],{required:true}),entity('entity',['Auslöser. Der Gästemodus gilt, solange er an ist.','Trigger. Guest mode applies while it is on.'],'input_boolean|switch|binary_sensor'),num('factor',['Nachlauf verlängern','Extend the follow-up time'],1,10,['-fach','times']),num('hours',['Endet spätestens nach','Ends at the latest after'],1,720,'h'),targets('pause',['Automatik hier ganz aussetzen','Suspend automation here'],adv)]},
+  cleaning:{icon:'lightbulb-group-outline',manual:true,l:['Reinigungslicht','Cleaning light'],text:['Volle Helligkeit in den gewählten Räumen. Danach kehrt der vorherige Zustand zurück. Es startet mit deinem Auslöser oder von Hand.','Full brightness in the chosen rooms. Afterwards the previous state returns. It starts with your trigger or by hand.'],
+    fields:[targets('targets',['Räume oder Leuchten','Rooms or lights'],{required:true}),...TRIGGER,num('level',['Helligkeit','Brightness'],1,100,'%'),num('minutes',['Endet nach','Ends after'],1,480,'min'),num('kelvin',['Lichtfarbe (0 = unverändert)','Light colour (0 = unchanged)'],0,10000,'K',adv)]},
   tv:{icon:'play-outline',l:['Fernsehlicht','Cinema light'],text:['Dimmt bei Wiedergabe und stellt danach den vorherigen Zustand wieder her.','Dims during playback and restores the previous state afterwards.'],
     fields:[entities('players',['Fernseher oder Medienspieler','TV or media player'],'media_player|binary_sensor|input_boolean|switch',{required:true}),targets('targets',['Diese Leuchten dimmen','Dim these lights']),num('level',['Helligkeit','Brightness'],0,100,'%'),TONE,targets('off',['Diese Leuchten ausschalten','Switch these lights off']),
       {k:'scene',kind:'scene',l:['Stattdessen eine Szene verwenden','Use a scene instead'],adv:true},targets('protect',['Diese Leuchten unverändert lassen','Leave these lights unchanged'],adv),num('pauseLevel',['Helligkeit bei Pause (0 = unverändert)','Brightness while paused (0 = unchanged)'],0,100,'%',adv),num('wait',['Nach dem Ende warten','Wait after the end'],0,600,'s',adv),flag('dark',['Nur wenn es draußen dunkel ist','Only when it is dark outside'],adv)]},
   notify:{icon:'bell-outline',l:['Lichtsignal','Light signal'],text:['Zeigt zum Beispiel Türklingel oder offenes Fenster mit wenigen sanften Lichtimpulsen. Danach ist alles wie vorher.','Shows for example the doorbell or an open window with a few gentle pulses. Afterwards everything is as before.'],
-    fields:[entity('entity',['Auslöser','Trigger'],'binary_sensor|input_boolean|switch|sensor|event|cover|lock|alarm_control_panel'),{k:'state',kind:'text',l:['Zustand, der das Signal auslöst','State that starts the signal']},targets('targets',['Leuchten','Lights'],{required:true}),TONE,num('level',['Helligkeit','Brightness'],0,100,'%'),num('pulses',['Anzahl der Impulse','Number of pulses'],1,6),
+    fields:[entity('entity',['Auslöser','Trigger'],'binary_sensor|input_boolean|switch|sensor|event|input_button|cover|lock|alarm_control_panel',{watch:true}),{k:'state',kind:'state',l:['Zustand, der das Signal auslöst','State that starts the signal']},targets('targets',['Leuchten','Lights'],{required:true}),TONE,num('level',['Helligkeit','Brightness'],0,100,'%'),num('pulses',['Anzahl der Impulse','Number of pulses'],1,6),
       num('seconds',['Dauer je Impuls','Duration per pulse'],2,60,'s',adv),num('pause',['Frühestens wieder nach','Not again before'],5,86400,'s',adv),flag('quiet',['In der Ruhezeit kein Signal','No signal during quiet hours'],adv),...NIGHT,flag('onlyLit',['Nur Leuchten verwenden, die schon an sind','Only use lights that are already on'],adv),{k:'event',kind:'text',l:['Statt Auslöser: Ereignis aus Home Assistant','Instead of a trigger: Home Assistant event'],adv:true}]},
   eco:{icon:'flash-outline',l:['Energiesparen','Energy saving'],text:['Begrenzt die Helligkeit der Automatik. Handbedienung und Szenen bleiben frei.','Limits the brightness of the automation. Manual control and scenes stay free.'],
-    fields:[targets('targets',['Räume oder Leuchten','Rooms or lights'],{required:true}),num('max',['Automatik höchstens','Automation at most'],1,100,'%'),entity('entity',['Auslöser. Ohne Auswahl gilt der Energiesparmodus.','Trigger. Without a choice the energy saving mode counts.'],'sensor|binary_sensor|input_boolean|switch|input_number',adv),pick('op',['Vergleich','Comparison'],[['=','gleich','equals'],['<','kleiner als','less than'],['>','größer als','greater than']],adv),{k:'value',kind:'text',l:['Wert','Value'],adv:true}]},
+    fields:[targets('targets',['Räume oder Leuchten','Rooms or lights'],{required:true}),num('max',['Automatik höchstens','Automation at most'],1,100,'%'),entity('entity',['Auslöser. Ohne Auswahl gilt der Energiesparmodus.','Trigger. Without a choice the energy saving mode counts.'],'sensor|binary_sensor|input_boolean|switch|input_number',{watch:true}),pick('op',['Vergleich','Comparison'],[['=','gleich','equals'],['<','kleiner als','less than'],['>','größer als','greater than']]),{k:'value',kind:'text',l:['Wert','Value']}]},
   alarm:{icon:'lightning-bolt',l:['Alarmlicht','Alarm light'],text:['Macht bei einem Alarm vorhandener Sensoren Licht. Es ersetzt keine Brandmelde-, Alarm- oder Notbeleuchtungsanlage. Fällt Strom, Netzwerk oder Home Assistant aus, bleibt es dunkel.','Switches lights on when existing sensors report an alarm. It does not replace a fire, alarm or emergency lighting system. Without power, network or Home Assistant it stays dark.'],
     fields:[{k:'triggers',kind:'rows',l:['Auslöser','Triggers'],add:['Auslöser hinzufügen','Add trigger'],min:1,blank:{entity:'',state:'on'},fields:[entity('entity',['Melder oder Alarmanlage','Detector or alarm system'],'binary_sensor|alarm_control_panel|input_boolean|switch|sensor',{required:true}),{k:'state',kind:'text',l:['Zustand bei Alarm','State during the alarm'],required:true}]},
       targets('targets',['Leuchten','Lights']),num('level',['Helligkeit','Brightness'],0,100,'%'),TONE,{k:'scene',kind:'scene',l:['Stattdessen eine Szene verwenden','Use a scene instead'],adv:true},num('minutes',['Endet spätestens nach','Ends at the latest after'],1,720,'min'),num('confirmSeconds',['Erst nach dieser Zeit auslösen','Start only after this time'],0,60,'s',adv),pick('reset',['Beenden','End'],[['source','wenn der Auslöser endet','when the trigger ends'],['manual','nur von Hand oder nach Ablauf','only by hand or when the time is over']],adv)]},
@@ -265,6 +268,18 @@ export class Studio{
     for(const v of [value].flat())if(v&&!rows.some(r=>r[0]===v))rows.unshift([v,v+this.t(' · fehlt',' · missing')])
     return rows
   }
+  // What a trigger can report. Without a known list the state is typed in.
+  stateOptions(id){
+    const s=this.p.h.states[id],kind=id.split('.')[0],h=this.p.h
+    const label=v=>h.formatEntityState?.(s,v)||v,own=v=>[v,s?label(v):v]
+    if(kind==='event')return [['*','Jeder Tastendruck','Every press'],...(s?.attributes?.event_types||[]).map(v=>[v,h.formatEntityAttributeValue?.(s,'event_type',v)||v])]
+    if(PRESS.test(id))return [['*','Jeder Tastendruck','Every press']]
+    if(/^(binary_sensor|input_boolean|switch|schedule)$/.test(kind))return h.formatEntityState&&s?['on','off'].map(own):[['on','An','On'],['off','Aus','Off']]
+    if(/^(person|device_tracker)$/.test(kind))return [['home','Zu Hause','Home'],['not_home','Abwesend','Away']]
+    if(kind==='media_player')return [['playing','Wiedergabe','Playing'],['paused','Pause','Paused'],['idle','Bereit','Idle'],['on','An','On'],['off','Aus','Off']]
+    if(/^(input_select|select)$/.test(kind))return (s?.attributes?.options||[]).map(own)
+    return []
+  }
   checklist(rows,chosen){
     const set=new Set(chosen)
     return `${rows.length>10?`<input type="search" data-seek aria-label="${this.t('Suchen','Search')}" placeholder="${this.t('Suchen','Search')}">`:''}<div class="triggerList">${[...rows].sort((a,b)=>set.has(b[0])-set.has(a[0])).map(([v,n,extra])=>`<label><input type="checkbox" value="${esc(v)}" ${set.has(v)?'checked':''}><span>${esc(n)}${extra?`<small>${esc(extra)}</small>`:''}</span></label>`).join('')||`<p>${this.t('Nichts Passendes gefunden.','Nothing suitable found.')}</p>`}</div>`
@@ -275,6 +290,12 @@ export class Studio{
     if(f.later&&!index)return wrap(`<input type="hidden" value="0">`,'gone')
     switch(f.kind){
       case 'text':return wrap(`<label>${label}<input type="text" maxlength="${f.max||80}" ${req} value="${esc(v)}"></label>`)
+      case 'state':{
+        const rows=all.entity?this.stateOptions(all.entity):[],value=PRESS.test(all.entity||'')&&v==='on'&&!rows.some(r=>r[0]==='on')?'*':v
+        if(!all.entity)return wrap(`<input type="hidden" value="${esc(v)}">`,'gone')
+        if(!rows.length)return wrap(`<label>${label}<input type="text" maxlength="60" required value="${esc(v)}" placeholder="${esc(this.p.h.states[all.entity]?.state||'')}"></label>`)
+        return wrap(`<label>${label}<select>${this.options(rows.some(r=>r[0]===value)?rows:[[value,value],...rows],value)}</select></label>`)
+      }
       case 'number':return wrap(`<label>${label}<span><input type="number" min="${f.min}" max="${f.max}" step="${f.step||1}" required value="${v??f.min}">${unit}</span></label>`)
       case 'maybe':return wrap(`<label>${label}<span><input type="number" min="${f.min}" max="${f.max}" placeholder="${this.t('wie Szene','as scene')}" value="${v??''}">${unit}</span></label>`)
       case 'bool':return wrap(`<label class="check"><input type="checkbox" ${v?'checked':''}><span>${label}</span></label>`,'wide')
@@ -284,7 +305,7 @@ export class Studio{
         const rows=f.kind==='days'?DAYS.map((d,i)=>[i,...d]):f.options
         return group(`<div class="days">${rows.map(([k,de,en])=>`<label><input type="checkbox" value="${k}" ${v?.includes(k)?'checked':''}>${this.t(de,en)}</label>`).join('')}</div>`)
       }
-      case 'entity':return wrap(`<label>${label}<select ${req}><option value="">${this.t('Auswählen','Choose')}</option>${this.entityOptions(f.domains,v).map(([id,n])=>`<option value="${esc(id)}" ${id===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`)
+      case 'entity':return wrap(`<label>${label}<select ${req} ${f.watch?'data-watch':''}><option value="">${this.t('Auswählen','Choose')}</option>${this.entityOptions(f.domains,v).map(([id,n])=>`<option value="${esc(id)}" ${id===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`)
       case 'entities':return group(this.checklist(this.entityOptions(f.domains,v||[]),v||[]))
       case 'targets':return group(this.checklist(this.targetList(f.types).flatMap(([k,n,rows])=>rows.map(([id,label])=>[k+'|'+id,label,k==='home'?'':n])),(v||[]).map(t=>t.type+'|'+t.id)))
       case 'target':return wrap(`<label>${label}<select ${req} data-target><option value="">${this.t('Auswählen','Choose')}</option>${this.targetList(f.types).map(([k,n,rows])=>`<optgroup label="${esc(n)}">${rows.map(([id,label])=>`<option value="${esc(k+'|'+id)}" ${v&&v.type===k&&v.id===id&&(id||k==='home')?'selected':''}>${esc(label)}</option>`).join('')}</optgroup>`).join('')}</select></label>`)
@@ -392,6 +413,14 @@ export class Studio{
       if(e.target.dataset.tone!==undefined){box.querySelector('.white').hidden=e.target.value!=='white';box.querySelector('.tint').hidden=e.target.value!=='color'}
       if(e.target.dataset.release!==undefined)box.querySelectorAll('label')[1].hidden=e.target.value!=='time'
       if(e.target.dataset.target!==undefined)this.live(form)
+      if(e.target.dataset.watch!==undefined){
+        const state=e.target.closest('[data-scope]').querySelector('[data-f=state]'),id=e.target.value
+        if(state){
+          const f=list.find(x=>x.k==='state'),rows=id?this.stateOptions(id):[],old=state.querySelector('input,select').value
+          state.outerHTML=this.field(f,!id||rows.some(r=>r[0]===old)?old:rows[0]?.[0]??(old==='*'?'on':old),{entity:id})
+        }
+        this.live(form)
+      }
     })
     form.onsubmit=e=>{
       e.preventDefault()
@@ -418,6 +447,11 @@ export class Studio{
   }
   // A lamp that cannot do something does not offer it. The effect list follows the chosen target.
   live(form){
+    // Settings of a trigger only show once there is one.
+    for(const select of form.querySelectorAll('[data-watch]')){
+      const scope=select.closest('[data-scope]'),press=PRESS.test(select.value)
+      for(const k of ['op','value','endWith'])scope.querySelector(`[data-f=${k}]`)?.classList.toggle('gone',!select.value||k==='endWith'&&press)
+    }
     for(const select of form.querySelectorAll('[data-target]')){
       const row=select.closest('[data-row]'),tone=row?.querySelector('[data-f=tone]')
       if(!tone||!select.value)continue
@@ -755,6 +789,7 @@ export class Studio{
           <div class="segment" role="group" aria-label="${this.t('Betrieb','Operation')} · ${esc(f.name)}">${Object.entries(state).map(([k,n])=>`<button data-st="fnrun|${f.id}|${k}" aria-pressed="${f.run===k}">${this.w(n)}</button>`).join('')}</div>
           <p>${f.run==='off'?this.t('Ausgeschaltet','Switched off'):esc(this.note(live.note||'Bereit'))}${live.next&&f.run!=='off'&&!live.active?' · '+this.t('Start ','Starts ')+esc(live.next.slice(0,16).replace('T',' ')):''}</p>
           ${live.skipped&&f.run!=='off'?`<small>${esc(live.skipped.time.slice(5,16).replace('T',' '))} · ${esc(this.note(live.skipped.note))}</small>`:''}
+          ${f.entity?`<small>${this.t('Auslöser','Trigger')}: ${this.name(f.entity)}</small>`:''}
           ${f.type==='replay'?`<small>${Object.keys(this.run.recorded).length} ${this.t('Leuchten mit Aufzeichnung','lights with a recording')}</small>`:''}
           <div>${f.run!=='off'&&(spec.manual||live.active)?`<button class="active" data-st="fnact|${f.id}|${live.active?0:1}">${live.active?this.t('Beenden','Stop'):this.t('Starten','Start')}</button>`:''}<button data-st="fn|${f.id}">${this.t('Bearbeiten','Edit')}</button></div></article>`
       }).join('')}</div>
@@ -935,8 +970,8 @@ export class Studio{
       <label>${this.t('Zu Hause','At home')}<select name="home">${this.options([['yes','Jemand ist da','Somebody is home'],['no','Niemand ist da','Nobody is home'],['','Unbekannt','Unknown']],v('home','yes'))}</select></label></div>
       <fieldset><legend>${this.t('Hauszustand','House state')}</legend><div class="days">${STATES.filter(x=>x[0]!=='away').map(([k])=>`<label><input type="checkbox" name="house" value="${k}" ${v('house',[]).includes(k)?'checked':''}>${this.w(states[k])}</label>`).join('')}</div></fieldset>
       ${inputs.length?`<fieldset><legend>${this.t('Sensoren annehmen','Assume sensors')}</legend><div class="fields simInputs">${inputs.slice(0,60).map(id=>{
-        const state=this.p.h.states[id],own=v('assume',{})[id]??'',player=id.startsWith('media_player.'),binary=/^(binary_sensor|input_boolean|switch)\./.test(id),person=/^(person|device_tracker)\./.test(id)
-        const list=player?[['playing','Wiedergabe','Playing'],['paused','Pause','Paused'],['idle','Aus','Off']]:person?[['home','Zu Hause','Home'],['not_home','Abwesend','Away']]:binary?[['on','Aktiv','Active'],['off','Nicht aktiv','Not active']]:null
+        const state=this.p.h.states[id],own=v('assume',{})[id]??'',player=id.startsWith('media_player.'),binary=/^(binary_sensor|input_boolean|switch)\./.test(id),press=PRESS.test(id),person=/^(person|device_tracker)\./.test(id)
+        const list=player?[['playing','Wiedergabe','Playing'],['paused','Pause','Paused'],['idle','Aus','Off']]:person?[['home','Zu Hause','Home'],['not_home','Abwesend','Away']]:binary?[['on','Aktiv','Active'],['off','Nicht aktiv','Not active']]:press?[['pressed','Gedrückt','Pressed']]:null
         return `<label>${this.name(id)}${list?`<select data-assume="${esc(id)}">${this.options([['','Wie jetzt · '+(list.find(x=>x[0]===state.state)?.[1]||state.state),'As now · '+(list.find(x=>x[0]===state.state)?.[2]||state.state)],...list,['unavailable','Nicht erreichbar','Unavailable']],own)}</select>`:`<input data-assume="${esc(id)}" type="text" maxlength="60" placeholder="${this.t('wie jetzt','as now')} · ${esc(state.state)}" value="${esc(own)}">`}</label>`
       }).join('')}</div></fieldset>`:''}
       <details class="advanced"><summary>${this.t('Weitere Annahmen','More assumptions')}</summary><div class="fields"><label>${this.t('Szene läuft','Scene is running')}<select name="scene"><option value="">${this.t('Keine','None')}</option>${this.c.scenes.map(x=>`<option value="${x.id}" ${v('scene')===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
@@ -1154,11 +1189,11 @@ export class Studio{
 }
 const FN_DEFAULT={
   wake:{targets:[],time:'06:30',days:[0,1,2,3,4],minutes:30,stay:30,level:80,warm:2000,cool:4000,person:'',shutter:false},
-  sleep:{targets:[],minutes:20,level:25,kelvin:2000},
+  sleep:{targets:[],entity:'',state:'on',endWith:false,minutes:20,level:25,kelvin:2000},
   follow:{rooms:[{name:'',sensors:[],targets:[]},{name:'',sensors:[],targets:[]}],links:[],level:60,kelvin:2700,leave:20,alone:300,nightLevel:10,start:'22:00',end:'06:00',dark:true},
   replay:{targets:[],exclude:[],record:true,keep:28,jitter:15,level:60},
   path:{sensors:[],steps:[{target:null,delay:0}],protect:[],level:5,kelvin:2200,hold:60,start:'22:00',end:'06:00'},
-  guest:{targets:[],factor:3,pause:[],hours:24,entity:''},cleaning:{targets:[],level:100,kelvin:4500,minutes:60},
+  guest:{targets:[],factor:3,pause:[],hours:24,entity:''},cleaning:{targets:[],entity:'',state:'on',endWith:true,level:100,kelvin:4500,minutes:60},
   tv:{players:[],scene:'',targets:[],level:15,kelvin:2200,color:'',off:[],protect:[],pauseLevel:0,wait:10,dark:true},
   notify:{targets:[],entity:'',state:'on',event:'',level:70,kelvin:0,color:'#4a90d9',pulses:2,seconds:4,pause:300,quiet:true,start:'22:00',end:'06:00',onlyLit:false},
   eco:{targets:[],max:70,entity:'',op:'=',value:'on'},

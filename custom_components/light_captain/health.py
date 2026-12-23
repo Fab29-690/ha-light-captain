@@ -79,6 +79,8 @@ def faults(studio, now):
         state = get(eid)
         if state is None:
             rows.append(finding("sensor_missing", "error", entity=eid, user=user))
+        elif state.state == "unknown" and eid.startswith(functions.PRESS):
+            continue  # A button nobody has pressed yet is not a fault.
         elif not usable(state):
             rows.append(finding("sensor_offline", "warning", entity=eid, user=user))
         else:

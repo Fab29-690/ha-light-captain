@@ -71,7 +71,7 @@ overview.test.cjs prüft Kachelgrößen und Breiten samt Speichern, die Namen be
 | Prüfung | Umfang |
 |---|---|
 | test_studio_core.py | Prioritäten, Gleichstand, Grenzen, Rückkehrstrategien, Sonnenzeiten, Kurven, Zeitumstellung, Sensorgewichte, Szenenablauf, Schema, Migration, beschädigte Einträge |
-| test_studio.py | Laufzeit mit künstlichem Home Assistant: Handbedienung, Wiederherstellung, Regelstabilität, alle Sonderfunktionen, Ausfälle, Neustart, Simulator, Hinweise, Import, 500 Leuchten |
+| test_studio.py | Laufzeit mit künstlichem Home Assistant: Handbedienung, Wiederherstellung, Regelstabilität, alle Sonderfunktionen und ihre Auslöser, Ausfälle, Neustart, Simulator, Hinweise, Import, 500 Leuchten |
 | test_studio_connect.py | Captain Connect mit und ohne Partner, Freigaben, Szenen, Dienste, Entitäten |
 | test_studio_panel.py | Jede im Browsertest gesendete Nachricht gegen das echte Schema und den echten Befehl |
 | test_startup.py | Start, Neustart und Entladen mit einem strengen Ersatz für Home Assistant: Rückrufe, speicherbare Daten, abgemeldete Beobachter, nichts läuft nach dem Neustart weiter |
