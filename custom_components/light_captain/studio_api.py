@@ -337,7 +337,7 @@ def explain(studio, eid):
                  for k, w in result["winners"].items()},
         rejected=result["rejected"], held=studio.held.get(eid, {}).get("name"), zone=zone,
         override=dict(holds=sorted(override["holds"]), origin=override["origin"], release=releases.status(override["release"], clock)) if override else None,
-        origin=lamps.origin(state.context) if getattr(state, "context", None) and not studio.mine(state.context) else None,
+        origin=studio.origin(eid, state),
         profile=studio.profile(assignment["profile"])["name"] if assignment and studio.profile(assignment["profile"]) else None,
         functions=[dict(name=f["name"], type=f["type"], run=f["run"], note=studio.memory.get(f["id"], {}).get("note"),
                         skipped=studio.memory.get(f["id"], {}).get("skipped")) for f in own],

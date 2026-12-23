@@ -1,4 +1,4 @@
-# Light Captain 1.0.2
+# Light Captain 1.0.3
 
 Light Captain controls the lights in Home Assistant by presence, daylight and time of day. You set everything up in its own panel in the sidebar.
 

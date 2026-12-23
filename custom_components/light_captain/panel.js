@@ -378,7 +378,7 @@ class LightCaptain extends HTMLElement {
   async household(){
     if(!this.house){
       // The element must exist before it gets its values.
-      try{await (this.homeFile??=import('/light_captain/household.js?v=1.0.2'))}
+      try{await (this.homeFile??=import('/light_captain/household.js?v=1.0.3'))}
       catch{this.homeFile=null;this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
       if(!this.plain())return
       if(!this.house){
@@ -425,8 +425,8 @@ class LightCaptain extends HTMLElement {
   }
   // Scenes, light profiles and special functions live in their own file. Without it the panel works as before.
   async studioLoad(){
-    this.studioFile??=import('/light_captain/studio.js?v=1.0.2').then(m=>{this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
-    this.handoverFile??=import('/light_captain/handover.js?v=1.0.2').then(m=>{this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
+    this.studioFile??=import('/light_captain/studio.js?v=1.0.3').then(m=>{this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
+    this.handoverFile??=import('/light_captain/handover.js?v=1.0.3').then(m=>{this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
     await Promise.all([this.studioFile,this.handoverFile])
     try{await this.studio?.load();return null}catch(err){return err}
   }
@@ -3608,7 +3608,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [items,{deviationsView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_deviations',...change}),
-        import('/light_captain/captain-deviations.js?v=1.0.2')])
+        import('/light_captain/captain-deviations.js?v=1.0.3')])
       if(!box.isConnected)return
       box.hidden=!items.length&&!this.data.zones.some(z=>z.shareV3)
       box.innerHTML=title+deviationsView(items,{self:'light_captain',hass:this.h,en,esc,
@@ -3622,7 +3622,7 @@ class LightCaptain extends HTMLElement {
   houseMode(){
     const show=file=>file.placeHouse(this,this.root.querySelector('[data-house]'),this.h,{self:'light_captain',en:this.language==='en'})
     if(this.houseFile)show(this.houseFile)
-    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.0.2')
+    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.0.3')
       .then(file=>{show(this.houseFile=file)},()=>{this.houseLoad=null})
   }
   /** Whether Light Captain adopts the house mode of 3D Captain, and what each mode does here. */
@@ -3633,7 +3633,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [state,{followView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_follow',...change}),
-        import('/light_captain/captain-deviations.js?v=1.0.2')])
+        import('/light_captain/captain-deviations.js?v=1.0.3')])
       if(!box.isConnected)return
       box.innerHTML=title+followView(state,{en,esc,actions:state.actions.map(m=>[m,m]),
         about:en?'Changes the house mode helper of your zones and the house states Nobody home, Vacation and Guests.':'Stellt den Hausmodus-Helfer deiner Zonen um und dazu die Hauszustände Niemand zu Hause, Urlaub und Gäste.'})+
@@ -3814,7 +3814,7 @@ class LightCaptain extends HTMLElement {
     .roomBar{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}.roomBar button{margin:0}
     .roomTile:not(.editing) .tileName:after{content:'';position:absolute;inset:0;border-radius:inherit}.roomTile:not(.editing) :is(.tileDim,.round){position:relative;z-index:1}.roomTile:not(.editing):hover .roomPhoto{filter:brightness(calc((100% - var(--shade))*min(1.05,var(--intensity,1) + .12)))}.roomTile:not(.editing):hover{border-color:color-mix(in srgb,var(--brand) 55%,transparent)}
     .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-top:14px}.fact{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);min-width:0}.fact>span{display:grid;min-width:0}.fact b{font-weight:600;font-size:15px}.fact :is(ha-icon,.ic){color:var(--accent)}.fact.alert b,.fact.alert :is(ha-icon,.ic){color:var(--red)}
-    .sceneChip{display:inline-flex;max-width:100%;border:1px solid var(--edge);border-radius:999px;background:var(--btn);overflow:hidden}.sceneChip button{display:inline-flex;align-items:center;gap:8px;margin:0;border:0;border-radius:999px;background:none;font-size:13px;padding:8px 14px;min-width:0;text-align:left}.sceneChip button+button{padding:8px 12px 8px 8px;color:var(--dim)}.sceneChip button:hover{background:var(--btnhover)}.sceneChip button:focus-visible{outline-offset:-3px}.sceneChip :is(ha-icon,.ic){--mdc-icon-size:16px;color:var(--accent)}.sceneChip button+button :is(ha-icon,.ic){color:inherit}
+    .sceneChip{display:inline-flex;max-width:100%;border:1px solid var(--edge);border-radius:999px;background:var(--btn);overflow:hidden}.sceneChip button{display:inline-flex;align-items:center;gap:8px;margin:0;border:0;border-radius:999px;background:none;font-size:13px;padding:8px 14px;min-width:0;text-align:left}.sceneChip button+button{padding:8px 12px 8px 8px;color:var(--dim)}.sceneChip button:hover{background:var(--btnhover)}.sceneChip button[aria-pressed=true]{background:var(--primary)}.sceneChip button[aria-pressed=true] :is(ha-icon,.ic){color:inherit}.sceneChip button:focus-visible{outline-offset:-3px}.sceneChip :is(ha-icon,.ic){--mdc-icon-size:16px;color:var(--accent)}.sceneChip button+button :is(ha-icon,.ic){color:inherit}
     .dots{display:inline-flex}.dots i{width:14px;height:14px;border-radius:50%;border:1px solid #0003}.dots i+i{margin-left:-5px}.sceneCard .chips{margin-bottom:12px}.sceneCard details .chips{margin-top:10px}.snap{max-width:420px}
     .lampLayout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--gap);align-items:start;margin:var(--gap) 0}.lampLayout>article{margin:0}.lampLayout>article:only-child{grid-column:1/-1}.picker{position:sticky;top:14px;scroll-margin-top:70px}.pickJump{display:none}.focusRoom .roomCard .framed{min-height:clamp(150px,22cqw,250px)}.sceneCard .chips+button{margin-top:0}
     .lamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
@@ -4067,7 +4067,7 @@ class LightCaptain extends HTMLElement {
 <g fill="none" stroke="#ffca63" stroke-width="20" stroke-linecap="round">
 <path d="M256 60v28M134 109l20 20M378 109l-20 20M85 232h26M427 232h-26M218 387h76M237 418h38"/>
 </g><path fill="#112336" d="M256 154l18 57 56 19-56 17-18 83-18-83-56-17 56-19z"/>
-<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.0.2</div>
+<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.0.3</div>
     <button class="plain" data-collapse="1" aria-expanded="${!this.collapsed}" aria-label="Navigation">${this.collapsed?'»':'«'}</button></div>
     <nav>${pages.map(i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" data-tab="${i}" class="tab ${page===i?'active':''}" aria-current="${page===i?'page':'false'}">${icon(icons[i])}<span>${tabs[i]}</span></button>`).join('')}</nav>
     <div class="sidefoot"><div><i></i><b>System OK</b></div><div><small>${this.language==='en'?'Last update':'Letzte Aktualisierung'}:<br>${this.loadedAt?this.loadedAt.toLocaleTimeString(this.language):'–'}</small>
@@ -4167,7 +4167,7 @@ class LightCaptain extends HTMLElement {
           return
         }
         if(d.deviation){await this.deviations({signature:d.deviation,accepted:d.accept==='true'});return}
-        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.0.2');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
+        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.0.3');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
         if(d.virtual){this.virtualManager();return}
         if(d.handover){this.handover.act(d.handover);return}
         if(d.fixture){this.editFixture(d.fixture);return}

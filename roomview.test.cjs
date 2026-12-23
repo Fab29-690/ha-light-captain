@@ -141,6 +141,21 @@ const assert=require('node:assert/strict')
   assert.equal(await loc('.picker h2').innerText(),'Ganzer Raum')
 
   // Scenes of the room: own ones, by area and loose ones that only touch lamps of this room
+  // The name of a running scene stays readable in every appearance
+  const contrast=await page.evaluate(()=>{
+    const look=panel.theme,box=panel.root.querySelector('.sceneCard .sceneChip'),button=box.querySelector('button'),name=button.querySelector('span:last-child')
+    const paint=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
+    const light=color=>{paint.clearRect(0,0,1,1);paint.fillStyle=color;paint.fillRect(0,0,1,1);const [r,g,b]=[...paint.getImageData(0,0,1,1).data].map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b}
+    button.setAttribute('aria-pressed','true')
+    const found=['dark','light'].map(mode=>{
+      panel.appearance(mode)
+      const style=getComputedStyle(button),fills=[...(style.backgroundImage.match(/(rgba?|color)\([^)]*\)/g)||[]),...(style.backgroundImage==='none'?[style.backgroundColor]:[])]
+      return Math.min(...fills.map(fill=>{const [a,b]=[light(fill),light(getComputedStyle(name).color)].sort((x,y)=>y-x);return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.backgroundImage==='none'?0:(a+.05)/(b+.05)}))
+    })
+    button.removeAttribute('aria-pressed');panel.appearance(look)
+    return found
+  })
+  assert.ok(contrast.every(n=>n>=4.5),'running scene '+contrast)
   assert.deepEqual(await page.locator('.sceneCard .sceneChip button>span:last-child').evaluateAll(n=>n.filter(x=>!x.classList.contains('dots')).map(x=>x.textContent)),['Evening','Calm <b>','Loose'])
   await click('.sceneCard [data-scene="scene.calm"]')
   assert.deepEqual((await calls())[0].slice(0,2),['scene','turn_on'])

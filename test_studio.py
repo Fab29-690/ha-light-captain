@@ -305,6 +305,36 @@ async def robustness():
     del again.states["light.shelf"]; again.studio.forget_places(); await again.tick(20, 10)
 
 
+async def last_changed():
+    """The explanation names who changed the lamp, also after a later report of the device itself."""
+    ask = lambda home, eid="light.sofa": api.explain(home.studio, eid)["origin"]
+    for studio in (None, dict(scenes=[scene("Lesen", item(light("light.sofa"), 30))])):
+        home = Home(FLAT, [zone("Wohnen", ["light.sofa"], presence="binary_sensor.p", auto=True, delay=10)], studio, sensors={"binary_sensor.p": "off"})
+        if not studio:
+            # As in Home Assistant: an empty studio does not listen to lamps.
+            home.studio.light_changed = lambda event: None
+        await home.tick(1)
+        assert ask(home) is None, "nothing is claimed before the first change"
+        home.sensor("binary_sensor.p", "on"); await home.tick(1)
+        assert home.level("light.sofa") and ask(home) == "Light Captain", "automation of the zone"
+        home.lamp("light.sofa", linkquality=80)
+        assert ask(home) == "Light Captain", "a report of the device changes nothing"
+        await home.tick(60, 10); home.lamp("light.sofa", linkquality=90)
+        assert ask(home) == "Light Captain", "also later"
+        home.sensor("binary_sensor.p", "off"); await home.tick(20, 10)
+        assert not home.level("light.sofa") and ask(home) == "Light Captain", "switched off by the zone"
+        await home.tick(60, 10); home.lamp("light.sofa", "on", brightness=120)
+        assert ask(home) == "Schalter, App oder Gerät"
+        home.hand("light.sofa", 80)
+        assert ask(home) == "Bedienung in Home Assistant"
+        home.lamp("light.sofa", "on", Context(parent_id="other"), brightness=20)
+        assert ask(home) == "andere Automation"
+        home.lamp("light.sofa", "unavailable"); home.lamp("light.sofa", "on")
+        assert ask(home) is None, "nobody knows what happened meanwhile"
+        home.lamp("light.hall", "on", brightness=90)
+        assert ask(home, "light.hall") == "Schalter, App oder Gerät", "a lamp Light Captain does not use"
+
+
 async def panel():
     """Every panel command, including wrong input and an outdated page."""
     home = Home(FLAT, [zone("Büro", ["light.sofa"], presence="binary_sensor.p", lux="sensor.a", auto=True)], sensors={"binary_sensor.p": "off", "sensor.a": 40}, floors=dict(living="eg", hall="og"))
@@ -471,7 +501,7 @@ async def household_services():
     assert await call("person", "activate_scene", scene="Film") == "Unauthorized"
 
 
-TESTS = (untouched, scenes_and_priorities, manual_and_adaptive, adaptive_steps, zones_with_studio, daylight, special, rooms_and_house, robustness, panel, services, household_services, simulation, large)
+TESTS = (untouched, scenes_and_priorities, manual_and_adaptive, adaptive_steps, zones_with_studio, daylight, special, rooms_and_house, robustness, last_changed, panel, services, household_services, simulation, large)
 
 
 async def main():

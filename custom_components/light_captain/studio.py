@@ -98,6 +98,8 @@ class Studio:
         self.overrides, self.held, self.before, self.wanted = {}, {}, {}, {}
         self.limited, self.fresh, self.shadow = set(), set(), {}
         self.contexts = deque(maxlen=400)
+        # Who changed a lamp last. The context of its state may only belong to a later report of the device.
+        self.sources, self.interest = {}, set()
         self.index, self.env, self.preview = {}, None, None
         self.last_adaptive, self.failed = {}, {}
         self.next_save = 0
@@ -145,6 +147,7 @@ class Studio:
     def listen(self):
         """Watch only what the settings mention. An empty studio watches nothing."""
         self.close()
+        self.interest = set()
         if self.empty or self.c.closed:
             return
         inputs, interest = set(), set()
@@ -558,6 +561,21 @@ class Studio:
     def mine(self, context):
         return bool(context) and (context.id in self.contexts or getattr(context, "parent_id", None) in self.contexts)
 
+    def changed_by(self, eid, old, new, clock):
+        """Remember who changed a lamp. Later reports of the device carry a context of their own and say nothing."""
+        if any(not s or s.state not in ("on", "off") for s in (old, new)):
+            self.sources.pop(eid, None)
+        elif old.state != new.state or lamps.changes(old, new):
+            pair = self.c.light_index.get(eid)
+            own = self.mine(new.context) or pair and new.context.id == pair[1].get("context") or self.c.echo(eid, new, clock)
+            self.sources[eid] = "Light Captain" if own else lamps.origin(new.context)
+
+    def origin(self, eid, state):
+        """Who changed the lamp last, or None when nobody watched, for example since the last restart."""
+        if eid in self.c.light_index or eid in self.interest:
+            return self.sources.get(eid)
+        return lamps.origin(state.context) if getattr(state, "context", None) else None
+
     @callback
     def input_changed(self, event):
         old, new = event.data.get("old_state"), event.data.get("new_state")
@@ -571,12 +589,14 @@ class Studio:
         if (old is None) != (new is None):
             self.cache = {}
         if not old or not new or old.state not in ("on", "off") or new.state not in ("on", "off"):
+            self.changed_by(eid, old, new, self.c.clock())
             self.c.schedule(0)
             return
         power = old.state != new.state
         clock = self.c.clock()
         pair = self.c.light_index.get(eid)
         own = self.mine(new.context) or bool(pair and new.context.id == pair[1].get("context"))
+        self.changed_by(eid, old, new, clock)
         if power:
             self.record(eid, new.state == "on", own)
         if own or self.c.echo(eid, new, clock):

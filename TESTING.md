@@ -90,6 +90,7 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | test_ahead.py | Licht vor der geplanten Schließfahrt, mit und ohne Konstantlicht, leerer Raum, geänderter Plan, ausgefallene Fahrt |
 | household.test.cjs | Seite für Benutzer ohne Admin-Rechte in Deutsch und Englisch, 320 bis 1280 Pixel, Freigabe im Admin-Panel |
 | test_studio.py, household_services | Die acht Aktionen ohne Freigabe, mit Freigabe, mit Rechten auf einzelne Leuchten, als Administrator und aus Automationen |
+| test_studio.py, last_changed | „Zuletzt geändert durch“ nach Zonenautomatik, später Meldung der Leuchte, Bedienung, anderer Automation und Ausfall |
 | test_unreachable.py | Leuchte während des Betriebs oder beim Ausschalten nicht erreichbar, Rückkehr mit leerem und belegtem Raum, Handbedienung, Sperren, mehrere Leuchten |
 | test_handover.py | Umstieg und Rückweg, gemeinsame Automationen, Fehler mit Rücknahme, gelöschte Zonen und Automationen, Entfernen der Integration |
 | english.test.cjs | Alle Seiten, Formulare, Dialoge, Rückfragen und Fehlermeldungen des Panels auf Deutsch und Englisch, kein Text bleibt unübersetzt |

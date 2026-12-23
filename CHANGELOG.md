@@ -1,3 +1,9 @@
+# 1.0.3 · Laufende Szenen lesbar, „Warum?“ nennt die richtige Ursache
+
+- **Behoben:** Der Name einer laufenden Szene war im Raum bei dunkler Darstellung kaum lesbar.
+- **Behoben:** Hatte Light Captain eine Leuchte geschaltet, stand unter „Warum?“ trotzdem „Schalter, App oder Gerät“. Jetzt steht dort „Light Captain“, auch wenn sich die Leuchte danach noch einmal meldet.
+- Nach einem Neustart oder wenn eine Leuchte nicht erreichbar war, macht „Warum?“ dazu keine Angabe, bis sich die Leuchte wieder ändert.
+
 # 1.0.2 · Panel vollständig auf Englisch
 
 - Das Panel gibt es jetzt vollständig auf Englisch. Bisher standen dort noch deutsche Texte, zum Beispiel „An“ und „Aus“, die Einstellungen der Zonen, Analyse, Protokoll, Diagnose, Rückfragen und Fehlermeldungen.
