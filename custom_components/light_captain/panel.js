@@ -4268,9 +4268,7 @@ class LightCaptain extends HTMLElement {
         if(d.all){
           const locked=this.lockedLights()
           const ids=this.homeRooms().shown.flatMap(r=>r.shown).filter(id=>!locked.has(id)&&this.capabilities(id).online)
-          const en=this.language==='en',text=d.all==='on'?(en?'Switch on?':'Einschalten?'):(en?'Switch off?':'Ausschalten?')
-          if(ids.length&&confirm(ids.length+' '+(en?'lights in the shown rooms':'Leuchten in den angezeigten Räumen')+' · '+text))
-            await this.h.callService('light','turn_'+d.all,{entity_id:ids})
+          if(ids.length)await this.h.callService('light','turn_'+d.all,{entity_id:ids})
         }
         if(d.power!==undefined){
           const locked=this.lockedLights()

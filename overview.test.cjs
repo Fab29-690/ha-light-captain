@@ -185,12 +185,14 @@ const assert=require('node:assert/strict')
   await click('[data-full]')
   await page.waitForFunction(()=>!panel.matches(':fullscreen')&&panel.root.querySelector('[data-full]').getAttribute('aria-pressed')==='false')
 
-  // Quick actions leave hidden rooms alone and ask first
-  page.once('dialog',d=>d.dismiss())
+  // Quick actions leave hidden rooms alone and switch without asking
+  const asked=[],note=d=>{asked.push(d.message());return d.dismiss()}
+  page.on('dialog',note)
+  await click('[data-all=off]')
+  assert.deepEqual((await calls()).map(c=>c[1]),['turn_off'])
   await click('[data-all=on]')
-  assert.deepEqual(await calls(),[])
-  page.once('dialog',d=>d.accept())
-  await click('[data-all=on]')
+  page.off('dialog',note)
+  assert.deepEqual(asked,[])
   const all=(await calls())[0]
   assert.equal(all[1],'turn_on')
   assert.equal(all[2].entity_id.includes('light.cellar'),false)
