@@ -98,4 +98,6 @@ Die Kurve zeigt Helligkeit in Gold und Lichtfarbe in Grün wie der Zonen-Editor.
 
 `frontend/household.js` erbt die Farben des Panels und kommt ohne Navigation und Fachwörter aus. Eine Karte je Zone zeigt Name, Zustand in Worten, Schalter und Helligkeit, darunter Szenen und die Pause der Automatik. Alle Bedienflächen sind mindestens 44 px hoch. Einzelne Leuchten stehen eingeklappt darunter. Eine abgelehnte Aktion erscheint als Text am unteren Rand.
 
+Die Übersicht für Benutzer ohne Admin-Rechte nutzt die Bausteine der normalen Übersicht. Alle Knöpfe zum Bearbeiten entfallen, statt gesperrt zu erscheinen. Die Navigation zeigt nur Übersicht und Analyse und entfällt bei einer einzigen Seite. In der Vorschau für Administratoren steht darüber ein Hinweis mit dem Rückweg zu den Einstellungen.
+
 Die Umstiegshilfe steht als ruhiger Hinweis `.handover` in der Zone, mit gelbem Rand nur, wenn dort gerade niemand automatisch schaltet. Der Dialog nennt Folgen neben jeder Automation und zählt im Knopf die betroffenen Zonen.

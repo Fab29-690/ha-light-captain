@@ -32,7 +32,7 @@ Es werden keine Fotoverweise, Benutzerfotos oder Upload-Daten an Partner gesende
 
 Heimkehr und Orientierungslicht liefern keine neuen Connect-Felder. Personen, Tracker, Auslöserlisten, der Gebäudestatus und die Restzeit bleiben lokal. V1 beschreibt die Entscheidung allgemein als Automatik. V3 behält die vorhandenen Quellen für Raumpräsenz und Lichtwerte. Eine Heimkehr erzeugt keine künstliche Raumbelegung und kein Ereignis für den Rollladen. Eine freigegebene Leuchte kann weiterhin ihren geänderten Istwert und ihr angefordertes Ziel melden.
 
-Die Raumseite zeigt freigegebene Werte der anderen Captains: room.temperature, room.humidity oder room.climate, heating.target, heating.demand, window.state und shutter.state. Light Captain steuert darüber weder Heizung noch Rollläden. Die gewählte Raumansicht wird nicht über Connect geteilt.
+Die Raumseite zeigt freigegebene Werte der anderen Captains: room.temperature, room.humidity oder room.climate, heating.target, heating.demand, window.state und shutter.state. Light Captain steuert darüber weder Heizung noch Rollläden. Die gewählte Raumansicht wird nicht über Connect geteilt. Nach der Freigabe unter Bedienung im Haushalt sehen auch Benutzer ohne Admin-Rechte diese Raumwerte, sofern sie in Home Assistant alle Entitäten lesen dürfen. Die Felder und Freigaben von Captain Connect ändern sich dadurch nicht.
 
 ## Ergänzung
 

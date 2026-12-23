@@ -1,8 +1,9 @@
 // The light for everybody in the household. Runs inside the Light Captain panel and inherits its colours.
 // Lamps are switched with the services of Home Assistant, everything else asks the server, which checks the rights again.
+// Household is the plain page. Guest adds scenes and automation to the overview of the panel, for users without administrator rights.
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const WORDS={
-  de:{title:'Licht',none:'Alles aus',on:(n,all)=>n?(all>1?n+' von '+all+' an':'An'):'Aus',back:'Einstellungen',empty:'Noch keine Lichtzone eingerichtet. Das macht ein Administrator in Light Captain.',
+  de:{title:'Licht',automation:'Automatik in diesem Raum',none:'Alles aus',on:(n,all)=>n?(all>1?n+' von '+all+' an':'An'):'Aus',back:'Einstellungen',empty:'Noch keine Lichtzone eingerichtet. Das macht ein Administrator in Light Captain.',
     denied:'Die Lichtbedienung ist für dich noch nicht freigegeben. Ein Administrator kann das in den Einstellungen von Light Captain ändern.',
     home:'Ganzes Haus',scenes:'Szenen',lamps:'Einzelne Leuchten',level:'Helligkeit',power:'Licht',running:'läuft',stop:'beenden',locked:'Gerade gesperrt oder nicht freigegeben',
     pause:'Automatik pausieren',resume:'Automatik fortsetzen',timed:n=>n%60?n+' Minuten':n===60?'1 Stunde':n/60+' Stunden',day:'Bis morgen',manual:'Bis ich fortsetze',cancel:'Abbrechen',
@@ -10,7 +11,7 @@ const WORDS={
     states:{ready:'Automatik bereit',on:'Automatik leuchtet',trial:'Probelauf, schaltet nicht selbst',paused:'Automatik pausiert',override:'Von Hand bedient',scene:'Szene aktiv',blocked:'Gesperrt',
       conflict:'Andere Automatik aktiv',fault:'Störung',extra_light:'Zusatzlicht aktiv',manual:'Ohne Automatik'},
     actions:{all_off:'Alles ausschalten',leave:'Haus verlassen',arrive:'Nach Hause kommen',night:'Gute Nacht',morning:'Guten Morgen',vacation:'Urlaubsmodus',guest:'Gästemodus'}},
-  en:{title:'Lights',none:'All off',on:(n,all)=>n?(all>1?n+' of '+all+' on':'On'):'Off',back:'Settings',empty:'No lighting zone yet. An administrator sets it up in Light Captain.',
+  en:{title:'Lights',automation:'Automation in this room',none:'All off',on:(n,all)=>n?(all>1?n+' of '+all+' on':'On'):'Off',back:'Settings',empty:'No lighting zone yet. An administrator sets it up in Light Captain.',
     denied:'You cannot use the lights here yet. An administrator can change that in the settings of Light Captain.',
     home:'Whole home',scenes:'Scenes',lamps:'Single lights',level:'Brightness',power:'Light',running:'running',stop:'stop',locked:'Blocked right now or not released',
     pause:'Pause automation',resume:'Resume automation',timed:n=>n%60?n+' minutes':n===60?'1 hour':n/60+' hours',day:'Until tomorrow',manual:'Until I resume',cancel:'Cancel',
@@ -18,6 +19,12 @@ const WORDS={
     states:{ready:'Automation ready',on:'On by automation',trial:'Trial run, does not switch',paused:'Automation paused',override:'Controlled by hand',scene:'Scene active',blocked:'Blocked',
       conflict:'Other automation active',fault:'Problem',extra_light:'Extra light active',manual:'No automation'},
     actions:{all_off:'Everything off',leave:'Leave home',arrive:'Come home',night:'Good night',morning:'Good morning',vacation:'Vacation mode',guest:'Guest mode'}}}
+const pauseEnd=(z,w,english)=>{
+  if(!z.until||!['paused','override'].includes(z.status))return ''
+  const d=new Date(z.until),far=d.toDateString()!==new Date().toDateString()
+  return ' · '+w.until(d.toLocaleString(english?'en-GB':'de-DE',{...(far?{weekday:'short'}:{}),hour:'2-digit',minute:'2-digit'}))
+}
+const stateText=(z,reason,w,english)=>(w.states[z.status]||esc(z.status))+(pauseEnd(z,w,english)||(['blocked','fault','ready','on'].includes(z.status)&&reason?' · '+esc(reason):''))
 const STYLE=`<style>
   :host{display:block;min-height:100%;color:var(--text)}*{box-sizing:border-box}
   .page{max-width:1240px;margin:0 auto;padding:14px 16px 48px}
@@ -97,15 +104,10 @@ export class Household extends HTMLElement {
     const w=this.w,focus=this.root.activeElement?.dataset?.do,act=(...a)=>`data-do="${esc(a.map(encodeURIComponent).join('|'))}"`
     const scene=(s,zone='')=>`<button ${act(s.active?'scene_stop':s.kind,zone,s.key)} aria-pressed="${!!s.active}">${esc(s.name)}${s.active?' · '+w.running+', '+w.stop:''}</button>`
     const slider=(ids,label)=>`<label class="dim"><input type="range" min="1" max="100" value="1" data-lights="${esc(ids.join(' '))}" aria-label="${esc(label)}"><span class="val">–</span></label>`
-    const time=z=>{
-      if(!z.until||!['paused','override'].includes(z.status))return ''
-      const d=new Date(z.until),far=d.toDateString()!==new Date().toDateString()
-      return ' · '+w.until(d.toLocaleString(this.tongue==='en'?'en-GB':'de-DE',{...(far?{weekday:'short'}:{}),hour:'2-digit',minute:'2-digit'}))
-    }
     const card=z=>{
       const ask=this.asking===z.name
       return `<article data-card="${esc(z.name)}"><div class="top"><div><h3>${esc(z.name)}</h3>
-        <p class="state"><b data-count></b> · ${w.states[z.status]||esc(z.status)}${time(z)||(['blocked','fault','ready','on'].includes(z.status)&&z.reason?' · '+esc(z.reason):'')}</p></div>
+        <p class="state"><b data-count></b> · ${stateText(z,z.reason,w,this.tongue==='en')}</p></div>
         <button class="switch" role="switch" aria-checked="false" aria-label="${esc(w.power+' '+z.name)}" ${act('power',z.name)}><i></i></button></div>
         ${slider(z.lights,w.level+' '+z.name)}<p class="warn" data-offline></p>
         ${z.scenes.length?`<div class="row" role="group" aria-label="${esc(w.scenes+' '+z.name)}">${z.scenes.map(s=>scene(s,z.name)).join('')}</div>`:''}
@@ -201,3 +203,65 @@ export class Household extends HTMLElement {
   }
 }
 if(!customElements.get('light-captain-household'))customElements.define('light-captain-household',Household)
+
+const GLYPHS={all_off:'lightbulb-off-outline',leave:'arrow-left',arrive:'home-lightbulb-outline',night:'eye-off-outline',morning:'white-balance-sunny',vacation:'weather-sunset',guest:'account-group'}
+/** Stands in for the scenes and settings part of the panel. It only knows what the server releases, so nothing here leads to a setting. */
+export class Guest{
+  constructor(panel,icon){this.p=panel;this.icon=icon;this.at={};this.asking=''}
+  get w(){return WORDS[this.p.language==='en'?'en':'de']}
+  get shared(){return this.p.data?.shared||{scenes:[],actions:[]}}
+  get css(){return '.guestZone{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.guestZone:first-of-type{border-top:0}.guestZone .chips .pill{min-height:42px}.guestHouse{margin-top:var(--gap)}'}
+  sub(){return ''}
+  bar(){return ''}
+  page(){return ''}
+  attach(){}
+  owns(){return false}
+  still(){return false}
+  do(...parts){return `data-st="${esc(parts.map(encodeURIComponent).join('|'))}"`}
+  sceneButton(s,extra=''){
+    return `<button ${extra} ${this.do(s.active?'scene_stop':'scene',s.id)} aria-pressed="${!!s.active}">${this.p.sceneDots(s.items)}<span>${esc(s.name)}</span></button>`
+  }
+  sceneChips(area){
+    return this.shared.scenes.filter(s=>s.area===area).sort((a,b)=>b.favorite-a.favorite).map(s=>`<span class="sceneChip">${this.sceneButton(s)}</span>`).join('')
+  }
+  favorites(){
+    const list=this.shared.scenes.filter(s=>s.favorite)
+    return list.length?`<div class="chips">${list.map(s=>this.sceneButton(s,'class="pill"')).join('')}</div>`:''
+  }
+  // Scenes without a room belong to the whole home.
+  homeButtons(){
+    return this.shared.scenes.filter(s=>!s.area).map(s=>this.sceneButton(s)).join('')+this.shared.actions.map(k=>`<button ${this.do('home',k)}>${this.icon(GLYPHS[k]||'play-outline')}<span>${this.w.actions[k]||esc(k)}</span></button>`).join('')
+  }
+  roomPart(){return ''}
+  /** For an overview without quick actions, so that released scenes and actions stay within reach. */
+  house(){
+    const buttons=this.homeButtons()
+    return buttons?`<article class="guestHouse"><h2>${this.w.home}</h2><div class="quick">${buttons}</div></article>`:''
+  }
+  /** What the automation of a room does right now, and how to pause it. */
+  automation(room){
+    const w=this.w,{zones,details,status}=this.p.data
+    if(!room.zones.length)return ''
+    return `<article><h2>${w.automation}</h2>${room.zones.map(i=>{
+      const z=zones[i],d=details[i],pill=(text,...parts)=>`<button class="pill" ${this.do(...parts)} ${d.control?'':'disabled'}>${text}</button>`
+      const buttons=d.automation==='manual'?'':d.paused||d.status==='override'?pill(w.resume,'resume',z.name):
+        this.asking===z.name?[['timed',w.timed(d.minutes)],['day',w.day],['manual',w.manual]].map(([mode,text])=>pill(text,'pause',z.name,mode)).join('')+pill(w.cancel,'ask',''):pill(w.pause,'ask',z.name)
+      return `<div class="guestZone"><span><strong>${esc(z.name)}</strong><br><small>${stateText(d,status[i],w,this.p.language==='en')}</small></span>
+        ${buttons?`<div class="chips" role="group" aria-label="${esc(z.name)}">${buttons}</div>`:''}${d.control?'':`<small>${w.locked}</small>`}</div>`
+    }).join('')}</article>`
+  }
+  async run(message){
+    try{await this.p.h.callWS({type:'light_captain/household_run',...message})}
+    finally{await this.p.load()}
+  }
+  preset(zone,key){return this.run({action:'preset',zone,key})}
+  async action(text){
+    const [kind,a='',b='']=text.split('|').map(decodeURIComponent)
+    if(kind==='ask'){this.asking=a;this.p.draw();return}
+    this.asking=''
+    if(kind==='pause')return this.run({action:kind,zone:a,mode:b})
+    if(kind==='resume')return this.run({action:kind,zone:a})
+    if(kind==='home'&&!confirm((this.w.actions[a]||a)+'?'))return
+    return this.run({action:kind,key:a})
+  }
+}

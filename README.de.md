@@ -1,4 +1,4 @@
-# Light Captain 1.0.3
+# Light Captain 1.1.0
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -48,7 +48,7 @@ Das Panel gibt es auf Deutsch und Englisch. Oben rechts lässt sich die Sprache 
 ## Schalter, Status und Bedienung im Haushalt
 
 - Jede Zone ist in Home Assistant ein eigenes Gerät mit dem Sensor **Lichtstatus** und, sobald Automatik oder Probelauf eingerichtet ist, dem Schalter **Automatik**. Ein neuer Zonenname ändert das Gerät, die Entitäten bleiben. Für Sprachassistenten beide in Home Assistant freigeben.
-- Unter **Einstellungen → Bedienung im Haushalt** bekommen Benutzer ohne Admin-Rechte eine einfache Seite. Rechte einzelner Benutzer auf einzelne Leuchten gelten auch dort. Szenen, die zusätzlich Rollladen, Heizung oder Effekte schalten, bleiben im Admin-Panel. Dieselbe Freigabe gilt für die Aktionen wie `light_captain.activate_scene`, wenn ein Benutzer ohne Admin-Rechte sie aufruft. Automationen laufen immer.
+- Unter **Einstellungen → Bedienung im Haushalt** entscheidest du, ob Benutzer ohne Admin-Rechte das Licht bedienen dürfen. Sie sehen die Übersicht und die Räume so, wie du sie eingerichtet hast, oder eine einfache Seite mit einer Karte je Zone. Die Analyse mit Verbrauch und Kosten ist wählbar und anfangs aus. Einstellungen, Zonen, Regeln und das Bearbeiten bleiben Administratoren vorbehalten, und Home Assistant prüft das bei jedem Befehl. Rechte einzelner Benutzer auf einzelne Leuchten gelten auch dort. Szenen, die zusätzlich Rollladen, Heizung oder Effekte schalten, bleiben im Admin-Panel. Dieselbe Freigabe gilt für die Aktionen wie `light_captain.activate_scene`, wenn ein Benutzer ohne Admin-Rechte sie aufruft. Automationen laufen immer.
 - **Vor dem Rollladen heller werden:** in der Zone den Rollladen zuordnen und unter Tageslicht → Erweiterte Tageslichtregelung die Minuten eintragen. In Shutter Captain beim Rollladen „Status, Fensterkontakt, Sperren und Zeitprofil teilen“ freigeben. Ohne diese Freigabe kennt Light Captain keine geplanten Fahrten.
 
 ## Übersicht anpassen

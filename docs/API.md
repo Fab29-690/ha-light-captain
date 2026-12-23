@@ -27,7 +27,7 @@ Fehler tragen einen Code: unloaded, stale, invalid, refused, empty, date, missin
 
 Die 20 ursprünglichen Befehle bleiben unverändert.
 
-Für alle Benutzer nach der Freigabe unter Bedienung im Haushalt: `light_captain/household` (optional `language`), `light_captain/household_run` (`action`: pause, resume, preset, scene, scene_stop, home, dazu `zone`, `key`, `mode`: timed, day, manual) und `light_captain/studio_scenes`. Nur für Administratoren: `light_captain/household_release` (`enabled`).
+Für alle Benutzer nach der Freigabe unter Bedienung im Haushalt: `light_captain/household` (optional `language`), `light_captain/household_overview` (optional `language`, `view`: overview, analysis), `light_captain/household_values`, `light_captain/household_run` (`action`: pause, resume, preset, scene, scene_stop, home, dazu `zone`, `key`, `mode`: timed, day, manual) und `light_captain/studio_scenes`. Nur für Administratoren: `light_captain/household_release` (`enabled`, optional `page`: overview, simple, und `analysis`). Die Antwort nennt `enabled`, `page` und `analysis`. `light_captain/get` liefert den Stand als `household` und `householdView`. Ist die einfache Seite gewählt, antwortet `household_overview` nur mit `page`.
 
 Nur für Administratoren: `light_captain/handover_take` (`revision`, `zones` mit `name`, `off`, `keep`) und `light_captain/handover_back` (`revision`, `keys`). `light_captain/get` enthält dazu `handover` mit `zones` (`key`, `ready`, `record`) und `left` für gelöschte Zonen. Die Antwort auf `handover_back` nennt Automationen, die es nicht mehr gibt.
 

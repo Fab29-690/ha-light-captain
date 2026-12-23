@@ -1,0 +1,487 @@
+{
+ "overview": {
+  "page": "overview",
+  "analysis": true,
+  "zones": [
+   {
+    "name": "Wohnen",
+    "lights": [
+     "light.sofa",
+     "light.shelf"
+    ],
+    "auto": true,
+    "trial": false,
+    "localArea": "living",
+    "lux": "source1",
+    "power": "source2",
+    "scenes": [
+     "scene.bridge"
+    ],
+    "protectionMode": "off",
+    "dailyWh": 0,
+    "presets": [
+     {
+      "name": "Lesen",
+      "items": [
+       {
+        "id": "light.sofa",
+        "level": 70,
+        "color": "",
+        "kelvin": 2700
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Flur",
+    "lights": [
+     "light.hall",
+     "light.plug"
+    ],
+    "auto": false,
+    "trial": false,
+    "localArea": "hall",
+    "lux": "",
+    "power": "",
+    "scenes": [],
+    "protectionMode": "off",
+    "dailyWh": 0,
+    "presets": []
+   }
+  ],
+  "details": [
+   {
+    "presence": "on",
+    "lux": 80.0,
+    "watts": 12.0,
+    "protection": {
+     "blocked": false
+    },
+    "long_running": [],
+    "suspended": null,
+    "remaining": 0,
+    "status": "on",
+    "automation": "automatic",
+    "paused": false,
+    "minutes": 60,
+    "until": null,
+    "control": true
+   },
+   {
+    "presence": null,
+    "lux": null,
+    "watts": null,
+    "protection": {
+     "blocked": false
+    },
+    "long_running": [],
+    "suspended": null,
+    "remaining": 0,
+    "status": "manual",
+    "automation": "manual",
+    "paused": false,
+    "minutes": 60,
+    "until": null,
+    "control": true
+   }
+  ],
+  "status": [
+   "Präsenz",
+   ""
+  ],
+  "stats": [],
+  "lightProfiles": {
+   "light.sofa": {
+    "alias": "Stehlampe",
+    "icon": "floor",
+    "favorite": true
+   }
+  },
+  "fixed": [],
+  "roomImages": {
+   "living": {
+    "image": "std:living",
+    "x": 50,
+    "y": 50,
+    "zoom": 100,
+    "shade": 0,
+    "overlay": 12
+   }
+  },
+  "overview": {
+   "widgets": [
+    "metrics",
+    "rooms",
+    "actions",
+    "notices",
+    "favorites"
+   ],
+   "kpis": [
+    "on",
+    "rooms",
+    "presence",
+    "power",
+    "energy"
+   ],
+   "order": [
+    "living",
+    "hall",
+    "office"
+   ],
+   "hidden": [
+    "office"
+   ],
+   "unassigned": false
+  },
+  "roomViews": {
+   "living": {
+    "hidden": [
+     "light.shelf",
+     "value:lux"
+    ],
+    "scenes": [
+     "scene.bridge"
+    ]
+   }
+  },
+  "energyToday": {
+   "kwh": 0.12,
+   "cost": 0.036,
+   "sources": 1,
+   "missing": 1,
+   "overlap": 0,
+   "duplicates": 0,
+   "derived": 1
+  },
+  "shared": {
+   "scenes": [
+    {
+     "id": "film",
+     "name": "Film",
+     "area": "living",
+     "favorite": true,
+     "active": false,
+     "items": [
+      {
+       "level": 20,
+       "color": "",
+       "kelvin": 2200
+      }
+     ]
+    },
+    {
+     "id": "away",
+     "name": "Flurlicht",
+     "area": "",
+     "favorite": false,
+     "active": false,
+     "items": [
+      {
+       "level": 20,
+       "color": "",
+       "kelvin": 2200
+      }
+     ]
+    }
+   ],
+   "actions": [
+    "all_off"
+   ]
+  }
+ },
+ "analysis": {
+  "page": "overview",
+  "analysis": true,
+  "zones": [
+   {
+    "name": "Wohnen",
+    "lights": [
+     "light.sofa",
+     "light.shelf"
+    ],
+    "auto": true,
+    "trial": false,
+    "localArea": "living",
+    "lux": "source1",
+    "power": "source2",
+    "scenes": [
+     "scene.bridge"
+    ],
+    "protectionMode": "off",
+    "dailyWh": 400.0,
+    "presets": [
+     {
+      "name": "Lesen",
+      "items": [
+       {
+        "id": "light.sofa",
+        "level": 70,
+        "color": "",
+        "kelvin": 2700
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Flur",
+    "lights": [
+     "light.hall",
+     "light.plug"
+    ],
+    "auto": false,
+    "trial": false,
+    "localArea": "hall",
+    "lux": "",
+    "power": "",
+    "scenes": [],
+    "protectionMode": "off",
+    "dailyWh": 0.0,
+    "presets": []
+   }
+  ],
+  "details": [
+   {
+    "presence": "on",
+    "lux": 80.0,
+    "watts": 12.0,
+    "protection": {
+     "blocked": false
+    },
+    "long_running": [],
+    "suspended": null,
+    "remaining": 0,
+    "status": "on",
+    "automation": "automatic",
+    "paused": false,
+    "minutes": 60,
+    "until": null,
+    "control": true
+   },
+   {
+    "presence": null,
+    "lux": null,
+    "watts": null,
+    "protection": {
+     "blocked": false
+    },
+    "long_running": [],
+    "suspended": null,
+    "remaining": 0,
+    "status": "manual",
+    "automation": "manual",
+    "paused": false,
+    "minutes": 60,
+    "until": null,
+    "control": true
+   }
+  ],
+  "status": [
+   "Präsenz",
+   ""
+  ],
+  "stats": [
+   {
+    "kwh": 0.12,
+    "cost": 0.036,
+    "measured": true,
+    "seconds": 5400,
+    "empty": 600,
+    "unoccupied_wh": 4,
+    "months": {
+     "2026-03": {
+      "kwh": 0.12,
+      "cost": 0.036,
+      "seconds": 5400,
+      "empty": 600,
+      "days": 1,
+      "measured": true,
+      "estimated": 0,
+      "estimated_cost": 0
+     }
+    },
+    "periods": {
+     "2026": {
+      "seconds": 5400,
+      "empty": 600,
+      "kwh": 0.12,
+      "cost": 0.036,
+      "estimated": 0,
+      "estimated_cost": 0,
+      "measured": true
+     },
+     "2026-W12": {
+      "seconds": 5400,
+      "empty": 600,
+      "kwh": 0.12,
+      "cost": 0.036,
+      "estimated": 0,
+      "estimated_cost": 0,
+      "measured": true
+     },
+     "2026-03-18": {
+      "seconds": 5400,
+      "empty": 600,
+      "kwh": 0.12,
+      "cost": 0.036,
+      "estimated": 0,
+      "estimated_cost": 0,
+      "measured": true
+     }
+    },
+    "forecast": {
+     "days": 0,
+     "source": "kwh",
+     "week_kwh": null
+    },
+    "model": null
+   },
+   {
+    "kwh": 0,
+    "cost": 0.0,
+    "measured": false,
+    "seconds": 0,
+    "empty": 0,
+    "months": {
+     "2026-03": {
+      "kwh": 0,
+      "cost": 0.0,
+      "seconds": 0,
+      "empty": 0,
+      "days": 1,
+      "measured": false,
+      "estimated": 0,
+      "estimated_cost": 0
+     }
+    },
+    "periods": {
+     "2026": {
+      "seconds": 0,
+      "empty": 0,
+      "kwh": 0,
+      "cost": 0.0,
+      "estimated": 0,
+      "estimated_cost": 0
+     },
+     "2026-W12": {
+      "seconds": 0,
+      "empty": 0,
+      "kwh": 0,
+      "cost": 0.0,
+      "estimated": 0,
+      "estimated_cost": 0
+     },
+     "2026-03-18": {
+      "seconds": 0,
+      "empty": 0,
+      "kwh": 0,
+      "cost": 0.0,
+      "estimated": 0,
+      "estimated_cost": 0
+     }
+    },
+    "forecast": null,
+    "model": null
+   }
+  ],
+  "lightProfiles": {
+   "light.sofa": {
+    "alias": "Stehlampe",
+    "icon": "floor",
+    "favorite": true
+   }
+  },
+  "fixed": [],
+  "roomImages": {
+   "living": {
+    "image": "std:living",
+    "x": 50,
+    "y": 50,
+    "zoom": 100,
+    "shade": 0,
+    "overlay": 12
+   }
+  },
+  "overview": {
+   "widgets": [
+    "metrics",
+    "rooms",
+    "actions",
+    "notices",
+    "favorites"
+   ],
+   "kpis": [
+    "on",
+    "rooms",
+    "presence",
+    "power",
+    "energy"
+   ],
+   "order": [
+    "living",
+    "hall",
+    "office"
+   ],
+   "hidden": [
+    "office"
+   ],
+   "unassigned": false
+  },
+  "roomViews": {
+   "living": {
+    "hidden": [
+     "light.shelf",
+     "value:lux"
+    ],
+    "scenes": [
+     "scene.bridge"
+    ]
+   }
+  },
+  "energyToday": {
+   "kwh": 0.12,
+   "cost": 0.036,
+   "sources": 1,
+   "missing": 1,
+   "overlap": 0,
+   "duplicates": 0,
+   "derived": 1
+  },
+  "shared": {
+   "scenes": [
+    {
+     "id": "film",
+     "name": "Film",
+     "area": "living",
+     "favorite": true,
+     "active": false,
+     "items": [
+      {
+       "level": 20,
+       "color": "",
+       "kelvin": 2200
+      }
+     ]
+    },
+    {
+     "id": "away",
+     "name": "Flurlicht",
+     "area": "",
+     "favorite": false,
+     "active": false,
+     "items": [
+      {
+       "level": 20,
+       "color": "",
+       "kelvin": 2200
+      }
+     ]
+    }
+   ],
+   "actions": [
+    "all_off"
+   ]
+  }
+ }
+}

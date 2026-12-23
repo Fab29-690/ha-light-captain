@@ -1,3 +1,12 @@
+# 1.1.0 · Übersicht und Analyse für Benutzer ohne Admin-Rechte
+
+- **Neu:** Benutzer ohne Admin-Rechte sehen nach der Freigabe die Übersicht und die Räume so, wie du sie eingerichtet hast. Sie schalten und dimmen Leuchten, starten freigegebene Szenen und pausieren die Automatik. Einstellungen, Regeln, Zonen und das Bearbeiten der Übersicht fehlen dort.
+- **Neu:** Unter Einstellungen → Bedienung im Haushalt wählst du zwischen „Übersicht“ und „Einfache Seite“. Auf Wunsch kommt die Analyse mit Stromverbrauch und Kosten dazu. „Seite ansehen“ zeigt dir, was Benutzer sehen.
+- Wer die Bedienung schon freigegeben hatte, behält die einfache Seite, bis du etwas anderes auswählst.
+- Messwerte und Leuchten erscheinen nur, wenn der Benutzer sie in Home Assistant lesen darf. Werte der anderen Captains und die Verbrauchssumme des Hauses brauchen das Leserecht für alle Entitäten.
+- Einstellungen ändern weiterhin nur Administratoren. Das prüft Home Assistant bei jedem Befehl, nicht nur die Seite.
+- **Captain Connect:** keine neuen oder geänderten Felder. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.0.3 · Laufende Szenen lesbar, „Warum?“ nennt die richtige Ursache
 
 - **Behoben:** Der Name einer laufenden Szene war im Raum bei dunkler Darstellung kaum lesbar.

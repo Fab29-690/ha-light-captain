@@ -363,8 +363,11 @@ class LightCaptain extends HTMLElement {
     this.h=value
     this.houseCard?.update(value)
     if(this.theme==='default'&&mode!==value.themes?.darkMode)this.appearance('default')
-    if(this.plain()){this.household();return}
     if(!this.started){this.started=true;this.load()}
+    else if(this.plain()){
+      if(this.house)this.house.hass=value
+      else if(this.guest&&this.data)this.refresh()
+    }
     else if(this.data && !this.editing){
       this.refresh()
       const changed=id=>id&&previous?.[id]?.state!==value.states[id]?.state
@@ -375,21 +378,68 @@ class LightCaptain extends HTMLElement {
   }
   // Everybody without administrator rights only uses the light. The server refuses the rest as well.
   plain(){return this.h?.user?.is_admin===false||!!this.visiting}
+  // Users see the overview the administrator arranged, or the plain page. The server decides which.
+  async guestLoad(){
+    const request=this.request=1+(this.request||0),here=()=>request===this.request&&this.plain()
+    let file
+    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.1.0'))}
+    catch{this.homeFile=null;if(here()&&!this.data)this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
+    if(!here())return
+    if(!this.guest)this.language=this.guestLanguage()
+    const values=this.guest&&this.tab===0?this.h.callWS({type:'light_captain/household_values'}).then(v=>{this.values=v},()=>{}):null
+    let data
+    try{data=await this.h.callWS({type:'light_captain/household_overview',language:this.language==='en'?'en':'de',view:this.tab===3?'analysis':'overview'})}
+    catch(err){
+      if(!here())return
+      // The plain page says what is missing and keeps asking.
+      if(this.data&&this.guest&&err?.code!=='unauthorized')return this.error(err)
+      return this.household()
+    }
+    if(!here())return
+    if(data?.page!=='overview')return this.household()
+    if(values)await Promise.race([values,new Promise(done=>setTimeout(done,600))])
+    if(!here()||this.picking)return
+    const first=!this.guest
+    if(first){
+      this.guest=this.studio=new file.Guest(this,icon)
+      this.house=this.handover=null
+      this.tab=0;this.openArea=this.focusZone=null
+    }
+    if(this.tab===3&&!data.analysis)this.tab=0
+    this.data={...data,captains:[],lightGroups:[],setup:{state:'done'}}
+    this.loadedAt=new Date()
+    this.draw()
+    if(first)this.guestLoad()
+  }
+  guestLanguage(){
+    return preference('lc-language')||(this.h.user?.is_admin===false&&!String(this.h.language||'de').startsWith('de')?'en':'de')
+  }
+  // An administrator looks at the page of the others and comes back to the settings.
+  guestView(on){
+    this.visiting=on
+    this.house=this.guest=this.studio=this.handover=this.studioFile=this.handoverFile=this.data=null
+    this.request=1+(this.request||0)
+    this.search='';this.openArea=this.focusZone=null
+    this.tab=on?0:9
+    return this.load()
+  }
   async household(){
     if(!this.house){
       // The element must exist before it gets its values.
-      try{await (this.homeFile??=import('/light_captain/household.js?v=1.0.3'))}
+      try{await (this.homeFile??=import('/light_captain/household.js?v=1.1.0'))}
       catch{this.homeFile=null;this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
       if(!this.plain())return
       if(!this.house){
+        this.guest=this.studio=this.data=null
+        this.translator?.disconnect();this.translator=null
         this.house=document.createElement('light-captain-household')
         this.house.narrow=this.slim
-        if(this.visiting)this.house.back=()=>{this.visiting=false;this.house=null;this.load()}
+        if(this.visiting)this.house.back=()=>this.guestView(false)
         this.root.innerHTML='<style>'+COLOURS+'</style>'
         this.root.append(this.house)
       }
     }
-    this.house.language=preference('lc-language')||(this.h.user?.is_admin===false&&!String(this.h.language||'de').startsWith('de')?'en':'de')
+    this.house.language=this.guestLanguage()
     this.house.hass=this.h
   }
   refreshInputs(){
@@ -425,13 +475,13 @@ class LightCaptain extends HTMLElement {
   }
   // Scenes, light profiles and special functions live in their own file. Without it the panel works as before.
   async studioLoad(){
-    this.studioFile??=import('/light_captain/studio.js?v=1.0.3').then(m=>{this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
-    this.handoverFile??=import('/light_captain/handover.js?v=1.0.3').then(m=>{this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
+    this.studioFile??=import('/light_captain/studio.js?v=1.1.0').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
+    this.handoverFile??=import('/light_captain/handover.js?v=1.1.0').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
     await Promise.all([this.studioFile,this.handoverFile])
     try{await this.studio?.load();return null}catch(err){return err}
   }
   async load(){
-    if(this.plain())return this.household()
+    if(this.plain())return this.guestLoad()
     const request=this.request=1+(this.request||0)
     try {
       const view=this.zoneOpen()?({6:'analysis',7:'journal'})[this.sub]||'overview':({3:'analysis',4:'journal',5:'diagnostics'})[this.tab]||'overview'
@@ -488,7 +538,13 @@ class LightCaptain extends HTMLElement {
     }
     return [...leaves]
   }
+  // Lamps nobody may switch right now, and those Home Assistant does not release for this user.
   lockedLights(){
+    const ids=this.protectedLights()
+    for(const id of this.data.fixed||[])ids.add(id)
+    return ids
+  }
+  protectedLights(){
     const ids=new Set()
     this.data.zones.forEach((z,i)=>{
       if(z.protectionMode!=='live')return
@@ -507,7 +563,8 @@ class LightCaptain extends HTMLElement {
   }
   refresh(){
     const locked=this.lockedLights()
-    for(const scene of this.root.querySelectorAll('[data-scene]'))scene.disabled=!!locked.size
+    const guarded=!!this.protectedLights().size
+    for(const scene of this.root.querySelectorAll('[data-scene]'))scene.disabled=guarded
     for(const node of this.root.querySelectorAll('[data-count]')){
       const z=this.data.zones[node.dataset.count],card=node.closest('article')
       const all=z.lights.map(id=>this.capabilities(id)),on=all.filter(l=>l.on),offline=all.filter(l=>!l.online).length
@@ -697,7 +754,7 @@ class LightCaptain extends HTMLElement {
     const p=this.data.lightProfiles?.[id]
     return `<div class="row">${light&&this.tab===1?`<button class="fixtureEdit" title="${this.language==='en'?'Edit light profile':'Leuchtenprofil bearbeiten'}" data-fixture="${esc(id)}" aria-label="${this.language==='en'?'Edit light':'Leuchte bearbeiten'} · ${this.name(id)}">${fixtureGlyph(p?.icon)}</button>`:p?.icon?fixtureGlyph(p.icon):''}
       <span>${p?.favorite?'<i class="fixtureStar" aria-hidden="true">★</i> ':''}${this.name(id)}${a.light_captain_virtual?` <small>· ${this.language==='en'?'Virtual':'Virtuell'}</small>`:''}</span><b data-state="${esc(id)}"></b>
-      ${light?`<button class="whyLight" data-why-light="${esc(id)}" aria-label="${this.language==='en'?'Why?':'Warum?'} · ${this.name(id)}">?</button><button data-toggle="${esc(id)}">Schalten</button>${dim?`<input aria-label="Helligkeit" data-light="${esc(id)}" type="range" min="1" max="100" value="${Math.round((this.h.states[id].attributes.brightness||1)/2.55)}">`:''}`:''}${more}</div>`
+      ${light?`${this.guest?'':`<button class="whyLight" data-why-light="${esc(id)}" aria-label="${this.language==='en'?'Why?':'Warum?'} · ${this.name(id)}">?</button>`}<button data-toggle="${esc(id)}">Schalten</button>${dim?`<input aria-label="Helligkeit" data-light="${esc(id)}" type="range" min="1" max="100" value="${Math.round((this.h.states[id].attributes.brightness||1)/2.55)}">`:''}`:''}${more}</div>`
   }
   areaOptions(){
     return Object.values(this.h.areas||{}).map(a=>`<option value="${esc(a.area_id)}">${esc(a.name)}</option>`).join('')
@@ -1121,11 +1178,13 @@ class LightCaptain extends HTMLElement {
       ${this.energyText(v)}</div>`).join('')}</details>`
   }
   analysis(zones){
-    const meters=new Set()
+    const meters=new Set(),guest=!!this.guest
     let watts=0,count=0
     const rows=zones.map((z,i)=>{
       const stat=this.data.stats?.[i]||{}
-      const s=this.h.states[z.power],u=s?.attributes.unit_of_measurement
+      // Users get the reading without the name of its sensor.
+      const live=guest?this.data.details[i].watts:null
+      const s=guest?live!=null&&z.power?{state:live,attributes:{unit_of_measurement:'W'}}:null:this.h.states[z.power],u=s?.attributes.unit_of_measurement
       if(s&&['W','kW'].includes(u)&&Number.isFinite(+s.state)&&!meters.has(z.power)){
         watts+=+s.state*(u==='kW'?1000:1);count++;meters.add(z.power)
       }
@@ -1138,14 +1197,14 @@ class LightCaptain extends HTMLElement {
       ${percent==null?'':`<p>Heute · ${(observed*1000).toFixed(1)} / ${z.dailyWh} Wh · ${percent} %</p>
         <progress aria-label="Tagesziel" max="100" value="${Math.min(percent,100)}"></progress>
         <small>${stat.counter_kwh!=null?'Zähler':stat.measured?'Aus Leistung geschätzt':'Modell'}${percent>=100?' · Tagesziel erreicht':''}</small>`}
-      ${stat.unoccupied_wh>0?`<p>${stat.unoccupied_wh.toFixed(1)} Wh bei eingeschaltetem Licht ohne gemeldete Präsenz. Nachlauf und Sensorabdeckung prüfen.</p>`:''}
+      ${stat.unoccupied_wh>0?`<p>${stat.unoccupied_wh.toFixed(1)} Wh bei eingeschaltetem Licht ohne gemeldete Präsenz.${guest?'':' Nachlauf und Sensorabdeckung prüfen.'}</p>`:''}
       <p>Heute · ${Math.round((stat.seconds||0)/60)} min an · ${Math.round((stat.empty||0)/60)} min ohne Präsenz</p>
       ${stat.measured?`<strong>≈ ${stat.kwh.toFixed(3)} kWh ${!stat.missing_price?' · '+(stat.cost||0).toFixed(2)+' €':''}</strong><small> aus Leistung geschätzt</small>`:''}
-      ${stat.empty>1800&&!stat.unoccupied_wh?`<p>Mehr als 30 Minuten ohne erkannte Präsenz. Sensorabdeckung und Nachlauf prüfen.</p>`:''}
+      ${stat.empty>1800&&!stat.unoccupied_wh&&!guest?`<p>Mehr als 30 Minuten ohne erkannte Präsenz. Sensorabdeckung und Nachlauf prüfen.</p>`:''}
     ${this.forecast(stat)}${this.history(stat)}${this.period(stat)}
-      <p>${z.learn?'Lernen aktiv · '+(stat.samples||0)+' Tageswerte':'Lernen aus'}</p>
+      ${guest?'':`<p>${z.learn?'Lernen aktiv · '+(stat.samples||0)+' Tageswerte':'Lernen aus'}</p>`}
       ${on&&this.data.details?.[i]?.presence==='off'?'<p>Beleuchtung ohne erkannte Präsenz</p>':''}
-      ${[z.power,z.energy].filter(Boolean).map(id=>this.row(id)).join('')||'<p>Keine Messgeräte zugeordnet</p>'}</article>`
+      ${guest?'':[z.power,z.energy].filter(Boolean).map(id=>this.row(id)).join('')||'<p>Keine Messgeräte zugeordnet</p>'}</article>`
     }).join('')
     return `${this.energySummary()}<article><small>AKTUELLE LEISTUNG</small><h2>${count?watts.toFixed(1)+' W':'–'}</h2>${count} eindeutige Leistungssensoren · Energie je Zone als Zählerstand</article><div class="grid">${rows}</div>`
   }
@@ -1156,6 +1215,7 @@ class LightCaptain extends HTMLElement {
     const active=this.data.zones.flatMap((z,i)=>this.data.details?.[i]?.protection?.blocked?[i]:[])
     if(!active.length)return ''
     const en=this.language==='en'
+    if(this.guest)return `<div class="protectionNotice" role="status"><strong>${en?'Extra light active':'Zusatzlicht aktiv'}</strong><span>${active.map(i=>esc(this.data.zones[i].name)).join(', ')}</span></div>`
     return `<div class="protectionNotice" role="status">
       <strong>${en?'Supplementary light':'Zusatzlicht'} · ${active.length} ${en?'affected':'betroffen'}</strong>
       <select aria-label="${en?'Affected zone':'Betroffene Zone'}" id="affectedZone">
@@ -2336,7 +2396,7 @@ class LightCaptain extends HTMLElement {
     return `<header class="roomCover${src?' framed':''}" style="${photoStyle(this.imageChoice(area)||photoDefaults)}">
       ${src?`<img class="roomPhoto" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(src)}">`:''}
       <div class="coverTools">${status}
-      ${area&&room?`<button data-photo="${esc(area)}" title="${esc(label)}" aria-label="${esc(label)}">
+      ${area&&room&&!this.guest?`<button data-photo="${esc(area)}" title="${esc(label)}" aria-label="${esc(label)}">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
       </button>`:''}</div>
       <div class="roomTitle">${mode||floor?`<small>${[mode,esc(floor)].filter(Boolean).join(' · ')}</small>`:''}<h2>${esc(title)}</h2></div>
@@ -2913,7 +2973,7 @@ class LightCaptain extends HTMLElement {
   metricTiles(keys){
     const data=this.metricData(),labels=this.homeLabels().kpis
     return `<div class="metrics">${keys.map(k=>{
-      const m=data[k],tag=this.homeEdit||['rooms','presence'].includes(k)?'div':'button'
+      const m=data[k],tag=this.homeEdit||(this.guest?!this.data.analysis||!['power','energy'].includes(k):['rooms','presence'].includes(k))?'div':'button'
       return `<${tag} ${tag==='button'?`data-kpi="${k}"`:'role="group"'} class="metric ${k}" data-value="${k}" style="--kc:${m.color}" aria-label="${labels[k]} · ${esc(m.value)}">
         <span class="kring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle class="arc" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="${Math.min(100,m.ring)} 100"/></svg>${icon(m.icon)}</span>
         <span class="kb"><span>${labels[k]}</span><b>${esc(m.value)}</b><small>${esc(m.sub)}</small></span></${tag}>`
@@ -2961,6 +3021,7 @@ class LightCaptain extends HTMLElement {
     const [label,glyph]=this.homeLabels().widgets[key]
     return `<div class="chead"><span class="cico">${icon(glyph)}</span><h2>${label}</h2><span class="grow"></span>${extra}</div>`
   }
+  zoneRoom(i){return [...this.rooms.values()].find(r=>r.zones.includes(i))?.area||''}
   notices(){
     const en=this.language==='en',rows=[]
     for(const room of this.rooms.values()){
@@ -2969,7 +3030,7 @@ class LightCaptain extends HTMLElement {
         n+' '+(n===1?(en?'light':'Leuchte'):(en?'lights':'Leuchten'))+(en?' unavailable':' nicht erreichbar')])
     }
     this.data.zones.forEach((z,i)=>{
-      const d=this.data.details?.[i]||{},open=`data-open="${i}"`
+      const d=this.data.details?.[i]||{},open=this.guest?`data-area-open="${esc(this.zoneRoom(i))}"`:`data-open="${i}"`
       if(d.conflicts?.length)rows.push([open,'robot-outline',esc(z.name),(en?'Blocked by ':'Gesperrt durch ')+d.conflicts.map(id=>this.name(id)).join(', ')])
       if(d.suspended||d.remaining)rows.push([open,'history',esc(z.name),(en?'Automation paused':'Automatik pausiert')+(d.remaining?' · '+Math.ceil(d.remaining/60)+' min':'')])
       for(const row of d.long_running||[])rows.push([open,'lightbulb-group-outline',this.name(row.id),(en?'On for ':'An seit ')+Math.floor(row.minutes/60)+' h '+row.minutes%60+' min'])
@@ -2993,10 +3054,10 @@ class LightCaptain extends HTMLElement {
     const pills=floors.length>1?`<div class="segment" role="group" aria-label="${en?'Floor':'Etage'}">${[['',en?'All':'Alle'],...floors.map(f=>[f,this.h.floors[f].name])].map(([f,n])=>
       `<button data-home-floor="${esc(f)}" aria-pressed="${f===this.homeFloor}">${esc(n)}</button>`).join('')}</div>`:''
     const find=view.shown.length>12?`<input id="find" type="search" aria-label="${en?'Find a room':'Raum suchen'}" placeholder="${en?'Find a room':'Raum suchen'}" value="${esc(this.search)}">`:''
-    const message=!this.rooms.size?(en?'No lights found yet. Rooms appear here as soon as Home Assistant knows a light in them.':'Noch keine Leuchten gefunden. Räume erscheinen hier, sobald Home Assistant eine Leuchte darin kennt.'):
+    const message=this.guest&&!view.shown.length?(en?'There are no rooms here yet. An administrator sets them up in Light Captain.':'Hier gibt es noch keine Räume. Das richtet ein Administrator in Light Captain ein.'):!this.rooms.size?(en?'No lights found yet. Rooms appear here as soon as Home Assistant knows a light in them.':'Noch keine Leuchten gefunden. Räume erscheinen hier, sobald Home Assistant eine Leuchte darin kennt.'):
       !view.shown.length?(en?'All rooms are hidden. Show them again under Settings, Edit overview.':'Alle Räume sind ausgeblendet. Unter Einstellungen, Übersicht bearbeiten kannst du sie wieder anzeigen.'):
       !list.length?(en?'No matching room':'Kein passender Raum'):''
-    const quiet=[hidden?hidden+' '+(en?(hidden===1?'room hidden':'rooms hidden'):(hidden===1?'Raum ausgeblendet':'Räume ausgeblendet')):'',
+    const quiet=this.guest?[]:[hidden?hidden+' '+(en?(hidden===1?'room hidden':'rooms hidden'):(hidden===1?'Raum ausgeblendet':'Räume ausgeblendet')):'',
       loose?`<button class="linkish" data-area-open="">${loose} ${en?(loose===1?'light without a room':'lights without a room'):(loose===1?'Leuchte ohne Raum':'Leuchten ohne Raum')}</button>`:''].filter(Boolean)
     return `<article>${this.cardHead('rooms',pills+find)}<div class="roomWrap"><div class="roomGrid">${list.map(r=>this.roomTile(r,size(r))).join('')}</div></div>
       ${message?`<p>${message}</p>`:''}
@@ -3028,7 +3089,7 @@ class LightCaptain extends HTMLElement {
     const ids=Object.entries(this.data.lightProfiles||{}).filter(([id,p])=>p.favorite&&this.h.states[id]).map(([id])=>id)
     const scenes=this.studio?.favorites()||''
     return `<article>${this.cardHead('favorites')}${scenes}${ids.slice(0,24).map(id=>this.row(id)).join('')||scenes&&' '||
-      `<p>${en?'Mark lights as favorites under All lights to control them here.':'Markiere Leuchten unter „Alle Leuchten“ als Favorit, um sie hier zu bedienen.'}</p>`}</article>`
+      `<p>${this.guest?(en?'No favorites chosen yet.':'Noch keine Favoriten ausgewählt.'):en?'Mark lights as favorites under All lights to control them here.':'Markiere Leuchten unter „Alle Leuchten“ als Favorit, um sie hier zu bedienen.'}</p>`}</article>`
   }
   dashboard(){
     const en=this.language==='en',config=this.overviewConfig(),view=this.homeRooms(config),labels=this.homeLabels().widgets,edit=!!this.homeEdit
@@ -3048,16 +3109,28 @@ class LightCaptain extends HTMLElement {
         <button data-home-move="widget,1" data-key="${k}" ${i<config.widgets.length-1?'':'disabled'} aria-label="${en?'Move down':'Nach unten'} · ${name}">${icon('arrow-down')}</button>
         <button data-home-remove="${k}" aria-label="${en?'Remove':'Entfernen'} · ${name}">${icon('close')}</button></div>${['metrics','rooms'].includes(k)?content:`<div inert>${content}</div>`}</div>`
     }).join('')
-    const empty=!config.widgets.length&&!edit?`<article><p>${en?'The overview is empty. Add sections under Settings, Edit overview.':'Die Übersicht ist leer. Unter Einstellungen, Übersicht bearbeiten kannst du Bausteine hinzufügen.'}</p></article>`:''
+    const empty=!config.widgets.length&&!edit?`<article><p>${this.guest?(en?'The overview is empty. An administrator can add sections.':'Die Übersicht ist leer. Ein Administrator kann Bausteine hinzufügen.'):en?'The overview is empty. Add sections under Settings, Edit overview.':'Die Übersicht ist leer. Unter Einstellungen, Übersicht bearbeiten kannst du Bausteine hinzufügen.'}</p></article>`:''
     const guided=[...this.rooms.values()].some(r=>r.lamps.length)
-    const first=!this.data.zones.length&&!edit?`<article class="firstZone"><h2>${en?'Set up automatic light':'Lichtautomatik einrichten'}</h2>
+    const first=!this.data.zones.length&&!edit&&!this.guest?`<article class="firstZone"><h2>${en?'Set up automatic light':'Lichtautomatik einrichten'}</h2>
       <p>${en?'You can control rooms right away. The assistant adds motion, evening light and scenes in four short steps.':'Räume kannst du sofort bedienen. Der Assistent ergänzt in vier kurzen Schritten Bewegung, Abendlicht und Szenen.'}</p>
       ${guided?`<button class="active" data-su="open">${icon('auto-fix')}${en?'Start setup':'Einrichtung starten'}</button>`:''}
       <button ${guided?'':'class="active"'} data-edit="-1">＋ ${en?'Set up zone':'Zone einrichten'}</button></article>`:''
-    return bar+(edit?'':this.setupTrial()+'<div data-house></div>')+`<div class="dash">${body}</div>`+empty+first
+    return bar+(edit?'':this.setupTrial()+'<div data-house></div>')+`<div class="dash">${body}</div>`+empty+(this.guest&&!config.widgets.includes('actions')?this.guest.house():'')+first
   }
   studioPage(key){
     return this.studio?.page(key)||`<article><p>${this.language==='en'?'This page is available once Home Assistant has restarted after the update.':'Diese Seite ist verfügbar, sobald Home Assistant nach dem Update neu gestartet wurde.'}</p></article>`
+  }
+  householdCard(){
+    const en=this.language==='en',on=!!this.data.household,{page='overview',analysis=false}=this.data.householdView||{}
+    const pages=[['overview',en?'Overview':'Übersicht'],['simple',en?'Plain page':'Einfache Seite']]
+    const about=page==='overview'?(en?'Users see the overview as you arranged it, with rooms, lights and scenes. Everything for editing is missing.':'Benutzer sehen die Übersicht so, wie du sie eingerichtet hast, mit Räumen, Leuchten und Szenen. Alles zum Bearbeiten fehlt.'):
+      (en?'Users see one card per zone with light, brightness, released scenes and pausing the automation.':'Benutzer sehen je Zone eine Karte mit Licht, Helligkeit, freigegebenen Szenen und dem Pausieren der Automatik.')
+    return `<article class="householdCard"><h2>${en?'Use by the household':'Bedienung im Haushalt'}</h2>
+      <p>${en?'Only administrators change settings. Here you decide whether users without administrator rights may use the light, and what they see. The same release shows the scenes in 3D Captain to them and lets them use the actions of Light Captain.':'Einstellungen ändern nur Administratoren. Hier legst du fest, ob Benutzer ohne Admin-Rechte das Licht bedienen dürfen und was sie dabei sehen. Mit derselben Freigabe sehen sie auch die Szenen in 3D Captain und dürfen die Aktionen von Light Captain nutzen.'}</p>
+      <button data-household="toggle" aria-pressed="${on}" class="${on?'active':''}">${on?(en?'Released · withdraw':'Freigegeben · zurücknehmen'):(en?'Release for the household':'Für den Haushalt freigeben')}</button>
+      <button data-household="show">${en?'Look at the page':'Seite ansehen'}</button>
+      ${on?`<div class="choice"><strong>${en?'Page for users':'Seite für Benutzer'}</strong><div class="segment" role="group" aria-label="${en?'Page for users':'Seite für Benutzer'}">${pages.map(([k,n])=>`<button data-household="page|${k}" aria-pressed="${k===page}">${n}</button>`).join('')}</div></div><p>${about}</p>
+      ${page==='overview'?`<div class="choice"><button data-household="analysis" role="switch" aria-checked="${analysis}" aria-pressed="${analysis}">${icon('chart-line')}${analysis?(en?'Analysis is shown':'Analyse wird gezeigt'):(en?'Show analysis':'Analyse zeigen')}</button></div><p>${en?'Power, running times, consumption and costs per zone.':'Leistung, Laufzeiten, Verbrauch und Kosten je Zone.'}</p>`:''}`:''}</article>`
   }
   settingsPage(){
     const en=this.language==='en',names={heating_captain:'Heating Captain',shutter_captain:'Shutter Captain',fab3d:'3D Captain'}
@@ -3067,9 +3140,7 @@ class LightCaptain extends HTMLElement {
       ${line('data-tab="2"','link-variant','Captain Connect',linked.length?(en?'Found: ':'Gefunden: ')+linked.join(', '):(en?'Exchange with other Captain plugins':'Austausch mit anderen Captain-Plugins'))}
       ${line('data-su="open"','auto-fix',en?'Setup assistant':'Einrichtungsassistent',en?'Set up automatic light room by room':'Automatisches Licht Raum für Raum einrichten')}
       ${this.studio?.settingsLines(line)||''}</article>
-    <article><h2>${en?'Use by the household':'Bedienung im Haushalt'}</h2><p>${en?'Household members without administrator rights get their own plain page: lights, brightness, released scenes and pausing the automation. They see no settings, rules or sensors. The same release shows the scenes in 3D Captain to them and lets them use the actions of Light Captain.':'Haushaltsmitglieder ohne Admin-Rechte bekommen eine eigene, einfache Seite: Licht, Helligkeit, freigegebene Szenen und das Pausieren der Automatik. Einstellungen, Regeln und Sensoren sehen sie nicht. Mit derselben Freigabe sehen sie auch die Szenen in 3D Captain und dürfen die Aktionen von Light Captain nutzen.'}</p>
-      <button data-household="toggle" aria-pressed="${!!this.data.household}" class="${this.data.household?'active':''}">${this.data.household?(en?'Released · withdraw':'Freigegeben · zurücknehmen'):(en?'Release for the household':'Für den Haushalt freigeben')}</button>
-      <button data-household="show">${en?'Look at the page':'Seite ansehen'}</button></article>
+    ${this.householdCard()}
     <article><h2>Sicherung</h2><p>Die Sicherung enthält private Namen, Geräte, Leuchtenprofile, Gruppen, Regeln, Bildzuordnungen sowie die Ansicht von Übersicht und Räumen. Für Bilddateien zusätzlich Home Assistant sichern. Zum Weitergeben bei der Zone „Neutrale Vorlage speichern“ verwenden.</p><button data-backup="yes">Private Sicherung exportieren</button>
     <label>Wiederherstellen <input id="restore" type="file" accept=".json"></label></article>`
   }
@@ -3155,7 +3226,7 @@ class LightCaptain extends HTMLElement {
       const on=!hidden.has(s.key)
       return `<button class="pill" data-room-show="${esc(s.key)}" aria-pressed="${on}">${icon(on?'eye-outline':'eye-off-outline')}<span>${name}</span></button>`
     }
-    return s.preset?`<span class="sceneChip"><button data-run="${s.preset}" title="${esc(s.zone)}">${this.sceneDots(s.items)}<span>${name}</span></button><button data-preset="${s.preset}" aria-label="${en?'Edit scene':'Szene bearbeiten'} · ${name}">${icon('pencil-outline')}</button></span>`:
+    return s.preset?`<span class="sceneChip"><button data-run="${s.preset}" title="${esc(s.zone)}">${this.sceneDots(s.items)}<span>${name}</span></button>${this.guest?'':`<button data-preset="${s.preset}" aria-label="${en?'Edit scene':'Szene bearbeiten'} · ${name}">${icon('pencil-outline')}</button>`}</span>`:
       `<span class="sceneChip"><button data-scene="${esc(s.scene)}">${icon('palette-outline')}<span>${name}</span></button></span>`
   }
   lampTile(id,room,edit,hidden){
@@ -3200,13 +3271,13 @@ class LightCaptain extends HTMLElement {
       return `<button class="line" data-open="${i}">${icon(z.trial?'flask-outline':z.auto?'robot-outline':'layers-outline')}<span><strong>${esc(z.name)}</strong>
         <small>${z.trial?'Simulation':z.auto?(en?'Automatic':'Automatik'):(en?'Manual':'Manuell')} · ${esc(this.decisionText(this.data.status?.[i]||'–',d.priority))}</small></span>${icon('chevron-right')}</button>`
     }).join('')
+    const extraScenes=this.studio?.sceneChips(room.area)||''
     const own=room.zones.filter(i=>zones[i].lights.length),fresh=en?'New scene from current light':'Neue Szene aus aktuellem Licht'
-    const create=own.length===1?`<button data-snap="${own[0]}">${icon('plus')}${fresh}</button>`:
+    const create=this.guest?extraScenes||chips.length?'':`<p class="quiet">${en?'No scenes in this room yet.':'In diesem Raum gibt es noch keine Szenen.'}</p>`:own.length===1?`<button data-snap="${own[0]}">${icon('plus')}${fresh}</button>`:
       own.length?`<details class="snap"><summary>${fresh}</summary>${own.map(i=>`<button class="line" data-snap="${i}">${icon('plus')}<span><strong>${esc(zones[i].name)}</strong></span>${icon('chevron-right')}</button>`).join('')}</details>`:
       `<p class="quiet">${en?'To save your own scenes, set up a zone for this room below.':'Für eigene Szenen richte unten eine Zone für diesen Raum ein.'}</p>`
-    const extraScenes=this.studio?.sceneChips(room.area)||''
     const away=room.lamps.length-room.shown.length,tiles=room.shown.map(l=>this.lampTile(l,room))
-    return `<div class="focusRoom"><div class="roomBar"><button class="back" data-area-back="1">${icon('arrow-left')}${en?'Overview':'Übersicht'}</button><button data-room-edit="edit">${icon('view-dashboard-edit-outline')}${en?'Edit room':'Raum bearbeiten'}</button></div>
+    return `<div class="focusRoom"><div class="roomBar"><button class="back" data-area-back="1">${icon('arrow-left')}${en?'Overview':'Übersicht'}</button>${this.guest?'':`<button data-room-edit="edit">${icon('view-dashboard-edit-outline')}${en?'Edit room':'Raum bearbeiten'}</button>`}</div>
       <article class="roomCard" data-tile="${id}">${this.roomHeader(room.area,room.name,'',power+'<span data-tile-count></span>',true)}
         ${facts.length?`<div class="facts">${facts.map(f=>`<div class="fact${f.alert?' alert':''}" data-fact="${f.key}" title="${f.from}">${icon(f.icon)}<span><small>${f.label}</small><b>${esc(f.text)}</b></span></div>`).join('')}</div>`:''}</article>
       <article class="sceneCard"><h2>${en?'Scenes':'Szenen'}</h2>${extraScenes?`<div class="chips">${extraScenes}</div>`:''}${chips.length?`<div class="chips">${chips.slice(0,12).join('')}</div>`:''}
@@ -3216,13 +3287,13 @@ class LightCaptain extends HTMLElement {
           ${tiles.length?`<div class="lamps">${tiles.slice(0,40).join('')}</div>`:`<p>${en?'No lights shown.':'Keine Leuchten sichtbar.'}</p>`}
           ${tiles.length>40?`<details><summary>${en?'More lights':'Weitere Leuchten'} (${tiles.length-40})</summary><div class="lamps">${tiles.slice(40).join('')}</div></details>`:''}
           ${tiles.length>1?`<p class="quiet">${en?'Tap a light to change only that one. You can choose several.':'Tippe eine Leuchte an, um nur sie zu ändern. Du kannst auch mehrere wählen.'}</p>`:''}
-          ${away?`<p class="quiet">${away} ${en?(away===1?'light hidden':'lights hidden'):(away===1?'Leuchte ausgeblendet':'Leuchten ausgeblendet')}</p>`:''}
+          ${away&&!this.guest?`<p class="quiet">${away} ${en?(away===1?'light hidden':'lights hidden'):(away===1?'Leuchte ausgeblendet':'Leuchten ausgeblendet')}</p>`:''}
           <button class="active pickJump" data-pick-jump="1">${icon('palette-outline')}${en?'Change brightness and colour':'Helligkeit und Farbe ändern'}</button></article>
         ${tiles.length?`<article class="picker">${this.pickerBody(room)}</article>`:''}</div>
-      <article><h2>${en?'Automation in this room':'Automatik in diesem Raum'}</h2>
+      ${this.guest?this.guest.automation(room):`<article><h2>${en?'Automation in this room':'Automatik in diesem Raum'}</h2>
         ${automation||`<p>${en?'No zone yet. You can still control all lights by hand.':'Noch keine Zone. Alle Leuchten lassen sich trotzdem von Hand bedienen.'}</p>`}
         ${room.lamps.length&&!room.zones.length?`<button class="active" data-su="open|${id}">${icon('auto-fix')}${en?'Set up with the assistant':'Mit Assistent einrichten'}</button>`:''}
-        <button data-edit="-1" data-for-area="${id}">＋ ${en?'Set up zone':'Zone einrichten'}</button></article></div>`
+        <button data-edit="-1" data-for-area="${id}">＋ ${en?'Set up zone':'Zone einrichten'}</button></article>`}</div>`
   }
   pickRoom(){
     return this.tab===0&&this.openArea!=null&&!this.zoneOpen()&&!this.roomEdit?this.rooms?.get(this.openArea):null
@@ -3247,7 +3318,7 @@ class LightCaptain extends HTMLElement {
       (en?`${count} of ${lights.length} lights have an adjustable white.`:`${count} von ${lights.length} Leuchten haben einen einstellbaren Weißton.`)}</p>`:''
     const whites=lights.filter(l=>l.temp),low=Math.min(...whites.map(l=>+l.a.min_color_temp_kelvin)),high=Math.max(...whites.map(l=>+l.a.max_color_temp_kelvin))
     const effects=lights.length?lights.map(l=>l.effects).reduce((a,b)=>a.filter(x=>b.includes(x))):[],fade=mode&&lights.some(l=>l.fade)
-    return `<div class="chead"><span class="cico">${icon('palette-outline')}</span><h2>${title}</h2><span class="grow"></span>${lights.length===1?`<button class="whyLight" data-why-light="${esc(lights[0].id)}" aria-label="${en?'Why?':'Warum?'} · ${title}">?</button>`:''}</div>
+    return `<div class="chead"><span class="cico">${icon('palette-outline')}</span><h2>${title}</h2><span class="grow"></span>${lights.length===1&&!this.guest?`<button class="whyLight" data-why-light="${esc(lights[0].id)}" aria-label="${en?'Why?':'Warum?'} · ${title}">?</button>`:''}</div>
       ${dim?`<label class="pickDim"><span>${en?'Brightness':'Helligkeit'}</span><input id="pickDim" type="range" min="1" max="100"><output></output></label>`:''}
       ${rgb&&temp?`<div class="segment" role="group" aria-label="${en?'Light colour':'Lichtfarbe'}"><button data-pick-mode="color" aria-pressed="${mode==='color'}">${en?'Colour':'Farbe'}</button><button data-pick-mode="white" aria-pressed="${mode==='white'}">${en?'White':'Weißton'}</button></div>`:''}
       ${mode==='color'?`<div class="wheelBox"><div id="wheel" tabindex="0" role="slider" aria-label="${en?'Light colour. Left and right change the hue, up and down the saturation.':'Lichtfarbe. Links und rechts ändern den Farbton, oben und unten die Sättigung.'}" aria-valuemin="0" aria-valuemax="360"><i></i></div></div>
@@ -3608,7 +3679,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [items,{deviationsView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_deviations',...change}),
-        import('/light_captain/captain-deviations.js?v=1.0.3')])
+        import('/light_captain/captain-deviations.js?v=1.1.0')])
       if(!box.isConnected)return
       box.hidden=!items.length&&!this.data.zones.some(z=>z.shareV3)
       box.innerHTML=title+deviationsView(items,{self:'light_captain',hass:this.h,en,esc,
@@ -3622,7 +3693,7 @@ class LightCaptain extends HTMLElement {
   houseMode(){
     const show=file=>file.placeHouse(this,this.root.querySelector('[data-house]'),this.h,{self:'light_captain',en:this.language==='en'})
     if(this.houseFile)show(this.houseFile)
-    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.0.3')
+    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.1.0')
       .then(file=>{show(this.houseFile=file)},()=>{this.houseLoad=null})
   }
   /** Whether Light Captain adopts the house mode of 3D Captain, and what each mode does here. */
@@ -3633,7 +3704,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [state,{followView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_follow',...change}),
-        import('/light_captain/captain-deviations.js?v=1.0.3')])
+        import('/light_captain/captain-deviations.js?v=1.1.0')])
       if(!box.isConnected)return
       box.innerHTML=title+followView(state,{en,esc,actions:state.actions.map(m=>[m,m]),
         about:en?'Changes the house mode helper of your zones and the house states Nobody home, Vacation and Guests.':'Stellt den Hausmodus-Helfer deiner Zonen um und dazu die Hauszustände Niemand zu Hause, Urlaub und Gäste.'})+
@@ -3667,7 +3738,7 @@ class LightCaptain extends HTMLElement {
     const tags=['Intelligente Lichtsteuerung für dein Zuhause','Zustände und Helligkeit','Hausmodus und Freigaben','Leistung, Verbrauch und Kosten','Automatik und Simulation','Erreichbarkeit und Konflikte','Beleuchtung nach Bereichen','Prioritäten, Zeiten und Sensoren','Leuchten mit gemeinsamer Automatik','Übersicht, Verbindungen und Sicherung',this.language==='en'?'Scenes, daily curves and light areas':'Szenen, Tagesverläufe und Lichtbereiche']
     const icons=['view-dashboard-outline','lightbulb-group-outline','link-variant','chart-line','history','heart-pulse','floor-plan','robot-outline','layers-outline','cog-outline','palette-outline']
     // The overview already lists every room. Without 3D Captain there is no floor plan to add to it.
-    const pages=[0,1,...(captains.includes('fab3d')?[6]:[]),8,10,7,3,4,5,9],page=this.tab===2?9:this.tab
+    const pages=this.guest?[0,...(this.data.analysis?[3]:[])]:[0,1,...(captains.includes('fab3d')?[6]:[]),8,10,7,3,4,5,9],page=this.tab===2?9:this.tab
     const focused=this.root.activeElement
     const keepFocus=focused?.dataset?.lamp?'[data-lamp="'+focused.dataset.lamp+'"]':['wheel','pickDim','pickKelvin'].includes(focused?.id)?'#'+focused.id:''
     const keepSearch=focused?.id==='find',caret=keepSearch?focused.selectionStart:0
@@ -4058,6 +4129,8 @@ class LightCaptain extends HTMLElement {
     @container(max-width:700px){.workspace{--gap:12px;--pad:14px}.roomCover.framed{min-height:155px}}
     @media(pointer:coarse){button,.coverTools button{min-height:42px}.coverTools button{width:42px}.tileName,.linkish{min-height:28px}.tileTools>button{width:42px;height:42px}.tileDim input{height:34px}.roomTile .round{width:50px;height:50px}.editing .round{width:42px;height:42px}}
     .homeEditing [data-language]{display:none}
+    .guestNote{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:10px 16px;border-color:color-mix(in srgb,var(--brand) 45%,transparent)}.guestNote span{flex:1 1 260px}.guestNote button{margin:0}
+    .choice{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0}.choice .segment button{min-height:40px}
     :host(:fullscreen){overflow:auto;background:var(--page)}:host(:fullscreen) ha-menu-button{display:none}
     @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
     ${this.studio?.css||''}</style><main class="${this.view} ${this.collapsed?'closed':''} ${this.homeEdit?'homeEditing':''}"><aside><div class="brand"><ha-menu-button></ha-menu-button><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 512 512">
@@ -4067,15 +4140,16 @@ class LightCaptain extends HTMLElement {
 <g fill="none" stroke="#ffca63" stroke-width="20" stroke-linecap="round">
 <path d="M256 60v28M134 109l20 20M378 109l-20 20M85 232h26M427 232h-26M218 387h76M237 418h38"/>
 </g><path fill="#112336" d="M256 154l18 57 56 19-56 17-18 83-18-83-56-17 56-19z"/>
-<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.0.3</div>
+<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.1.0</div>
     <button class="plain" data-collapse="1" aria-expanded="${!this.collapsed}" aria-label="Navigation">${this.collapsed?'»':'«'}</button></div>
-    <nav>${pages.map(i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" data-tab="${i}" class="tab ${page===i?'active':''}" aria-current="${page===i?'page':'false'}">${icon(icons[i])}<span>${tabs[i]}</span></button>`).join('')}</nav>
+    <nav>${(pages.length>1?pages:[]).map(i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" data-tab="${i}" class="tab ${page===i?'active':''}" aria-current="${page===i?'page':'false'}">${icon(icons[i])}<span>${tabs[i]}</span></button>`).join('')}</nav>
     <div class="sidefoot"><div><i></i><b>System OK</b></div><div><small>${this.language==='en'?'Last update':'Letzte Aktualisierung'}:<br>${this.loadedAt?this.loadedAt.toLocaleTimeString(this.language):'–'}</small>
     <button class="plain" data-refresh="1" title="${this.language==='en'?'Refresh':'Aktualisieren'}" aria-label="${this.language==='en'?'Refresh':'Aktualisieren'}">${icon('refresh')}</button></div></div></aside>
     <div class="workspace"><header class="top ${home&&!this.setup?'hero':''}"><div><h1>${this.setup?(this.language==='en'?'Setup':'Einrichtung'):titles[this.tab]}</h1><small>${this.setup?(this.language==='en'?'Automatic light in four short steps':'In vier kurzen Schritten zum automatischen Licht'):tags[this.tab]}</small></div>
     <div class="look">${document.fullscreenEnabled?'<button data-full="1"></button>':''}
     <captain-appearance-v1 lang="${this.language}"></captain-appearance-v1>
     <button data-language="1">${icon('translate')}${this.language==='de'?'EN':'DE'}</button></div></header>
+    ${this.visiting?`<article class="guestNote"><span>${this.language==='en'?'This is what users without administrator rights see. Lamps and scenes really switch here.':'So sehen Benutzer ohne Admin-Rechte Light Captain. Leuchten und Szenen schalten hier wirklich.'}</span><button data-household="back">${icon('arrow-left')}${this.language==='en'?'Back to settings':'Zurück zu den Einstellungen'}</button></article>`:''}
     <div role="alert"></div><section>
     ${this.setup?this.setupPage():this.protectionOverview()}
     ${this.setup?'':focusedRoom?`<div class="focusRoom">${card(zones[selected],selected)}</div>`:openRoom?this.roomPage(openRoom):`
@@ -4167,7 +4241,7 @@ class LightCaptain extends HTMLElement {
           return
         }
         if(d.deviation){await this.deviations({signature:d.deviation,accepted:d.accept==='true'});return}
-        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.0.3');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
+        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.1.0');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
         if(d.virtual){this.virtualManager();return}
         if(d.handover){this.handover.act(d.handover);return}
         if(d.fixture){this.editFixture(d.fixture);return}
@@ -4238,7 +4312,7 @@ class LightCaptain extends HTMLElement {
           const saved=preference(lookKey,d.theme==='default'?null:d.theme)
           window.dispatchEvent(new CustomEvent(lookEvent,{detail:{mode:d.theme,transient:!saved}}))
         }
-        if(d.language&&!this.editing){this.language=this.language==='de'?'en':'de';preference('lc-language',this.language);this.draw()}
+        if(d.language&&!this.editing){this.language=this.language==='de'?'en':'de';preference('lc-language',this.language);this.draw();if(this.guest)await this.load()}
         if(d.page){this.page+=Number(d.page);this.scrollTop=0;this.draw()}
         if(d.clear||d.kpi){
           this.area=this.filterFloor=this.search=''
@@ -4304,12 +4378,11 @@ class LightCaptain extends HTMLElement {
           a.href=URL.createObjectURL(new Blob([JSON.stringify(profileOf(zones[+d.profile]),null,2)],{type:'application/json'}))
           a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
         }
-        if(d.household==='show'){
-          this.visiting=true;this.house=null
-          this.household()
-        }
-        if(d.household==='toggle'){
-          await this.h.callWS({type:'light_captain/household_release',enabled:!this.data.household})
+        if(d.household==='show'||d.household==='back'){await this.guestView(d.household==='show');return}
+        if(d.household){
+          const {household:enabled,householdView:seen={}}=this.data,[what,value]=d.household.split('|')
+          await this.h.callWS({type:'light_captain/household_release',enabled:what==='toggle'?!enabled:!!enabled,
+            ...(what==='page'?{page:value}:what==='analysis'?{analysis:!seen.analysis}:{})})
           await this.load()
         }
         if(d.backup){
@@ -4320,6 +4393,7 @@ class LightCaptain extends HTMLElement {
         }
         if(d.run){
           const [i,j]=d.run.split(','),z=zones[i]
+          if(this.guest){await this.guest.preset(z.name,z.presets[j].name);return}
           const p=z.presets[j],confirmed=[]
           if(p.privacy)confirmed.push('Sichtschutz · '+z.cover)
           if(p.heatZone&&p.profile)confirmed.push('Heizung · '+p.heatZone+' → '+p.profile)
@@ -4338,7 +4412,7 @@ class LightCaptain extends HTMLElement {
           await this.h.callService('light','turn_on',{entity_id:d.effect,effect})
         }
         if(d.toggle&&!this.lockedLights().has(d.toggle))await this.h.callService('light','toggle',{entity_id:d.toggle})
-        if(d.scene&&!this.lockedLights().size)await this.h.callService('scene','turn_on',{entity_id:d.scene})
+        if(d.scene&&!this.protectedLights().size)await this.h.callService('scene','turn_on',{entity_id:d.scene})
       }catch(err){this.error(err)}
     }
     this.changeHandler=async e=>{

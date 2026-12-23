@@ -31,6 +31,7 @@ const fs=require('node:fs')
         callService:async(...a)=>{calls.push(a);if(window.fail)throw Error('Nein')},
         callWS:async m=>{
           asked.push(m.type)
+          if(m.type==='light_captain/household_overview'){if(window.denied)throw {code:'unauthorized'};return {page:'simple'}}
           if(m.type==='light_captain/household'){if(window.denied)throw {code:'unauthorized'};return structuredClone(data)}
           if(m.type==='light_captain/get')return {zones:[],revision:'r',setup:{state:'done'},captains:[],roomImages:{},overview:null,status:[],details:[],household:!!window.released}
           if(m.type==='light_captain/household_release'){window.released=m.enabled;calls.push(m);return m.enabled}
@@ -42,7 +43,7 @@ const fs=require('node:fs')
   const card=name=>page.locator('article').filter({has:page.getByRole('heading',{name,exact:true})})
   await open({is_admin:false})
   await card('Flur').waitFor()
-  assert.deepEqual(await page.evaluate(()=>[...new Set(asked)]),['light_captain/household'],'nothing else is asked')
+  assert.deepEqual(await page.evaluate(()=>[...new Set(asked)]),['light_captain/household_overview','light_captain/household'],'nothing else is asked')
   assert.deepEqual(await page.locator('h2').allTextContents(),['Ganzes Haus','Erdgeschoss','Obergeschoss'])
   assert.equal(await page.locator('nav,form,[data-tab],[data-edit]').count(),0,'no settings')
   const living=card('Wohnen <i>')
