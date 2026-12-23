@@ -143,3 +143,7 @@ Im Laufzeitzustand einer Zone stehen neben `owned` drei Listen: `gone` sind gera
 `household.py` ist die einzige Schnittstelle für Benutzer ohne Admin-Rechte: `light_captain/household` liefert Namen, Leuchten und Zustand, `light_captain/household_run` pausiert, setzt fort und startet freigegebene Szenen. Beide prüfen die Option `household` und die Home-Assistant-Rechte je Leuchte. Alle übrigen Befehle verlangen weiterhin einen Administrator. Die Seite steht in `frontend/household.js`, `panel.js` lädt sie anstelle des Admin-Panels.
 
 `Studio.ahead` rechnet kurz vor einer geplanten Schließfahrt nur noch mit dem Licht der eigenen Leuchten. Die Vorschau endet, sobald der Rollladen steht, der Plan sich ändert oder fünf Minuten nach der geplanten Zeit.
+
+## Sprachen des Panels
+
+Texte im Panel stehen auf Deutsch und Englisch. Kurze Texte stehen meist als Paar direkt im Code (`en?'English':'Deutsch'`). Alle übrigen deutschen Texte sowie Status, Begründungen und Fehlermeldungen aus Home Assistant übersetzt `panel.js` über die Liste `english`, Texte mit Zahlen über `englishParts`. `decorate()` wendet beides auf die Seite an, auch auf spätere Änderungen. `say()` gilt für Rückfragen und den CSV-Export. Gespeicherte Werte und übertragene Daten bleiben deutsch. `english.test.cjs` meldet jeden Text, der in beiden Sprachen gleich ist.

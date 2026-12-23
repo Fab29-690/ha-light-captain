@@ -592,7 +592,7 @@ def read(hass, connection, msg):
         "roomViews": c.entry.options.get("roomViews", {}),
         "setup": c.entry.options.get("setup"), "household": c.entry.options.get("household") is True,
         "energyToday": insights.today_energy(c.stats,models,hass.states.get,now.date()),
-        "sync_status": c.sync_status, "version":"1.0.1","revision":c.revision,
+        "sync_status": c.sync_status, "version":"1.0.2","revision":c.revision,
         "details": [dict(engine.detail(r.get("tuned",z),r,hass.states.get),timeline=timeline.status(r,monotonic()),
                          ruleProgress=dispatch.progress(r,monotonic()),
                          incoming=[rule["name"] for rule in r.get("incoming",[])],
@@ -1387,7 +1387,7 @@ async def register_panel(hass, household, replace=False):
     if replace:
         frontend.async_remove_panel(hass, URL)
     await panel_custom.async_register_panel(hass, webcomponent_name="light-captain-panel",
-        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.0.1",
+        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.0.2",
         sidebar_title="Light Captain", sidebar_icon="mdi:lightbulb-group", require_admin=not household)
 
 
@@ -1420,7 +1420,7 @@ async def async_setup_entry(hass, entry):
         frontend.async_remove_panel(hass, URL)
         raise
     registries=(c.registry,device_registry.async_get(hass),c.areas,floor_registry.async_get(hass))
-    adapter=c.captain_connect=CaptainConnect(c,registries,"1.0.1")
+    adapter=c.captain_connect=CaptainConnect(c,registries,"1.0.2")
     adapter.exchange=Exchange(hass,DOMAIN,entry.entry_id,adapter.own_snapshot,registries,"homeassistant://"+URL,
                               accepted=entry.options.get("connectAccepted",()))
     adapter.exchange.follower=connect31.follower(c,c.studio.data["follow"],c.studio.keep_follow)

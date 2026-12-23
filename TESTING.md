@@ -92,6 +92,7 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | test_studio.py, household_services | Die acht Aktionen ohne Freigabe, mit Freigabe, mit Rechten auf einzelne Leuchten, als Administrator und aus Automationen |
 | test_unreachable.py | Leuchte während des Betriebs oder beim Ausschalten nicht erreichbar, Rückkehr mit leerem und belegtem Raum, Handbedienung, Sperren, mehrere Leuchten |
 | test_handover.py | Umstieg und Rückweg, gemeinsame Automationen, Fehler mit Rücknahme, gelöschte Zonen und Automationen, Entfernen der Integration |
+| english.test.cjs | Alle Seiten, Formulare, Dialoge, Rückfragen und Fehlermeldungen des Panels auf Deutsch und Englisch, kein Text bleibt unübersetzt |
 | handover.test.cjs | Suche, Auswahl, Fehler und Rückweg im Panel, Deutsch und Englisch, 320 bis 1280 Pixel, hell und dunkel |
 | captain-connect-check/joint/test_light.py | Entitäten, Rechte und Zusammenspiel mit Shutter Captain im echten Home-Assistant-Testkern |
 

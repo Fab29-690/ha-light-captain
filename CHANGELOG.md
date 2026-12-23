@@ -1,3 +1,9 @@
+# 1.0.2 · Panel vollständig auf Englisch
+
+- Das Panel gibt es jetzt vollständig auf Englisch. Bisher standen dort noch deutsche Texte, zum Beispiel „An“ und „Aus“, die Einstellungen der Zonen, Analyse, Protokoll, Diagnose, Rückfragen und Fehlermeldungen.
+- Status und Begründungen der Automatik erscheinen ebenfalls auf Englisch, auch wenn sie sich ändern, während die Seite offen ist. Gleiches gilt für den CSV-Export des Protokolls.
+- Die deutsche Ansicht, gespeicherte Daten und die Zusammenarbeit mit den anderen Captains sind unverändert.
+
 # 1.0.1 · Aktionen folgen der Freigabe für den Haushalt
 
 - **Behoben:** Benutzer ohne Admin-Rechte konnten die acht Aktionen von Light Captain, zum Beispiel `light_captain.activate_scene` und `light_captain.set_house_state`, auch ohne die Freigabe unter Einstellungen → Bedienung im Haushalt aufrufen. Jetzt gilt die Freigabe auch dort.

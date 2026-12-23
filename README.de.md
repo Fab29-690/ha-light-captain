@@ -1,4 +1,4 @@
-# Light Captain 1.0.1
+# Light Captain 1.0.2
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -27,7 +27,7 @@ Funktionen starten ausgeschaltet oder im Probelauf. Das Alarmlicht ersetzt keine
 
 Light Captain steuert Home-Assistant-Leuchten in frei definierbaren Zonen. Das lokale Panel bündelt Lichtszenen, Präsenzsteuerung, Sonnenstand und Verbrauch. Captain Connect verknüpft freigegebene Räume mit 3D Captain, Heating Captain und Shutter Captain.
 
-Das Admin-Panel ist deutsch, große Teile gibt es auch auf Englisch. Oben rechts lässt sich die Sprache umschalten.
+Das Panel gibt es auf Deutsch und Englisch. Oben rechts lässt sich die Sprache umschalten.
 
 ## Umstieg von alten Automationen
 

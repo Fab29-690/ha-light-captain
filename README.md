@@ -1,4 +1,4 @@
-# Light Captain 1.0.1
+# Light Captain 1.0.2
 
 Light Captain controls the lights in Home Assistant by presence, daylight and time of day. You set everything up in its own panel in the sidebar.
 
@@ -27,7 +27,7 @@ Functions start switched off or as a trial run. The alarm light does not replace
 
 Light Captain controls Home Assistant lights in zones that you define freely. The local panel brings together light scenes, presence control, sun position and consumption. Captain Connect links released rooms with 3D Captain, Heating Captain and Shutter Captain.
 
-The admin panel is in German, and large parts are also available in English. Switch the language at the top right. This page uses the English labels. Where a part of the panel is still only in German, you will see the German label there.
+The panel is available in English and German. Switch the language at the top right.
 
 ## Moving from old automations
 
@@ -111,7 +111,7 @@ The zone does not need a permanent room presence sensor for this. A separately c
 
 ## Additional light and long on-time notice
 
-In “Edit zone”, the automation part contains the additional light („Zusatzlicht“). You can select a panic button, smoke detectors and an alarm system individually. The function is off at first. “Preview only” shows alerts and lets you test the panic button. Other automations that are already active keep running.
+In “Edit zone”, the automation part contains the additional light (“Supplementary light”). You can select a panic button, smoke detectors and an alarm system individually. The function is off at first. “Preview only” shows alerts and lets you test the panic button. Other automations that are already active keep running.
 
 “Switch lights” requires confirmation. A trigger that is already active can also turn on light immediately. The additional light also applies when presence automation is paused or off. Blocking automations still take precedence. When you release the panic, other alerts remain in effect. After all alerts have ended, the lights stay in their current state. The additional light complements the smart home and does not replace a certified security system.
 
@@ -137,7 +137,7 @@ When several people configure the system, current panels detect competing change
 
 ## Time programs and operating diagnostics
 
-For zones controlled purely by time, leave the presence fields empty, select control by schedule and rules only („Nur nach Zeitplan und Regeln steuern“) and create a profile or light value rule that depends on a time or condition. Without a matching start rule, the zone's own lighting ends after the follow-up time. Only explicitly released automation switches devices. The preview simulates a new start without taking over running pauses. Sun position, readings and devices are not extrapolated into the future.
+For zones controlled purely by time, leave the presence fields empty, select “Control by schedule and rules only” and create a profile or light value rule that depends on a time or condition. Without a matching start rule, the zone's own lighting ends after the follow-up time. Only explicitly released automation switches devices. The preview simulates a new start without taking over running pauses. Sun position, readings and devices are not extrapolated into the future.
 
 The diagnostics count observed outages per zone over seven calendar days. A zone is affected as soon as at least one light does not report a usable state. No availability is assumed for missing measurements of more than 30 seconds and for restarts. Optionally, assign a signal strength sensor that fits the zone and the device uptime. The last outage may show the last signal value observed within 30 seconds. This value alone does not prove a cause.
 
@@ -168,7 +168,7 @@ After a trial run, “Turn on automation” on the overview switches the rooms o
 
 ## Graphical rule builder
 
-Under “Automations”, open the rule builder („Regel-Builder“) of a zone. In an empty installation, first create a zone with lights. “Save rules” keeps the current operating mode of the zone. If automation is active, the light values can change immediately after you confirm.
+Under “Automations”, open the “Rule builder” of a zone. In an empty installation, first create a zone with lights. “Save rules” keeps the current operating mode of the zone. If automation is active, the light values can change immediately after you confirm.
 
 1. Start by adding a rule or choose a template for working days, night light, sunset, motion or low light. Templates and copies start inactive. Select the required source for your home.
 2. Define the **trigger**. Identical times apply all day. For a window across midnight, the weekday on which it begins counts. Optionally add a device state, for example a motion sensor or an illuminance below 100 lx. The state applies in the chosen time window for as long as the comparison is true.

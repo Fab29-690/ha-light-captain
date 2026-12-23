@@ -7,6 +7,101 @@ const preference=(key,value)=>{
     return true
   }catch{return false}
 }
+// English for every German text the panel or Home Assistant hands over. Parts around " · " are looked up one by one.
+// Names of rooms, zones, scenes and rules belong to the user and are not listed here.
+const english={
+  // Pages and headings
+  'Intelligente Lichtsteuerung für dein Zuhause':'Intelligent lighting for your home','Zustände und Helligkeit':'States and brightness','Hausmodus und Freigaben':'Home mode and sharing','Beleuchtung nach Bereichen':'Lighting by area','Leuchten mit gemeinsamer Automatik':'Lights with shared automation',
+  'Prioritäten, Zeiten und Sensoren':'Priorities, times and sensors','Leistung, Verbrauch und Kosten':'Power, consumption and cost','Erreichbarkeit und Konflikte':'Availability and conflicts','Automatik und Simulation':'Automation and simulation','Übersicht, Verbindungen und Sicherung':'Overview, connections and backup',
+  'Übersicht':'Overview','Alle Leuchten':'All lights','Beleuchtung':'Lighting','Zonen':'Zones','Lichtzonen':'Light zones','Automationen':'Automations','Analyse':'Analysis','Energie & Laufzeiten':'Energy & runtime','Protokoll':'Log','Entscheidungen':'Decisions','Diagnose':'Diagnostics','Einstellungen':'Settings','Räume':'Rooms','Raumkarte':'Floor plan','Szenen':'Scenes','Leuchten':'Lights',
+  // Buttons and short labels
+  'Bearbeiten':'Edit','Vorschau':'Preview','Schalten':'Toggle','Speichern':'Save','Abbrechen':'Cancel','Schließen':'Close','Zurück':'Back','Weiter':'Next','Zurücksetzen':'Reset','Exportieren':'Export','Wiederherstellen':'Restore','Auswählen':'Select','Manuell':'Manual','Keine':'None','Name':'Name','Von':'From','bis':'until','Heute':'Today','Aktiv':'Active','Belegt':'Occupied','Frei':'Free',
+  'An':'On','Aus':'Off','Unbekannt':'Unknown','Nicht erreichbar':'Unavailable','Fehlt':'Missing','unbekannt':'unknown','an':'on','aus':'off','ja':'yes','nein':'no','Jahr':'Year','Woche':'Week','Tag':'Day','Mo':'Mon','Di':'Tue','Mi':'Wed','Do':'Thu','Fr':'Fri','Sa':'Sat','So':'Sun','Wochenende':'Weekend','UND':'AND','ODER':'OR',
+  'Hell':'Light','Dunkel':'Dark','☀ Hell':'☀ Light','☾ Dunkel':'☾ Dark','Keine Daten':'No data','nicht verfügbar':'unavailable','geladen':'loaded','optional':'optional','nicht geladen':'not loaded',
+  // Search and lists
+  'Suche':'Search','Bereich':'Area','Zustand':'State','Etage':'Floor','Zone, Raum oder Leuchte suchen':'Search zone, room or light','Alle Bereiche':'All areas','Alle Zustände':'All states','Alle Etagen':'All floors','Alle Zonen':'All zones','Eingeschaltet':'Switched on','Ohne Bereich':'Without area','Keine passenden Einträge':'No matching entries',
+  // Zones
+  'Zone bearbeiten':'Edit zone','＋ Zone einrichten':'＋ Set up zone','＋ Szene':'＋ Scene','Deine erste Zone':'Your first zone','Wähle die Leuchten einer Zone aus. Ergänze bei Bedarf Präsenz, Luxsensor und vorhandene Szenen.':'Choose the lights of a zone. Add occupancy, an illuminance sensor and existing scenes if needed.',
+  'Home-Assistant-Bereiche':'Home Assistant areas','Kein Grundriss verfügbar.':'No floor plan available.','Grundriss aktualisieren':'Refresh floor plan','Grundriss':'Floor plan','Lokale Ansicht aller Zonen. Eine Freigabe für Captain Connect ist optional.':'Local view of all zones. Sharing with Captain Connect is optional.','Ohne eindeutigen Bereich':'Without a clear area','Noch keine Zonen eingerichtet.':'No zones set up yet.',
+  'Grau bedeutet fehlende Daten.':'Grey means missing data.','3D Captain öffnen':'Open 3D Captain','Mittelwert der verfügbaren Luxsensoren':'Average of the available illuminance sensors','Präsenz in mindestens einer Zone':'Occupancy in at least one zone','Summe der verfügbaren Leistungsmesser':'Sum of the available power meters','Keine freigegebene Zone mit eindeutiger Raumzuordnung.':'No shared zone with a clear room.',
+  // Automations
+  'Regeln':'Rules','Regel':'Rule','＋ Regel':'＋ Rule','Regeln bearbeiten':'Edit rules','Regel löschen':'Delete rule','Priorität':'Priority','Aktion':'Action','+ Bedingung':'+ Condition','Lichtwert (%)':'Brightness (%)','Start sperren':'Block start','Profil verwenden':'Use profile','Lichtwert setzen':'Set level','Alle Bedingungen (UND)':'All conditions (AND)','Mindestens eine (ODER)':'Any condition (OR)',
+  'Regeltest':'Rule test','Entwurf prüfen':'Test draft','Festwert':'Fixed value','Tagesprofil':'Daily profile','Ganztägig':'All day','Keine Zusatzregeln':'No additional rules',
+  // Light scenes
+  'Lichtszene':'Light scene','Szenenvorlage':'Scene template','Szene speichern':'Save scene','Szene löschen':'Delete scene','Szene löschen?':'Delete this scene?','Neue Szene':'New scene','Übergang in Sekunden':'Transition in seconds','0 % schaltet aus. Nicht markierte Leuchten bleiben unverändert.':'0 % switches off. Lights without a check mark stay unchanged.','Mindestens eine Leuchte auswählen':'Select at least one light',
+  'Guten Morgen':'Good morning','Arbeiten':'Work','Kochen':'Cooking','Essen':'Dining','Fernsehen':'Watching TV','Entspannung':'Relaxing','Lesen':'Reading','Reinigung':'Cleaning','Gute Nacht':'Good night',
+  'Farbe':'Colour','Farbmodus':'Colour mode','Farbe beibehalten':'Keep colour','Weißtemperatur':'Colour temperature','Effekt':'Effect','Sichtschutz':'Privacy','Heizung':'Heating','Heizzone':'Heating zone','Heizprofil':'Heating profile','Für Sichtschutz zuerst einen Rollladen in der Zone hinterlegen.':'For privacy, first assign a shutter in the zone.',
+  'Exakte Namen aus Heating Captain verwenden. Leer lassen für eine reine Lichtszene. Änderungen bleiben nach Szenenende bestehen.':'Use the exact names from Heating Captain. Leave empty for a scene with light only. Changes remain after the scene ends.','Vorschau ohne Schalten':'Preview without switching','Zusätzlich ausführen?':'Also run these actions?',
+  // Analysis
+  'AKTUELLE LEISTUNG':'CURRENT POWER','Leistung':'Power','Energie je Zone als Zählerstand':'Energy per zone as meter reading','Der Balken verwendet zuerst Zählerwerte, sonst eine Schätzung aus Leistung oder Leuchtenmodell.':'The bar uses meter readings first, otherwise an estimate from power or the light model.','Monatsverlauf':'Monthly history','Tagesziel':'Daily target','Zähler':'Meter','Modell':'Model','Aus Leistung geschätzt':'Estimated from power','aus Leistung geschätzt':'estimated from power','Tagesziel erreicht':'Daily target reached',
+  'Mehr als 30 Minuten ohne erkannte Präsenz. Sensorabdeckung und Nachlauf prüfen.':'More than 30 minutes without detected occupancy. Check sensor coverage and off delay.','Lernen aktiv':'Learning active','Lernen aus':'Learning off','Beleuchtung ohne erkannte Präsenz':'Light on without detected occupancy','Keine Messgeräte zugeordnet':'No meters assigned','Tarif unvollständig':'Tariff incomplete','Keine Verbrauchsdaten':'No consumption data','Zählerstand gesunken, neue Messreihe begonnen':'Meter reading dropped, new series started',
+  // Log and diagnostics
+  'Simulation vergleicht den virtuellen Zustand mit den echten Lampen. Der Istwert wird vor einem Schaltbefehl erfasst.':'Simulation compares the virtual state with the real lights. The actual value is recorded before a command.','Protokoll als CSV':'Export CSV','Noch kein Eintrag':'No entries yet','Tageslicht angefragt':'Daylight requested','Halten':'Hold','Konflikt':'Conflict','Szenenfolge':'Scene sequence',
+  'Zeit':'Time','Zone':'Zone','Betrieb':'Mode','Grund':'Reason','Ist':'Actual','Ziel (%)':'Target (%)','Sperre übersprungen':'Lock skipped','Konflikte':'Conflicts','Entscheidungsweg':'Decision path',
+  'Paralleltest':'Parallel test','letzte 7 Kalendertage':'last 7 calendar days','Noch keine vergleichbare Einschaltzeit':'No comparable on-time yet','Beide an':'Both on','Nur real':'Real only','Nur virtuell':'Virtual only','Beide aus':'Both off','Ausgeklammert':'Excluded',
+  'Systemstatus':'System status','Bestehende Regeln blockieren Live-Schaltungen, solange sie aktiv oder nicht erreichbar sind.':'Existing rules block real switching while they are active or unavailable.','Fehlende Werte':'Missing values','Aktive Sperren':'Active locks','Erstes Einschalten':'First switch-on','Lernwerte':'Learned values','Vorschlag für das aktuelle Zeitfenster':'Suggestion for the current time window','Lernwerte zurücksetzen':'Reset learning','Lernwerte dieser Zone löschen?':'Delete the learned values of this zone?',
+  'Noch keine Verfügbarkeitsdaten':'No availability data yet','Verfügbarkeit':'Availability','Letzter Ausfall':'Last outage','Signal davor':'Signal before',
+  // Backup and Captain Connect
+  'Sicherung':'Backup','Private Sicherung exportieren':'Export private backup','Die Sicherung enthält private Namen, Geräte, Leuchtenprofile, Gruppen, Regeln, Bildzuordnungen sowie die Ansicht von Übersicht und Räumen. Für Bilddateien zusätzlich Home Assistant sichern. Zum Weitergeben bei der Zone „Neutrale Vorlage speichern“ verwenden.':'The backup contains private names, devices, light profiles, groups, rules, picture assignments and the view of the overview and rooms. Back up Home Assistant as well for picture files. To pass something on, use “Save portable preset” at the zone.',
+  'Ungültige Sicherung':'Invalid backup','Auch die privaten Leuchtenprofile ersetzen?':'Replace the private light profiles as well?','Lichtgruppen ersetzen? Bestehende Zonen bleiben erhalten.':'Replace light groups? Existing zones are kept.','Auch die Lichtgruppen ersetzen?':'Replace the light groups as well?','Auch die privaten Bildzuordnungen für diese Installation ersetzen? Bilddateien müssen bereits in Home Assistant vorhanden sein.':'Replace the private picture assignments of this installation as well? The picture files must already exist in Home Assistant.','Auch die Ansicht der Übersicht ersetzen?':'Replace the view of the overview as well?','Auch die Ansicht der Räume ersetzen?':'Replace the view of the rooms as well?',
+  'Hausmodus':'Home mode','In der Zone einrichten':'Set up in the zone','Erkannte Integrationen':'Loaded integrations','Keine weiteren Captains geladen':'No other Captains loaded','Freigaben in der jeweiligen Zone bearbeiten. Die Zuordnung von Rollladen und Thermostat dient der Anzeige.':'Edit sharing in each zone. Assigned shutters and thermostats are for display only.',
+  'Abwesend':'Away','Nacht':'Night','Urlaub':'Vacation','Filmabend':'Movie night','Gäste':'Guests','Homeoffice':'Home office',
+  'Hausmodus übernommen':'Home mode applied','Keine externen Ziele':'No external targets','Synchronisierung ausstehend':'Synchronisation pending','Pausiert':'Paused','Quelle fehlt':'Source missing','Urlaubsschalter von Shutter Captain prüfen':'Check the vacation switch of Shutter Captain',
+  // Zone settings
+  '1 · Lichtzone':'1 · Light zone','2 · Automatik':'2 · Automation','Bereich vorschlagen':'Suggest an area','Vorschläge vor dem Speichern prüfen, besonders Gruppen und Messgeräte.':'Check suggestions before saving, especially groups and meters.','Lichtvorlage auswählen':'Choose lighting preset','Neutrale Vorlage laden':'Load portable preset','Neutrale Vorlage speichern':'Save portable preset','Beispiele':'Examples','Durchgang':'Passage','Arbeitsplatz':'Workspace','Sanftes Abendlicht':'Soft evening light',
+  'Übernimmt nur Helligkeit, Zeiten, Luxgrenze, Toleranz, Tagesprofil und Sonnenanpassung. Geräte, Freigaben und Betriebsart bleiben unverändert.':'Only applies brightness, times, illuminance limit, tolerance, daily profile and sun adjustment. Devices, sharing and operating mode stay unchanged.','Mehrfachauswahl mit Strg. Gruppen und deren Mitglieder nicht zusammen verwenden.':'Select several with Ctrl. Do not use groups together with their members.','HA-Szenen':'HA scenes',
+  'Simulation ohne automatische Schaltbefehle':'Simulate without automatic commands','Manuelle Schaltflächen bleiben wirksam. Für Simulation die Automatik und die Übertragung an andere Captains ausschalten.':'Manual buttons still work. For simulation, turn off automation and the transfer to other Captains.','Automatik aktivieren':'Enable automatic control','Nur nach Zeitplan und Regeln steuern':'Control by schedule and rules only','Für ein Zeitprogramm die Präsenzfelder leer lassen. Eine Profil- oder Lichtwertregel mit Zeitraum oder Bedingung festlegen. Danach gilt der Nachlauf.':'For a time program, leave the occupancy fields empty. Add a profile or level rule with a period or condition. The off delay applies afterwards.',
+  'Präsenz':'Occupancy','Helligkeit in Lux':'Illuminance in lux','Weitere Sensoren und Schutz vor Doppelsteuerung':'More sensors and conflict prevention','Zusätzliche Präsenz':'Extra occupancy','Zusätzliche Präsenz (ODER)':'Extra occupancy (OR)','Alle Präsenzsensoren erforderlich (UND statt ODER)':'All occupancy sensors required (AND instead of OR)','Blockierende Automationen':'Blocking automations','Ausschalten erst bei Aus':'Switch off only when this is off','Signalstärke zur Diagnose (dBm oder %)':'Signal strength for diagnostics (dBm or %)','Gerätelaufzeit oder letzter Start':'Device uptime or last start','Zweiter Luxsensor (kleinerer Wert zählt)':'Second illuminance sensor (lower value counts)',
+  'Umschalter (Ein = zweiter Sensorsatz)':'Switch (on = second set of sensors)','Zweiter Sensorsatz per Schalter':'Second set of sensors by switch','Alternative Präsenz':'Alternative occupancy','Alternativer Luxsensor':'Alternative illuminance sensor','Alternative Einschaltgrenze (lx)':'Alternative switch-on limit (lx)',
+  'Einschaltverzögerung (s)':'On delay (s)','Nachlauf (Sekunden)':'Off delay (seconds)','Übergang (s)':'Transition (s)','Einschalten unter (lx)':'Switch on below (lx)','Abschalten ab Lux (0 = aus)':'Switch off from lux (0 = off)','Konstantlicht in Lux (0 = aus)':'Constant light in lux (0 = off)','Toleranz in Lux':'Tolerance in lux','Konstantlicht und Farbtemperatur abstimmen':'Tune constant light and colour temperature','Untergrenze beim Nachregeln (%)':'Lower limit when adjusting (%)','Maximaler Schritt (Prozentpunkte)':'Largest step (percentage points)','Mindestabstand der Korrekturen (s)':'Minimum time between corrections (s)','Lux-Kalibrierfaktor':'Lux calibration factor','Konstantlicht mit dem Median der letzten drei Messungen regeln':'Control constant light with the median of the last three readings',
+  'Luxsensor kalibrieren':'Calibrate illuminance sensor','Referenz am gleichen Ort und bei gleichbleibendem Licht messen. Bei zwei Sensoren zählt der kleinere gültige Wert. Der Faktor gilt auch für das Alternativprofil.':'Measure the reference in the same place and in steady light. With two sensors, the lower valid value counts. The factor also applies to the alternative profile.','Referenz (lx)':'Reference (lx)','Faktor berechnen':'Calculate factor','In Entwurf übernehmen':'Apply to draft','Referenzwert geteilt durch Sensorwert. Gilt für alle Lux-Grenzen der Zone.':'Reference value divided by sensor value. Applies to all lux limits of the zone.','Positive Referenz eingeben.':'Enter a positive reference.','Keine gültige positive Luxmessung.':'No valid positive lux reading.','Faktor außerhalb des Bereichs 0,1 bis 10. Messposition prüfen.':'Factor outside the range 0.1 to 10. Check the measuring position.','Faktor im Entwurf. Schaltschwellen prüfen und speichern.':'Factor in the draft. Check the limits and save.','Messung fehlgeschlagen':'Measurement failed',
+  'Priorität der Helligkeitsregelung':'Priority of brightness control','Konstantlicht':'Constant light','Der höhere Wert gewinnt. Bei Gleichstand regelt Konstantlicht. Das Tagesprofil kann weiterhin die Farbtemperatur steuern.':'The higher value wins. Constant light controls when both are equal. The daily profile can still control the colour temperature.','Wärmster automatischer Weißton (K)':'Warmest automatic white (K)','Kühlster automatischer Weißton (K)':'Coolest automatic white (K)','Werte für das automatische Profil. Feste Szenen und Lichtwertregeln behalten ihre Vorgaben. Die Leuchte begrenzt den nutzbaren Farbbereich.':'Values for the automatic profile. Fixed scenes and level rules keep their own values. The light limits the usable colour range.',
+  'Helligkeit':'Brightness','Helligkeit (%)':'Brightness (%)','Nachts (%)':'At night (%)','Nachtlicht 22–6 Uhr':'Night light 10 pm to 6 am','Tageslichtprofil':'Daylight profile','alle 15 Minuten Helligkeit und Lichtfarbe anpassen':'adjust brightness and colour every 15 minutes','Sonnenhöhe für Helligkeit und Weißton berücksichtigen':'Use solar elevation for brightness and white temperature','24-Stunden-Kurven':'24-hour curves','Helligkeit relativ zum Zonenmaximum. Punkte ziehen oder Werte eingeben. Nachtlicht und feste Regeln haben Vorrang.':'Brightness relative to the zone maximum. Drag points or enter values. Night light and fixed rules take precedence.',
+  'Farbtemperatur (K)':'Colour temperature (K)','Stützpunkt':'Curve point','Minute des Tages':'Minute of the day','Eigene Kurve anlegen':'Create own curve','Wie Tagesprofil':'Same as daily profile','Standardkurve':'Default curve','Manuelle Dimmwerte lokal lernen':'Learn manual adjustments locally','Ab drei Tagen im selben Vierstundenfenster. Korrektur um höchstens 15 Prozentpunkte, begrenzt auf die Zonenhelligkeit.':'From three days in the same four-hour window. Corrects by at most 15 percentage points, limited to the zone brightness.',
+  'Manuelle Pause (Minuten)':'Manual hold (minutes)','Externe Änderungen pausieren die Zone. Die Automatik schaltet nur selbst eingeschaltete Leuchten aus.':'External changes pause the zone. The automation only switches off lights that it turned on itself.','Höchste passende Priorität zuerst. Gleiche Uhrzeiten gelten ganztägig. Ohne Wochentagauswahl gilt die Regel jeden Tag. Präsenz und Luxgrenze bleiben Voraussetzung.':'Highest matching priority first. Identical times apply all day. Without selected weekdays, the rule applies every day. Occupancy and illuminance limit are still required.','Neuer Start mit aktuellen Sensorwerten, ohne Speichern oder Schalten. Manuelle Pausen und bereits laufende Nachlaufzeiten sind ausgenommen.':'A new start with current sensor values, without saving or switching. Manual pauses and running off delays are left out.','Testtag':'Test day','Testzeit':'Test time',
+  'Abwesenheit (Ein sperrt Einschalten)':'Absence (on blocks switching on)','Rollladen':'Cover','Thermostat':'Thermostat','Luxgrenze bei Beschattung (0 = Standard)':'Illuminance limit when shaded (0 = default)','Heating Captain · Präsenzschalter mit away-Attribut':'Heating Captain · presence switch with away attribute','Tageslichtwunsch als Ereignis melden':'Report daylight request as an event','Hausmodus mit anderen Captains synchronisieren':'Synchronise home mode with other Captains','Modus automatisch übertragen, auch bei ausgeschalteter Lichtautomatik':'Transfer the mode automatically, even with light automation off','Nur mit input_select. Start und Moduswechsel setzen die ausgewählten Ziele. Manuell pausiert die Übertragung.':'Only with input_select. Startup and mode changes set the selected targets. Manual pauses the transfer.','Urlaubsschalter':'Vacation switch',
+  'Im Urlaub abends Anwesenheit simulieren (nur bei freiem Raum)':'Simulate presence in the evening during vacation (only when the room is free)','Dynamischer Strompreis':'Dynamic electricity price','Tagesziel in Wh (0 = aus)':'Daily target in Wh (0 = off)','Hinweis in der Analyse. Keine automatische Abschaltung. Quelle in der Reihenfolge Zähler, Leistungsmessung, Modell.':'Notice in the analysis. Nothing is switched off automatically. Source in the order meter, power measurement, model.','Watt pro Leuchte (0 = kein Modell)':'Watts per light (0 = no model)','Stand-by pro Leuchte (W)':'Standby per light (W)','Leistung (W oder kW)':'Power (W or kW)','Energiezähler':'Energy meter','Strompreis (ct/kWh, 0 = aus)':'Electricity price (ct/kWh, 0 = off)',
+  'Szenenstart inkl. freigegebener Heiz- und Sichtschutzaktionen in 3D zulassen':'Allow starting scenes in 3D, including shared heating and privacy actions','Zonenname, Leuchten, Szenen, Status, Hausmodus, Lux und Präsenz für Connect freigeben (Admins)':'Share zone name, lights, scenes, status, home mode, lux and occupancy with Connect (admins)',
+  'Hausmodus übertragen? Der Urlaubsschalter wird im Urlaub aktiviert und sonst deaktiviert. Zugeordnete Heizprofile werden angewendet.':'Transfer the home mode? The vacation switch is turned on during vacation and off otherwise. Assigned heating profiles are applied.','Zone entfernen':'Remove zone','Zone entfernen? Die Geräte bleiben unverändert.':'Remove zone? The devices stay unchanged.','Ungültige Lichtvorlage':'Invalid lighting preset','Ungültiger Profilwert':'Invalid preset value','Vorlage übernommen. Werte prüfen und speichern.':'Preset applied. Check the values and save.','Vorlage zu groß':'Preset too large',
+  // Decisions of the automation
+  'Komfort':'Comfort','Automatik':'Automatic','Zeitprogramm':'Time program','Konfliktschutz':'Conflict protection','Bereit':'Ready','Pause':'Pause','Manuelle Pause':'Manual pause','Manuelle Gruppe':'Manual group','Automatik pausiert':'Automation paused','Fehler':'Error','Pause 60 s':'paused for 60 s','Leuchte nicht erreichbar':'Light not reachable','Ausschalten wird nachgeholt':'switches off as soon as it is back','Licht bereits belegt':'Light is already on','Licht bereits eingeschaltet':'Light is already on',
+  'Bestehende Automatik aktiv oder unbekannt':'Existing automation active or unknown','Andere Automatik aktiv oder unbekannt':'Another automation active or unknown','Präsenz unbekannt':'Unknown occupancy','Präsenz aktiv':'Occupied','Raum belegt':'Room occupied','Raum frei':'Room empty','Nachlauf':'Switch-off delay','Nachlauf beendet':'Switch-off delay ended','Luxwert fehlt':'Lux reading missing','Luxwert ungültig':'Lux reading invalid','Genug Tageslicht':'Sufficient daylight','Tageslicht ausreichend':'Sufficient daylight',
+  'Abwesend oder Status fehlt':'Away or state missing','Abwesenheit oder Status fehlt':'Away or state missing','Gesperrt':'Blocked','Daten fehlen':'data missing','Ausschalten gesperrt':'Switch-off blocked','Wiedereinschaltsperre':'Restart blocked','Einschaltverzögerung':'Switch-on delay','Kein aktives Zeitfenster':'No active time window','Freigabe beendet':'Permission ended','Nachtlicht':'Night light','Beschattung':'shading','Sonne':'sun','Lernwert':'learned value','Rollladen in Bewegung':'Shutter is moving','Schaltet gleich aus':'Switches off soon',
+  'Modus pausiert':'Mode paused','Hausmodus pausiert':'Home mode paused','Simulation beendet':'Simulation ended','Regel sperrt Komfortlicht':'Rule blocks comfort lighting','Anwesenheitsfreigabe fehlt':'Presence permission missing','Warte auf Auslöser':'Waiting for a trigger','Kein passender Auslöser im Zeitfenster':'No matching trigger within the time window','Heimkehr':'Arrival','Heimkehr beendet':'Arrival lighting ended','Orientierungslicht':'Path lighting','Orientierungslicht beendet':'Path lighting ended',
+  'Zusatzlicht':'Supplementary light','Zusatzlicht aktiv':'Supplementary light active','Zusatzlicht beendet':'Supplementary light ended','Quelle prüfen':'check source','Gerätefehler':'device error','Szene':'Scene','Folge pausiert':'Sequence paused','Folge beendet':'Sequence ended','Folge abgeschlossen':'Sequence finished','Folge gestoppt':'Sequence stopped','externer Eingriff':'external change','Hausaktion':'whole-home action','Folge nach Änderung beendet':'Sequence ended after a change','Folge durch Zusatzlicht beendet':'Sequence ended by supplementary light',
+  'Lichtprofil':'Light profile','Von Hand eingestellt':'Set by hand','Von Hand geändert':'Changed by hand','Von Hand beendet':'Stopped by hand','Angepasst':'Adjusted','Vorheriger Zustand':'Previous state','Raum inzwischen leer':'Room is empty by now','Szene beendet':'Scene ended','Automatik wieder aktiv':'Automation active again','Automatikpause':'Automation pause','Energiesparmodus':'Energy saving mode','Schlafmodus':'Sleep mode','Gästemodus':'Guest mode','Urlaubsmodus':'Vacation mode',
+  'Alles ausschalten':'Everything off','Haus verlassen':'Leave home','Nach Hause kommen':'Come home','Aufwachlicht':'Wake-up light','Einschlaflicht':'Fall-asleep light','Mitlaufendes Licht':'Follow-me light','Urlaubslicht':'Vacation light','Nachtweg':'Night path','Reinigungslicht':'Cleaning light','Fernsehlicht':'Cinema light','Alarmlicht':'Alarm light','Lichtsignal':'Light signal','Energiesparen':'Energy saving',
+  'Pause oder Szenenfolge aktiv':'Pause or scene sequence active','Optionale Sperre nicht erreichbar, sie wird übersprungen':'Optional lock not reachable, it is skipped','Präsenzsensor oder Zeitprogramm fehlt':'Occupancy sensor or time program missing','Simulation oder Automatikpause aktiv':'Simulation or automation pause active','Abwesenheit oder Sperre prüfen':'Check absence or lock','Hausmodus ist nicht Normal':'Home mode is not Normal',
+  // Messages when something cannot be saved or started
+  'Bitte neu laden':'Please reload','Bitte erneut versuchen':'Please try again','Bitte neu laden und erneut versuchen':'Please reload and try again','Zonen wurden zwischenzeitlich geändert. Bitte neu laden.':'Zones were changed in the meantime. Please reload.','Einstellungen wurden inzwischen geändert. Bitte neu laden.':'Settings were changed in the meantime. Please reload.','Gruppen wurden geändert. Bitte neu laden.':'Groups were changed. Please reload.','Gruppen oder Zonen geändert. Bitte neu laden.':'Groups or zones were changed. Please reload.','Gruppen neu laden':'Reload groups','Verfügbare Ziele geändert. Bitte neu laden.':'Available targets changed. Please reload.','Geräteprofil geändert. Bitte neu laden.':'Light profile changed. Please reload.','Geräteprofile neu laden':'Reload light profiles','Leuchten wurden geändert. Bitte neu laden.':'Lights were changed. Please reload.','Übersicht wurde inzwischen geändert. Bitte neu laden.':'The overview was changed in the meantime. Please reload.','Raum wurde inzwischen geändert. Bitte neu laden.':'The room was changed in the meantime. Please reload.','Raumbild wurde inzwischen geändert':'The room picture was changed in the meantime','Die Abweichung besteht nicht mehr. Bitte neu laden.':'The difference no longer exists. Please reload.','Zonen mit derselben Automation gehen gemeinsam zurück. Bitte neu laden.':'Zones with the same automation go back together. Please reload.',
+  'Zone fehlt':'Zone missing','Zone fehlt oder ist nicht freigegeben':'Zone missing or not released','Keine aktive Zone':'No active zone','Keine aktive Raumpräsenz':'No active room occupancy','Zonennamen müssen eindeutig sein':'Zone names must be unique','Gruppennamen müssen eindeutig sein':'Group names must be unique','Namen oder Kennungen müssen eindeutig sein':'Names or keys must be unique','Dieser Name ist bereits vergeben':'This name is already taken','Bereich nicht gefunden':'Area not found','Bereich nicht mehr vorhanden':'Area no longer exists','Unbekannter Bereich in der Bildsicherung':'Unknown area in the picture backup','Light Captain ist nicht geladen':'Light Captain is not loaded','Einstellungen stammen aus einer neueren Version von Light Captain':'The settings come from a newer version of Light Captain',
+  'Doppelte Leuchte, fehlende Präsenz oder Steuerung beschäftigt':'Duplicate light, missing occupancy or control busy','Zonen mit virtuellen Leuchten bleiben lokal. Connect-Freigaben ausschalten.':'Zones with virtual lights stay local. Turn off Connect sharing.','Auslöser für Zusatzlicht auswählen':'Select a trigger for the supplementary light','Im Simulationsbetrieb nur Vorschau möglich':'Only a preview is possible in simulation','Zusatzlicht ausdrücklich bestätigen':'Confirm the supplementary light explicitly','Rauchmelder oder Alarmanlage prüfen':'Check smoke detector or alarm system','Paniklicht nicht freigegeben':'Panic light not released',
+  'Zeitprogramm benötigt eine zeitlich oder durch Bedingungen begrenzte Startregel ohne Präsenz- und Urlaubssimulation':'A time program needs a start rule limited by time or conditions, without occupancy and vacation simulation','Sensoren oder Ausschaltsperre prüfen':'Check sensors or switch-off lock','Simulation, Sensoren, Luxgrenzen oder Leistung prüfen':'Check simulation, sensors, illuminance limits or power','Rollladen oder Heizzone und Profil fehlen':'Shutter or heating zone and profile missing','Szenennamen oder Lichtzuordnung prüfen':'Check scene names or assigned lights','Alle vier Heizprofile angeben':'Enter all four heating profiles','Helligkeit fehlt':'Brightness missing','Zusatzaktionen erneut bestätigen':'Confirm the additional actions again','Captain-Dienst fehlt':'Captain service missing','Nicht geladen':'Not loaded','Helligkeitssensor liefert keinen Wert':'The illuminance sensor reports no value','Unbekannte Hausaktion':'Unknown whole-home action','Unbekannter Hauszustand':'Unknown home state','Unbekannte Sonderfunktion':'Unknown special function',
+  'Szene nicht gefunden':'Scene not found','Szene nicht freigegeben oder entfernt':'Scene not released or removed','Szene eventuell teilweise ausgeführt':'Scene may have run only in part','Szene enthält keine vorhandene Leuchte':'The scene contains no existing light','Verwendete Szene fehlt':'Used scene missing','Gruppenbefehl eventuell teilweise ausgeführt':'Group command may have run only in part','Keine freigegebenen Ziele':'No released targets','Nicht für alle Leuchten berechtigt':'No permission for all lights','Die Lichtbedienung ist für diesen Benutzer nicht freigegeben':'Light control is not released for this user',
+  'Testwert gehört nicht zum Entwurf':'The test value does not belong to the draft','Zuerst einen passenden Auslöser auswählen':'Select a matching trigger first','Ereignisregel auswählen':'Select an event rule','Maximal 32 Bedingungen einschließlich Gruppen':'At most 32 conditions including groups','Leere oder zu tief verschachtelte Bedingungsgruppe':'Condition group is empty or nested too deeply','Eine Farbtemperaturregel benötigt mindestens 1000 K':'A colour temperature rule needs at least 1000 K','Zeit oder Anzahl außerhalb des zulässigen Bereichs':'Time or count outside the allowed range','Wiederholungen benötigen eine Dauer. Gesamtlaufzeit höchstens 24 Stunden.':'Repetitions need a duration. Total time at most 24 hours.','Wiederholungen brauchen mindestens zwei Sekunden Abstand':'Repetitions need a gap of at least two seconds','Ereignis benötigt ein begrenztes Wirkfenster und einen eindeutigen Auslöser':'An event needs a limited period and a clear trigger','Eigenen Ereignistyp und vollständigen Datenfilter wählen':'Choose a custom event type and a complete data filter','Eigene Connect-Ereignisse sind ausgeschlossen':'Own Connect events are excluded','Verknüpfte Lichtszene prüfen':'Check the linked light scene','Zielzone fehlt oder ist die Ausgangszone':'Target zone is missing or is the source zone','Für die Zeitplanzone eine begrenzte Startregel wählen':'Choose a limited start rule for the scheduled zone','Mehr als 100 eigene und verknüpfte Regeln':'More than 100 own and linked rules',
+  'Szenenfolge fehlt':'Scene sequence missing','Szenenfolgen eindeutig benennen':'Give each scene sequence a unique name','Szenenfolge benötigt vorhandene reine Lichtszenen':'A scene sequence needs existing scenes with light only','Eine Folge darf höchstens 24 Stunden dauern':'A sequence can last at most 24 hours','Erster Schritt muss sofort starten':'The first step must start immediately','Leuchten der Folge prüfen':'Check the lights of the sequence','Abstand muss mindestens der Überblendung und einer Sekunde entsprechen':'The gap must be at least the transition and one second','Bereits eine Folge aktiv':'A sequence is already active','Folge ist nicht mehr aktiv':'The sequence is no longer active','Status der Folge hat sich geändert':'The state of the sequence has changed','Tageskurve muss von 00:00 bis 24:00 aufsteigend sein':'The daily curve must rise from 00:00 to 24:00',
+  'Ungültige oder zyklische Lichtgruppe':'Invalid or circular light group','Leuchte mehrfach enthalten':'Light included more than once','Leere Lichtgruppe':'Empty light group','Ungültige Leistung':'Invalid power','Standby darf die Nennleistung nicht überschreiten':'Standby must not exceed the rated power','Effekt benötigt eingeschaltetes Licht ohne feste Farbe':'An effect needs a light that is on without a fixed colour','Effekt nicht verfügbar':'Effect unavailable','Leuchtenverwaltung nicht bereit':'Light management not ready','Genau eine Aktion auswählen':'Choose exactly one action','Entfernen einer vorhandenen Leuchte bestätigen':'Confirm the removal of an existing light','Registrierung der Leuchte prüfen und neu laden':'Check the registration of the light and reload','Zuerst Zonenzuordnung, Lichtgruppe, Lichtstudio und Leuchtenprofil prüfen':'First check zone, light group, light studio and light profile','Leuchte zuerst aus der HA-Lichtgruppe entfernen':'First remove the light from the HA light group',
+  'Heimkehrprofil ohne ausgewählte Quelle':'Arrival profile without a selected source','Unbekanntes Heimkehrprofil':'Unknown arrival profile','Heimkehrprofil muss länger als die Überblendung dauern':'The arrival profile must last longer than the transition','Die Leuchtdauer muss länger als die Überblendung sein':'The duration must be longer than the transition','Für Heimkehr und Orientierung das reine Zeitprogramm deaktivieren':'Turn off the pure time program for arrival and path lighting','Zusätzliche Präsenz benötigt einen Raumpräsenzsensor':'Extra occupancy needs a room occupancy sensor','Gebäudeanwesenheit und Raumpräsenz getrennt auswählen':'Select building presence and room occupancy separately','Für die Orientierung einen eigenen Auslöser wählen':'Choose a separate trigger for path lighting',
+  'Für synchronisierte Zonen denselben Hausmodus wählen':'Choose the same home mode for synchronised zones','Gemeinsamen input_select für Hausmodus wählen':'Choose a shared input_select for the home mode','Abweichende Profile für dieselbe Heizzone':'Different profiles for the same heating zone',
+  'Keine Umstellung gespeichert':'No move stored','Auswahl der Automationen prüfen':'Check the selected automations','Automation nicht verfügbar':'Automation unavailable','Automation noch aktiv':'Automation still active','Automation lässt sich nicht einschalten':'The automation cannot be turned on','Automation lässt sich nicht ausschalten':'The automation cannot be turned off',
+  'Leuchten für die Vorschau auswählen':'Select lights for the preview','Keine erreichbare Leuchte in der Vorschau':'No reachable light in the preview','Eine Vorschau läuft noch':'A preview is still running','Datum prüfen':'Check the date','Abgebrochen, weil das Licht bedient wurde':'Stopped because the light was used','Der Sensor bemerkt die Leuchten kaum. Bitte bei wenig Tageslicht wiederholen oder den Sensor versetzen.':'The sensor hardly notices the lights. Please repeat with little daylight or move the sensor.','Vorlage nicht gefunden':'Template not found','Mindestens zwei Räume mit Bewegungsmelder auswählen':'Select at least two rooms with a motion sensor',
+  'Aktivität nicht gefunden':'Activity not found','Sonderfunktion nicht gefunden':'Special function not found','Sonderfunktion ist ausgeschaltet':'The special function is turned off','Diese Funktion startet über ihren Auslöser':'This function starts through its trigger','Diese Hausaktion ist noch nicht freigegeben':'This whole-home action is not released yet','Alarm und Notfall müssen über allen anderen Prioritäten liegen':'Alarm and emergency must be above all other priorities','Alarm darf nicht unter der Notfallsteuerung liegen':'Alarm must not be below emergency control','Alarmlicht vor dem Start ausdrücklich bestätigen':'Confirm the alarm light explicitly before starting','Zeitpunkt außerhalb des zulässigen Bereichs':'Time outside the allowed range','Kleinster Wert liegt über dem größten':'The smallest value is above the largest','Aufwachlicht: Start muss wärmer als das Ende sein':'Wake-up light: the start must be warmer than the end','Szene oder Leuchten auswählen':'Select a scene or lights','Genau einen Auslöser wählen':'Choose exactly one trigger','Eigenen Ereignistyp wählen':'Choose a custom event type','Raumübergänge prüfen':'Check the ways between rooms','Raum, Zone oder Leuchte auswählen':'Select a room, zone or light',
+  'Zugeordnetes Lichtprofil fehlt':'Assigned light profile missing','Verwendetes Lichtprofil fehlt':'Used light profile missing','Verwendete Lichtgruppe im Raum fehlt':'Used light group in the room missing','Verwendetes Gebäude fehlt':'Used building missing','Ein Ablauf darf höchstens 24 Stunden dauern':'A sequence can last at most 24 hours','Der erste Schritt startet sofort':'The first step starts immediately','Luxwerte prüfen: Toleranz kleiner als Sollwert, Mindestwert kleiner als Höchstwert':'Check the lux values: tolerance below target, minimum below maximum','Längster Nachlauf muss mindestens dem normalen Nachlauf entsprechen':'The longest off delay must be at least the normal off delay',
+}
+// Texts with values inside.
+const englishParts=[
+  [/^(An|Aus) (\d+ %)$/,(_,v,level)=>english[v]+' '+level],[/^(\d+) von (\d+) an$/,'$1 of $2 on'],[/^(\d+) min an$/,'$1 min on'],[/^(\d+) min ohne Präsenz$/,'$1 min without occupancy'],[/^([\d.]+) h an$/,'$1 h on'],[/^(\d+) Messtag$/,'$1 day measured'],[/^(\d+) Messtage$/,'$1 days measured'],[/^(\d+) Monat$/,'$1 month'],[/^(\d+) Monate$/,'$1 months'],[/^(\d+) Tageswerte$/,'$1 daily values'],
+  [/^(\d+) eindeutige Leistungssensoren$/,'$1 separate power sensors'],[/^([\d.]+) Wh bei eingeschaltetem Licht ohne gemeldete Präsenz\. Nachlauf und Sensorabdeckung prüfen\.$/,'$1 Wh with the light on and no reported occupancy. Check off delay and sensor coverage.'],[/^Aus Leistung (≈ .*)$/,'From power $1'],[/^Modell (≈ .*)$/,'Model $1'],[/^Zähler (Δ [\d.]+ kWh)$/,'Meter $1'],[/^Zähler (Δ [\d.]+ kWh) seit Messbeginn heute$/,'Meter $1 since measuring started today'],
+  [/^Beide an während (\d+) % der Zeit mit echtem oder virtuellem Licht$/,'Both on for $1 % of the time with real or virtual light'],[/^Mo–Fr (.*)$/,'Mon–Fri $1'],[/^Wochenende (.*)$/,'Weekend $1'],[/^(\d+) Unterbrechungen$/,'$1 interruptions'],[/^([\d.]+) s nicht erreichbar$/,'$1 s unavailable'],[/^([\d.]+) h erfasst$/,'$1 h recorded'],[/^Signal davor (.*)$/,'Signal before $1'],
+  [/^Ziel (.*)$/,'Target $1'],[/^Präsenz (on|off|–|unknown|unavailable)$/,'Occupancy $1'],[/^Ist (unbekannt|an|aus)$/,(_,v)=>'Actual '+english[v]],[/^(\d+) s Übergang$/,'$1 s transition'],[/^Weitere Leuchten \((\d+)\)$/,'More lights ($1)'],[/^HA-Szenen \((\d+)\)$/,'HA scenes ($1)'],[/^Profil für (.*)$/,(_,v)=>'Profile for '+(english[v]||v)],
+  [/^Alle Zonen ersetzen\? (\d+) Zonen laden\. Automatik und Freigaben werden deaktiviert\.$/,'Replace all zones? $1 zones will be loaded. Automation and sharing are turned off.'],[/^Hausmodus (.*) für alle verbundenen Zonen und Geräte aktivieren\?$/,(_,v)=>'Activate home mode '+(english[v]||v)+' for all linked zones and devices?'],
+  [/^Ganze Zahl von (\S+) bis (\S+) erwartet$/,'Whole number from $1 to $2 expected'],[/^(Bitte auswählen|Auswahl prüfen): (.*)$/,(_,k,v)=>(k==='Auswahl prüfen'?'Check the selection: ':'Please select: ')+v],[/^(.*) nicht verfügbar$/,'$1 unavailable']]
+const toEnglish=text=>{
+  if(Object.hasOwn(english,text))return english[text]
+  if(text.includes(' · ')||/^· | ·$/.test(text))return text.split(/( ?· ?)/).map(part=>/^ ?· ?$/.test(part)?part:toEnglish(part)).join('')
+  for(const [pattern,to] of englishParts)if(pattern.test(text))return text.replace(pattern,to)
+  return text
+}
 const lookKey='captain.appearance.v1',lookEvent='captain-appearance-change'
 const photoDefaults={image:'',x:50,y:50,zoom:100,shade:0,overlay:12}
 const photoStyle=p=>Object.keys(photoDefaults).slice(1).map(k=>'--'+k+':'+(Number(p[k])||0)+'%').join(';')
@@ -283,7 +378,7 @@ class LightCaptain extends HTMLElement {
   async household(){
     if(!this.house){
       // The element must exist before it gets its values.
-      try{await (this.homeFile??=import('/light_captain/household.js?v=1.0.1'))}
+      try{await (this.homeFile??=import('/light_captain/household.js?v=1.0.2'))}
       catch{this.homeFile=null;this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
       if(!this.plain())return
       if(!this.house){
@@ -330,8 +425,8 @@ class LightCaptain extends HTMLElement {
   }
   // Scenes, light profiles and special functions live in their own file. Without it the panel works as before.
   async studioLoad(){
-    this.studioFile??=import('/light_captain/studio.js?v=1.0.1').then(m=>{this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
-    this.handoverFile??=import('/light_captain/handover.js?v=1.0.1').then(m=>{this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
+    this.studioFile??=import('/light_captain/studio.js?v=1.0.2').then(m=>{this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
+    this.handoverFile??=import('/light_captain/handover.js?v=1.0.2').then(m=>{this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
     await Promise.all([this.studioFile,this.handoverFile])
     try{await this.studio?.load();return null}catch(err){return err}
   }
@@ -1218,7 +1313,7 @@ class LightCaptain extends HTMLElement {
     form.querySelector('#sceneTemplate').onchange=e=>{
       if(!e.target.value)return
       const [name,level,temp]=templates[+e.target.value]
-      form.elements.title.value=name
+      form.elements.title.value=this.say(name)
       for(const row of form.querySelectorAll('article[data-id]')){
         row.querySelector('.level').value=level
         const kelvin=row.querySelector('.temp')
@@ -1246,20 +1341,40 @@ class LightCaptain extends HTMLElement {
       if(!items.length){form.querySelector('[role=status]').textContent='Mindestens eine Leuchte auswählen';return}
       save({privacy:!!form.querySelector('#privacy')?.checked,heatZone:form.querySelector('#heatZone').value.trim(),profile:form.querySelector('#profile').value.trim(),name:form.elements.title.value.trim(),fade:+form.elements.fade.value,items})
     }
-    if(j>=0)this.root.querySelector('#delete').onclick=()=>{if(confirm('Szene löschen?'))save(null)}
+    if(j>=0)this.root.querySelector('#delete').onclick=()=>{if(confirm(this.say('Szene löschen?')))save(null)}
   }
   decorate(){
     this.appearance(this.theme)
-    if(this.language!=='en')return
-    const words={'Zonen':'Zones','Prioritäten, Zeiten und Sensoren':'Priorities, times and sensors','Leistung, Verbrauch und Kosten':'Power, consumption and cost','Erreichbarkeit und Konflikte':'Availability and conflicts','Automatik und Simulation':'Automation and simulation','Automationen':'Automations','Übersicht, Verbindungen und Sicherung':'Overview, connections and backup','Energie & Laufzeiten':'Energy & runtime','Automatik':'Automatic','Regeltest':'Rule test','Entwurf prüfen':'Test draft','Hell':'Light','Dunkel':'Dark','Regeln bearbeiten':'Edit rules','Neutrale Vorlage speichern':'Save portable preset','Lichtvorlage auswählen':'Choose lighting preset','Neutrale Vorlage laden':'Load portable preset','Private Sicherung exportieren':'Export private backup','Durchgang':'Passage','Arbeitsplatz':'Workspace','Sanftes Abendlicht':'Soft evening light','Räume':'Rooms','Raumkarte':'Floor plan','Home-Assistant-Bereiche':'Home Assistant areas','Leistung':'Power','Protokoll als CSV':'Export CSV','Lichtzonen':'Light zones','Beleuchtung':'Lighting','Übersicht':'Overview','Alle Leuchten':'All lights','Analyse':'Analysis','Protokoll':'Log','Diagnose':'Diagnostics','Entscheidungen':'Decisions','Simulation':'Simulation','Zone bearbeiten':'Edit zone','＋ Zone einrichten':'＋ Set up zone','＋ Szene':'＋ Scene','Bearbeiten':'Edit','Vorschau':'Preview','Schalten':'Toggle','Sicherung':'Backup','Exportieren':'Export','Wiederherstellen':'Restore','Hausmodus':'Home mode','Erkannte Integrationen':'Loaded integrations','Speichern':'Save','Abbrechen':'Cancel','Szene speichern':'Save scene','Szene löschen':'Delete scene','Zone entfernen':'Remove zone','Regeln':'Rules','＋ Regel':'＋ Rule','Name':'Name','1 · Lichtzone':'1 · Light zone','2 · Automatik':'2 · Automation','Leuchten':'Lights','HA-Szenen':'HA scenes','Präsenz':'Occupancy','Helligkeit in Lux':'Illuminance in lux','Automatik aktivieren':'Enable automatic control','Simulation ohne automatische Schaltbefehle':'Simulate without automatic commands','Sonnenhöhe für Helligkeit und Weißton berücksichtigen':'Use solar elevation for brightness and white temperature','Manuelle Dimmwerte lokal lernen':'Learn manual adjustments locally','Weitere Sensoren und Schutz vor Doppelsteuerung':'More sensors and conflict prevention','Blockierende Automationen':'Blocking automations','Zusätzliche Präsenz (ODER)':'Extra occupancy (OR)','Einschaltverzögerung (s)':'On delay (s)','Nachlauf (Sekunden)':'Off delay (seconds)','Übergang (s)':'Transition (s)','Einschalten unter (lx)':'Switch on below (lx)','Helligkeit (%)':'Brightness (%)','Nachts (%)':'At night (%)','Manuelle Pause (Minuten)':'Manual hold (minutes)','Rollladen':'Cover','Thermostat':'Thermostat','Keine':'None','Manuell':'Manual','Regel':'Rule','Regel löschen':'Delete rule','Priorität':'Priority','Von':'From','bis':'until','Aktion':'Action','+ Bedingung':'+ Condition','Lichtwert (%)':'Brightness (%)','Start sperren':'Block start','Profil verwenden':'Use profile','Lichtwert setzen':'Set level','Alle Bedingungen (UND)':'All conditions (AND)','Mindestens eine (ODER)':'Any condition (OR)','Alle Zonen':'All zones','Keine Daten':'No data','Schließen':'Close','Lernwerte zurücksetzen':'Reset learning','Einstellungen':'Settings','Jahr':'Year','Woche':'Week','Tag':'Day','AKTUELLE LEISTUNG':'CURRENT POWER','Szenen':'Scenes','Farbe':'Color','Farbe beibehalten':'Keep color','Weißtemperatur':'Color temperature','Übergang in Sekunden':'Transition in seconds','◐ Auto':'◐ Auto','☀ Hell':'☀ Light','☾ Dunkel':'☾ Dark'}
-    for(const button of this.root.querySelectorAll('.tab'))button.title=button.ariaLabel=words[button.title]||button.title
-    const walker=document.createTreeWalker(this.root,NodeFilter.SHOW_TEXT)
-    let n
-    while(n=walker.nextNode()){
-      const key=n.nodeValue.trim()
-      if(Object.hasOwn(words,key)&&!n.parentElement?.closest('style,option[value*="."]'))n.nodeValue=n.nodeValue.replace(key,words[key])
+    if(this.language!=='en'){this.translator?.disconnect();this.translator=null;return}
+    this.translate(this.root)
+    if(this.translator)this.translator.takeRecords()
+    else{
+      // Status texts and dialogs change without a new page. They are translated before the browser shows them.
+      this.translator=new MutationObserver(records=>{
+        for(const {type,target,addedNodes} of records)for(const node of type==='childList'?addedNodes:[target])if(node.isConnected)this.translate(node)
+        this.translator?.takeRecords()
+      })
+      this.translator.observe(this.root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']})
     }
   }
+  translate(start){
+    const skip='style,script,textarea,option[value*="."]'
+    const walker=document.createTreeWalker(start,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT)
+    for(let n=start;n;n=walker.nextNode()){
+      if(n.nodeType===Node.TEXT_NODE){
+        const text=n.nodeValue.trim().replace(/\s+/g,' '),parent=n.parentElement
+        const next=text&&!parent?.closest(skip)?toEnglish(text):text
+        if(next===text)continue
+        // An option without a value reports its text. Keep the original for the filter.
+        if(parent?.localName==='option'&&!parent.hasAttribute('value'))parent.value=text
+        n.nodeValue=n.nodeValue.match(/^\s*/)[0]+next+n.nodeValue.match(/\s*$/)[0]
+      }else if(n.nodeType===Node.ELEMENT_NODE)for(const key of ['title','aria-label','placeholder']){
+        const text=n.getAttribute(key),next=text&&toEnglish(text)
+        if(next!==text)n.setAttribute(key,next)
+      }
+    }
+  }
+  say(text){return text&&this.language==='en'?toEnglish(text):text}
   curveEditor(box,initial,weekend){
     let points=structuredClone(initial)
     const en=this.language==='en'
@@ -2005,20 +2120,21 @@ class LightCaptain extends HTMLElement {
     const rows=[['Zeit','Zone','Betrieb','Aktion','Grund','Präsenz','Lux','Ist','Ziel (%)','Kelvin','Sperre übersprungen','Konflikte','Entscheidungsweg']]
     for(const x of this.data.journal||[]){
       if(this.filter&&x.zone!==this.filter)continue
-      rows.push([x.time,x.zone,x.trial?'Simulation':'Live',x.action,x.reason,x.presence,
-        x.lux,x.actual==null?'unbekannt':x.actual?'an':'aus',x.target,x.kelvin,
-        x.testFallback?'ja':'nein',(x.conflicts||[]).join(', '),this.decisionLines(x).join(' | ')])
+      rows.push([x.time,x.zone,x.trial?'Simulation':'Live',this.say(x.action),this.say(x.reason),x.presence,
+        x.lux,this.say(x.actual==null?'unbekannt':x.actual?'an':'aus'),x.target,x.kelvin,
+        this.say(x.testFallback?'ja':'nein'),(x.conflicts||[]).join(', '),this.decisionLines(x).map(line=>this.say(line)).join(' | ')])
     }
     const cell=value=>{
       let s=String(value??'')
       if(/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s
       return '"'+s.replaceAll('"','""')+'"'
     }
+    rows[0]=rows[0].map(title=>this.say(title))
     return '\ufeff'+rows.map(row=>row.map(cell).join(';')).join('\r\n')
   }
   exportJournal(){
     const a=document.createElement('a')
-    a.download='light-captain-protokoll-'+new Date().toISOString().slice(0,10)+'.csv'
+    a.download=(this.language==='en'?'light-captain-log-':'light-captain-protokoll-')+new Date().toISOString().slice(0,10)+'.csv'
     a.href=URL.createObjectURL(new Blob([this.journalCSV()],{type:'text/csv;charset=utf-8'}))
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),10000)
@@ -2123,7 +2239,7 @@ class LightCaptain extends HTMLElement {
     const box=document.createElement('dialog')
     box.innerHTML=`<h2>${esc(p.name)}</h2><small>${esc(z.name)} · Vorschau ohne Schalten</small>
       ${p.items.map(item=>`<div class="row"><i style="background:${item.level?(item.color||(item.kelvin>4000?'#dcecff':'#ffce87')):'#444'};opacity:${.2+.008*item.level}"></i>${this.name(item.id)} · ${item.level} % ${item.kelvin?'· '+item.kelvin+' K':''}${item.effect?' · '+esc(item.effect):''}</div>`).join('')}
-      <p>${p.fade} s Übergang ${p.privacy?'· Sichtschutz':''} ${esc(p.heatZone)} ${esc(p.profile)}</p><button>Schließen</button>`
+      <p>${[p.fade+' s Übergang',p.privacy&&'Sichtschutz',esc(p.heatZone),esc(p.profile)].filter(Boolean).join(' · ')}</p><button>Schließen</button>`
     this.root.append(box)
     box.onclose=()=>{box.remove();this.editing=false}
     box.querySelector('button').onclick=()=>box.close()
@@ -2177,17 +2293,8 @@ class LightCaptain extends HTMLElement {
     return ''
   }
   decisionText(text,priority){
-    if(this.language!=='en'||priority!=='Komfort')return text
-    const words={'Komfort':'Comfort','Heimkehr':'Arrival','Orientierungslicht':'Path lighting',
-      'Warte auf Auslöser':'Waiting for a trigger','Heimkehr beendet':'Arrival lighting ended',
-      'Orientierungslicht beendet':'Path lighting ended','Hausmodus':'Home mode',
-      'Ausschalten gesperrt':'Switch-off blocked','Hausmodus pausiert':'Home mode paused',
-      'Wiedereinschaltsperre':'Restart blocked','Präsenz unbekannt':'Unknown occupancy',
-      'Regel sperrt Komfortlicht':'Rule blocks comfort lighting','Abwesenheit oder Status fehlt':'Away or state missing',
-      'Luxwert fehlt':'Lux reading missing','Genug Tageslicht':'Sufficient daylight',
-      'Anwesenheitsfreigabe fehlt':'Presence permission missing',
-      'Kein passender Auslöser im Zeitfenster':'No matching trigger within the time window'}
-    return Object.hasOwn(words,text)?words[text]:text
+    // A rule carries the name the user gave it.
+    return priority==='Komfort'?this.say(text):text
   }
   trace(z,i,d){
     const en=this.language==='en'
@@ -3501,7 +3608,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [items,{deviationsView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_deviations',...change}),
-        import('/light_captain/captain-deviations.js?v=1.0.1')])
+        import('/light_captain/captain-deviations.js?v=1.0.2')])
       if(!box.isConnected)return
       box.hidden=!items.length&&!this.data.zones.some(z=>z.shareV3)
       box.innerHTML=title+deviationsView(items,{self:'light_captain',hass:this.h,en,esc,
@@ -3515,7 +3622,7 @@ class LightCaptain extends HTMLElement {
   houseMode(){
     const show=file=>file.placeHouse(this,this.root.querySelector('[data-house]'),this.h,{self:'light_captain',en:this.language==='en'})
     if(this.houseFile)show(this.houseFile)
-    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.0.1')
+    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.0.2')
       .then(file=>{show(this.houseFile=file)},()=>{this.houseLoad=null})
   }
   /** Whether Light Captain adopts the house mode of 3D Captain, and what each mode does here. */
@@ -3526,7 +3633,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [state,{followView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_follow',...change}),
-        import('/light_captain/captain-deviations.js?v=1.0.1')])
+        import('/light_captain/captain-deviations.js?v=1.0.2')])
       if(!box.isConnected)return
       box.innerHTML=title+followView(state,{en,esc,actions:state.actions.map(m=>[m,m]),
         about:en?'Changes the house mode helper of your zones and the house states Nobody home, Vacation and Guests.':'Stellt den Hausmodus-Helfer deiner Zonen um und dazu die Hauszustände Niemand zu Hause, Urlaub und Gäste.'})+
@@ -3960,7 +4067,7 @@ class LightCaptain extends HTMLElement {
 <g fill="none" stroke="#ffca63" stroke-width="20" stroke-linecap="round">
 <path d="M256 60v28M134 109l20 20M378 109l-20 20M85 232h26M427 232h-26M218 387h76M237 418h38"/>
 </g><path fill="#112336" d="M256 154l18 57 56 19-56 17-18 83-18-83-56-17 56-19z"/>
-<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.0.1</div>
+<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.0.2</div>
     <button class="plain" data-collapse="1" aria-expanded="${!this.collapsed}" aria-label="Navigation">${this.collapsed?'»':'«'}</button></div>
     <nav>${pages.map(i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" data-tab="${i}" class="tab ${page===i?'active':''}" aria-current="${page===i?'page':'false'}">${icon(icons[i])}<span>${tabs[i]}</span></button>`).join('')}</nav>
     <div class="sidefoot"><div><i></i><b>System OK</b></div><div><small>${this.language==='en'?'Last update':'Letzte Aktualisierung'}:<br>${this.loadedAt?this.loadedAt.toLocaleTimeString(this.language):'–'}</small>
@@ -4060,7 +4167,7 @@ class LightCaptain extends HTMLElement {
           return
         }
         if(d.deviation){await this.deviations({signature:d.deviation,accepted:d.accept==='true'});return}
-        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.0.1');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
+        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.0.2');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
         if(d.virtual){this.virtualManager();return}
         if(d.handover){this.handover.act(d.handover);return}
         if(d.fixture){this.editFixture(d.fixture);return}
@@ -4144,7 +4251,7 @@ class LightCaptain extends HTMLElement {
           if(this.tab===3)await this.load()
           else this.draw()
         }
-        if(d.reset!==undefined&&confirm('Lernwerte dieser Zone löschen?')){
+        if(d.reset!==undefined&&confirm(this.say('Lernwerte dieser Zone löschen?'))){
           await this.h.callWS({type:'light_captain/reset_learning',zone:zones[d.reset].name});await this.load()
         }
         if(d.preview){const [i,j]=d.preview.split(',');this.preview(zones[i],zones[i].presets[j])}
@@ -4188,7 +4295,7 @@ class LightCaptain extends HTMLElement {
           await this.load()
         }
         if(d.preset){this.scrollTop=0;this.preset(...d.preset.split(',').map(Number))}
-        if(d.mode&&confirm('Hausmodus '+d.mode+' für alle verbundenen Zonen und Geräte aktivieren?')){
+        if(d.mode&&confirm(this.say('Hausmodus '+d.mode+' für alle verbundenen Zonen und Geräte aktivieren?'))){
           await this.h.callService(d.source.split('.')[0],'select_option',{entity_id:d.source,option:d.mode})
         }
         if(d.profile!==undefined){
@@ -4217,7 +4324,7 @@ class LightCaptain extends HTMLElement {
           if(p.privacy)confirmed.push('Sichtschutz · '+z.cover)
           if(p.heatZone&&p.profile)confirmed.push('Heizung · '+p.heatZone+' → '+p.profile)
           for(const item of p.items)if(item.effect)confirmed.push('Effekt · '+item.id+' → '+item.effect)
-          if(confirmed.length&&!confirm('Zusätzlich ausführen?\n'+confirmed.join('\n')))return
+          if(confirmed.length&&!confirm(this.say('Zusätzlich ausführen?')+'\n'+confirmed.map(line=>this.say(line)).join('\n')))return
           await this.h.callWS({type:'light_captain/run',zone:z.name,preset:p.name,confirmed})
           await this.load()
         }
@@ -4272,20 +4379,20 @@ class LightCaptain extends HTMLElement {
           const backup=JSON.parse(await e.target.files[0].text())
           const profiles=backup.lightProfiles,hasProfiles=profiles&&typeof profiles==='object'&&!Array.isArray(profiles)
           if(backup.version!==1||!Array.isArray(backup.zones)||(!backup.zones.length&&!backup.lightGroups?.length&&!(hasProfiles&&Object.keys(profiles).length)))throw Error('Ungültige Sicherung')
-          const restoreProfiles=()=>hasProfiles&&confirm('Auch die privaten Leuchtenprofile ersetzen?')?{lightProfiles:profiles,profileRevision:this.data.profileRevision}:{}
+          const restoreProfiles=()=>hasProfiles&&confirm(this.say('Auch die privaten Leuchtenprofile ersetzen?'))?{lightProfiles:profiles,profileRevision:this.data.profileRevision}:{}
           if(!backup.zones.length){
-            const lightGroups=Array.isArray(backup.lightGroups)&&confirm('Lichtgruppen ersetzen? Bestehende Zonen bleiben erhalten.')?backup.lightGroups:null
+            const lightGroups=Array.isArray(backup.lightGroups)&&confirm(this.say('Lichtgruppen ersetzen? Bestehende Zonen bleiben erhalten.'))?backup.lightGroups:null
             const settings=restoreProfiles()
             if(lightGroups||settings.lightProfiles){
               await this.h.callWS({type:'light_captain/groups',groupRevision:this.data.groupRevision,lightGroups:lightGroups||this.data.lightGroups||[],...settings})
               await this.load()
             }
-          }else if(confirm('Alle Zonen ersetzen? '+backup.zones.length+' Zonen laden. Automatik und Freigaben werden deaktiviert.')){
-            await this.h.callWS({type:'light_captain/save',revision:this.data.revision,...restoreProfiles(),...(Array.isArray(backup.lightGroups)&&confirm('Auch die Lichtgruppen ersetzen?')?{lightGroups:backup.lightGroups,groupRevision:this.data.groupRevision}:{}),...(backup.roomImages&&confirm('Auch die privaten Bildzuordnungen für diese Installation ersetzen? Bilddateien müssen bereits in Home Assistant vorhanden sein.')?{roomImages:backup.roomImages}:{}),zones:backup.zones.map(z=>({...z,protectionMode:'off',auto:false,share:false,shareV3:false,control:false,simulate:false,sync:false,learn:false,trial:false}))})
-            if(backup.overview&&confirm('Auch die Ansicht der Übersicht ersetzen?'))
+          }else if(confirm(this.say('Alle Zonen ersetzen? '+backup.zones.length+' Zonen laden. Automatik und Freigaben werden deaktiviert.'))){
+            await this.h.callWS({type:'light_captain/save',revision:this.data.revision,...restoreProfiles(),...(Array.isArray(backup.lightGroups)&&confirm(this.say('Auch die Lichtgruppen ersetzen?'))?{lightGroups:backup.lightGroups,groupRevision:this.data.groupRevision}:{}),...(backup.roomImages&&confirm(this.say('Auch die privaten Bildzuordnungen für diese Installation ersetzen? Bilddateien müssen bereits in Home Assistant vorhanden sein.'))?{roomImages:backup.roomImages}:{}),zones:backup.zones.map(z=>({...z,protectionMode:'off',auto:false,share:false,shareV3:false,control:false,simulate:false,sync:false,learn:false,trial:false}))})
+            if(backup.overview&&confirm(this.say('Auch die Ansicht der Übersicht ersetzen?')))
               await this.h.callWS({type:'light_captain/overview',previous:this.data.overview||null,overview:backup.overview})
             const views=Object.entries(backup.roomViews&&typeof backup.roomViews==='object'?backup.roomViews:{}).filter(([area])=>!area||this.h.areas?.[area])
-            if(views.length&&confirm('Auch die Ansicht der Räume ersetzen?'))
+            if(views.length&&confirm(this.say('Auch die Ansicht der Räume ersetzen?')))
               for(const [area_id,view] of views)await this.h.callWS({type:'light_captain/room_view',area_id,previous:this.data.roomViews?.[area_id]||null,view})
             await this.load()
           }
@@ -4622,14 +4729,14 @@ class LightCaptain extends HTMLElement {
       const next=draft()
       if(next.auto&&(next.rules.some(r=>r.targets?.length||r.event||r.timing)||
           this.data.zones.some(a=>a.auto&&a.rules?.some(r=>r.targets?.includes(next.name))))&&!this.confirmRuleTargets(next))return
-      if(next.sync&&!confirm('Hausmodus übertragen? Der Urlaubsschalter wird im Urlaub aktiviert und sonst deaktiviert. Zugeordnete Heizprofile werden angewendet.'))return
+      if(next.sync&&!confirm(this.say('Hausmodus übertragen? Der Urlaubsschalter wird im Urlaub aktiviert und sonst deaktiviert. Zugeordnete Heizprofile werden angewendet.')))return
       const scope=v=>JSON.stringify([[...v.lights].sort(),v.panicEnabled,v.smokeSensor,v.alarmPanel,[...v.guard].sort()])
       const enable=next.protectionMode==='live'&&(z.protectionMode!=='live'||scope(z)!==scope(next))
       if(enable&&!confirm(next.name+' · '+(this.language==='en'?'Enable supplementary lighting? Active triggers can immediately switch on these lights.':'Zusatzlicht freigeben? Aktive Auslöser können diese Leuchten sofort einschalten.')+'\n'+next.lights.join(', ')))return
       zones[i<0?this.data.zones.length:i]=next
       save(enable)
     }
-    if(i>=0)this.root.querySelector('#remove').onclick=()=>{if(confirm('Zone entfernen? Die Geräte bleiben unverändert.')){zones.splice(i,1);save()}}
+    if(i>=0)this.root.querySelector('#remove').onclick=()=>{if(confirm(this.say('Zone entfernen? Die Geräte bleiben unverändert.'))){zones.splice(i,1);save()}}
   }
 }
 if(!customElements.get('light-captain-panel'))customElements.define('light-captain-panel',LightCaptain)
