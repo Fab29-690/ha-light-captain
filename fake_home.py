@@ -56,7 +56,8 @@ stub("homeassistant.components.websocket_api", websocket_command=lambda schema: 
      async_register_command=lambda *a: None)
 stub("homeassistant.components.scene", Scene=type("Scene", (), {"registry_entry": None, "_context": None, "hass": None}))
 stub("homeassistant.core", Context=Context, callback=callback)
-stub("homeassistant.exceptions", ServiceValidationError=type("ServiceValidationError", (Exception,), {}))
+stub("homeassistant.exceptions", **{name: type(name, (Exception,), {"__init__": lambda self, *a, context=None: Exception.__init__(self, *a)})
+                                    for name in ("ServiceValidationError", "Unauthorized", "UnknownUser")})
 stub("homeassistant.util", dt=NS(now=lambda: TIME.wall))
 stub("homeassistant.helpers")
 stub("homeassistant.helpers.issue_registry")
@@ -92,11 +93,15 @@ class Home:
                 home.serve(domain, service, data, context)
             has_service = staticmethod(lambda *a: True)
             async_register = Mock()
+        # Users of Home Assistant. Without an own entry everybody is an administrator.
+        self.users = {}
+        async def get_user(key):
+            return self.users.get(key, NS(is_admin=True))
         self.entry = NS(options={"zones": list(zones), **({"studio": studio} if studio else {})}, entry_id="entry", state="loaded", domain="light_captain")
         bus = NS(async_fire=lambda name, data=None: self.events.append((name, data)), async_listen=lambda name, f: Mock())
         entries = NS(async_update_entry=lambda entry, options: setattr(entry, "options", options), async_entries=lambda *a: [])
         self.hass = NS(states=self.states, services=Services(), bus=bus, config=NS(latitude=50.0, longitude=8.0, components=set()),
-                       config_entries=entries, data={})
+                       config_entries=entries, data={}, auth=NS(async_get_user=get_user))
         registry = NS(async_get=lambda e: NS(area_id=self.areas.get(e), device_id=None, hidden_by=None) if e in self.areas else None)
         self.c = lc.Controller(self.hass, self.entry)
         self.c.registry = registry

@@ -6,6 +6,7 @@ services, so the rights of each user stay in one place. Settings, rules and Conn
 import voluptuous as vol
 from homeassistant.components import websocket_api as ws
 from homeassistant.core import callback
+from homeassistant.exceptions import Unauthorized, UnknownUser
 
 from . import protection, set_hold, studio_api, studio_config, zone_entities
 from . import effects, hold_of, play, register_panel
@@ -25,9 +26,54 @@ def allowed(c, connection):
     return bool(c and not c.closed and (connection.user.is_admin or enabled(c)))
 
 
-def may(connection, entities, policy="control"):
+def controls(user, entities, policy="control"):
     """Home Assistant can restrict single users to single entities. That counts here as well."""
-    return all(connection.user.permissions.check_entity(e, policy) for e in entities)
+    return all(user.permissions.check_entity(e, policy) for e in entities)
+
+
+def may(connection, entities, policy="control"):
+    return controls(connection.user, entities, policy)
+
+
+async def permit(c, call):
+    """The actions follow the same release as the page. Automations run without a user and stay as they are."""
+    if not call.context.user_id:
+        return
+    user = await c.hass.auth.async_get_user(call.context.user_id)
+    if user is None:
+        raise UnknownUser(context=call.context)
+    if user.is_admin:
+        return
+    if not enabled(c):
+        raise Unauthorized(context=call.context)
+    studio, data, service = c.studio, call.data, call.service
+    scenes, lights = [], set()
+    if service in ("activate_scene", "stop_scene"):
+        if data.get("scene"):
+            scenes = [s for s in studio.config["scenes"] if data["scene"] in (s["id"], s["name"])][:1]
+        else:
+            lights.update(*(job["frames"] for job in studio.jobs.values()))
+    elif service in ("start_function", "stop_function"):
+        found = next((f for f in studio.config["functions"] if data["function"] in (f["id"], f["name"])), None)
+        lights = {e for target in studio_config.targets(found or {}) for e in studio.expand(target)}
+    elif service == "set_activity":
+        lights = set(studio.expand(dict(type="area", id=data["area"])))
+        running = studio.data["activities"].get(data["area"], {}).get("id")
+        used = {a["scene"] for a in studio.config["activities"] if a["area"] == data["area"] and a["scene"]
+                and (a["id"] == running or data["activity"] and data["activity"] in (a["id"], a["name"]))}
+        for key in used:
+            lights |= studio.scene_lights(key)
+    elif service == "release_override":
+        lights = {data["light"]} if data["light"] else set(studio.overrides)
+    else:
+        # House states and whole-home actions reach every lamp.
+        lights = set(studio.lights())
+    for scene in scenes:
+        if not scene["expose"]:
+            raise ValueError("Szene nicht freigegeben oder entfernt")
+        lights |= studio.scene_lights(scene["id"])
+    if not controls(user, lights):
+        raise ValueError("Nicht für alle Leuchten berechtigt")
 
 
 def presets(z, connection):

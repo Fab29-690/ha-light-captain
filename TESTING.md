@@ -89,6 +89,7 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | test_optional_lock.py | Nicht erreichbarer Fernseher als optionale Sperre, übrige Quellen sperren weiter |
 | test_ahead.py | Licht vor der geplanten Schließfahrt, mit und ohne Konstantlicht, leerer Raum, geänderter Plan, ausgefallene Fahrt |
 | household.test.cjs | Seite für Benutzer ohne Admin-Rechte in Deutsch und Englisch, 320 bis 1280 Pixel, Freigabe im Admin-Panel |
+| test_studio.py, household_services | Die acht Aktionen ohne Freigabe, mit Freigabe, mit Rechten auf einzelne Leuchten, als Administrator und aus Automationen |
 | test_unreachable.py | Leuchte während des Betriebs oder beim Ausschalten nicht erreichbar, Rückkehr mit leerem und belegtem Raum, Handbedienung, Sperren, mehrere Leuchten |
 | test_handover.py | Umstieg und Rückweg, gemeinsame Automationen, Fehler mit Rücknahme, gelöschte Zonen und Automationen, Entfernen der Integration |
 | handover.test.cjs | Suche, Auswahl, Fehler und Rückweg im Panel, Deutsch und Englisch, 320 bis 1280 Pixel, hell und dunkel |

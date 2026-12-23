@@ -45,6 +45,8 @@ Nur für Administratoren: `light_captain/handover_take` (`revision`, `zones` mit
 
 Dienste unterliegen denselben Regeln wie das Panel. Eine nicht freigegebene Hausaktion wird abgelehnt.
 
+Für Benutzer ohne Admin-Rechte gilt die Freigabe unter Bedienung im Haushalt. Ohne sie endet der Aufruf mit `unauthorized`. Mit ihr sind nur Szenen mit „In Home Assistant als Szene anbieten“ und nur Leuchten erlaubt, die der Benutzer schalten darf. Hauszustände und Hausaktionen brauchen das Recht auf alle Leuchten. Automationen laufen ohne Benutzer und sind nicht eingeschränkt. Ein Skript läuft mit den Rechten des Benutzers, der es startet.
+
 ## Entitäten
 
 Szenen mit „In Home Assistant als Szene anbieten“ erscheinen als `scene.*`. Ohne diese Auswahl entsteht keine Entität.

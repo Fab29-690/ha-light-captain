@@ -1,3 +1,9 @@
+# 1.0.1 · Aktionen folgen der Freigabe für den Haushalt
+
+- **Behoben:** Benutzer ohne Admin-Rechte konnten die acht Aktionen von Light Captain, zum Beispiel `light_captain.activate_scene` und `light_captain.set_house_state`, auch ohne die Freigabe unter Einstellungen → Bedienung im Haushalt aufrufen. Jetzt gilt die Freigabe auch dort.
+- Nach der Freigabe gelten für sie dieselben Grenzen wie auf der einfachen Seite: Szenen nur mit „In Home Assistant als Szene anbieten“ und nur Leuchten, die der Benutzer schalten darf.
+- Automationen und Administratoren sind nicht betroffen. Ein Skript oder Dashboard-Knopf läuft mit den Rechten des Benutzers, der ihn drückt, und braucht für Benutzer ohne Admin-Rechte die Freigabe.
+
 # 1.0.0 · Erste Version
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit.

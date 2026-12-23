@@ -1,4 +1,4 @@
-# Light Captain 1.0.0
+# Light Captain 1.0.1
 
 Light Captain controls the lights in Home Assistant by presence, daylight and time of day. You set everything up in its own panel in the sidebar.
 
@@ -44,7 +44,7 @@ The admin panel is in German, and large parts are also available in English. Swi
 ## Switches, status and use by the household
 
 - Every zone is its own device in Home Assistant with the sensor **Light status** and, once automation or a trial run is set up, the switch **Automation**. Renaming a zone changes the device, the entities stay the same. To use them with voice assistants, expose both in Home Assistant.
-- Under **Settings → Use by the household**, users without admin rights get a simple page. Permissions of individual users for individual lights also apply there. Scenes that additionally switch shutters, heating or effects stay in the admin panel.
+- Under **Settings → Use by the household**, users without admin rights get a simple page. Permissions of individual users for individual lights also apply there. Scenes that additionally switch shutters, heating or effects stay in the admin panel. The same release applies to the actions such as `light_captain.activate_scene` when a user without admin rights calls them. Automations always run.
 - **Brighten the light before the shutter closes:** assign the shutter in the zone and enter the minutes under Daylight → Advanced daylight control. In Shutter Captain, release status, window contact, locks and time profile for that shutter. Without this release, Light Captain does not know about planned moves.
 
 ## Customising the overview

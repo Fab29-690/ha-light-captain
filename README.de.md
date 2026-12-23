@@ -1,4 +1,4 @@
-# Light Captain 1.0.0
+# Light Captain 1.0.1
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -44,7 +44,7 @@ Das Admin-Panel ist deutsch, große Teile gibt es auch auf Englisch. Oben rechts
 ## Schalter, Status und Bedienung im Haushalt
 
 - Jede Zone ist in Home Assistant ein eigenes Gerät mit dem Sensor **Lichtstatus** und, sobald Automatik oder Probelauf eingerichtet ist, dem Schalter **Automatik**. Ein neuer Zonenname ändert das Gerät, die Entitäten bleiben. Für Sprachassistenten beide in Home Assistant freigeben.
-- Unter **Einstellungen → Bedienung im Haushalt** bekommen Benutzer ohne Admin-Rechte eine einfache Seite. Rechte einzelner Benutzer auf einzelne Leuchten gelten auch dort. Szenen, die zusätzlich Rollladen, Heizung oder Effekte schalten, bleiben im Admin-Panel.
+- Unter **Einstellungen → Bedienung im Haushalt** bekommen Benutzer ohne Admin-Rechte eine einfache Seite. Rechte einzelner Benutzer auf einzelne Leuchten gelten auch dort. Szenen, die zusätzlich Rollladen, Heizung oder Effekte schalten, bleiben im Admin-Panel. Dieselbe Freigabe gilt für die Aktionen wie `light_captain.activate_scene`, wenn ein Benutzer ohne Admin-Rechte sie aufruft. Automationen laufen immer.
 - **Vor dem Rollladen heller werden:** in der Zone den Rollladen zuordnen und unter Tageslicht → Erweiterte Tageslichtregelung die Minuten eintragen. In Shutter Captain beim Rollladen „Status, Fensterkontakt, Sperren und Zeitprofil teilen“ freigeben. Ohne diese Freigabe kennt Light Captain keine geplanten Fahrten.
 
 ## Übersicht anpassen

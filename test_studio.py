@@ -426,7 +426,52 @@ async def large():
     assert spent < 2.5
 
 
-TESTS = (untouched, scenes_and_priorities, manual_and_adaptive, adaptive_steps, zones_with_studio, daylight, special, rooms_and_house, robustness, panel, services, simulation, large)
+async def household_services():
+    """The actions follow the release for the household. Automations have no user and keep running."""
+    from homeassistant.exceptions import ServiceValidationError, Unauthorized, UnknownUser
+    home = Home(FLAT, [], dict(
+        scenes=[scene("Film", item(light("light.sofa"), 10), expose=True), scene("Geheim", item(light("light.sofa"), 20)), scene("Flurlicht", item(light("light.hall"), 30), expose=True)],
+        functions=[dict(id="c", name="Putzen", type="cleaning", run="live", targets=[area("hall")])],
+        activities=[dict(id="read", name="Lesen", area="living", scene="film", minutes=5), dict(id="cross", name="Quer", area="living", scene="flurlicht", minutes=5)],
+        home=dict(all_off=dict(active=True, off=[dict(type="home", id="")]))))
+    def person(*lamps):
+        return NS(is_admin=False, permissions=NS(check_entity=lambda e, policy: policy == "control" and (not lamps or e in lamps)))
+    home.users.update(person=person(), sofa=person("light.sofa"), gone=None)
+    async def call(user, service, **data):
+        try:
+            await api.handle(home.hass, NS(service=service, data=data, context=Context(user_id=user)))
+        except (ServiceValidationError, Unauthorized, UnknownUser) as err:
+            return type(err).__name__
+        return "ok"
+    every = (("activate_scene", dict(scene="Film")), ("stop_scene", dict(scene="")), ("start_function", dict(function="Putzen")), ("stop_function", dict(function="Putzen")),
+             ("set_house_state", dict(state="guest", active=True)), ("set_house_state", dict(state="guest", active=False)), ("set_activity", dict(area="living", activity="Lesen")),
+             ("set_activity", dict(area="living", activity="")), ("home_action", dict(action="all_off")), ("release_override", dict(light="")))
+    assert {s for s, _ in every} == set(api.SERVICES)
+    for service, data in every:
+        assert await call("person", service, **data) == "Unauthorized", service
+        assert await call("gone", service, **data) == "UnknownUser", service
+    assert not home.studio.jobs and not home.studio.data["house"] and not home.studio.data["activities"] and not home.calls
+    for user in (None, "admin"):
+        for service, data in every:
+            assert await call(user, service, **data) == "ok", (user, service)
+    home.entry.options["household"] = True
+    for service, data in every:
+        assert await call("person", service, **data) == "ok", service
+    # As on the page: only offered scenes, and nothing beyond the lamps of this user
+    assert await call("person", "activate_scene", scene="Geheim") == "ServiceValidationError" and await call(None, "activate_scene", scene="Geheim") == "ok"
+    assert await call("sofa", "stop_scene", scene="") == "ok" and await call("sofa", "activate_scene", scene="film") == "ok"
+    assert await call("sofa", "release_override", light="light.sofa") == "ok"
+    assert await call(None, "activate_scene", scene="Flurlicht") == "ok"
+    before = (set(home.studio.jobs), dict(home.studio.data["house"]), dict(home.studio.data["activities"]))
+    for service, data in (("activate_scene", dict(scene="Flurlicht")), ("stop_scene", dict(scene="")), ("stop_scene", dict(scene="Flurlicht")), ("start_function", dict(function="c")), ("stop_function", dict(function="c")),
+                          ("set_house_state", dict(state="sleep", active=True)), ("home_action", dict(action="all_off")), ("set_activity", dict(area="living", activity="Quer")), ("release_override", dict(light="light.hall"))):
+        assert await call("sofa", service, **data) == "ServiceValidationError", service
+    assert before == (set(home.studio.jobs), dict(home.studio.data["house"]), dict(home.studio.data["activities"]))
+    home.entry.options["household"] = False
+    assert await call("person", "activate_scene", scene="Film") == "Unauthorized"
+
+
+TESTS = (untouched, scenes_and_priorities, manual_and_adaptive, adaptive_steps, zones_with_studio, daylight, special, rooms_and_house, robustness, panel, services, household_services, simulation, large)
 
 
 async def main():

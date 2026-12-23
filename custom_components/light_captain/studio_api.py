@@ -506,11 +506,13 @@ def find(items, text, what):
 
 async def handle(hass, call):
     from homeassistant.exceptions import ServiceValidationError
+    from . import household
     studio = studio_of(hass)
     data, user = call.data, getattr(call.context, "user_id", None)
     try:
         if not studio:
             raise ValueError("Light Captain ist nicht geladen")
+        await household.permit(studio.c, call)
         config = studio.config
         if call.service == "activate_scene":
             await act(studio, "scene_start", find(config["scenes"], data["scene"], "Szene"), minutes=data.get("minutes"), user=user)
