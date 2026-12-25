@@ -15,6 +15,7 @@ from homeassistant.helpers.event import async_track_time_interval, async_track_s
 from homeassistant.util import dt
 
 from . import insights, modes, engine, timeline, protection, presence, groups, watch, fixtures, virtual, builder, dispatch, connect31, lamps, studio_config, house_light
+from .ownership import Ownership
 from .studio import Studio
 from .partners import Partners
 from . import studio_api
@@ -118,6 +119,7 @@ class Controller:
         self.zone_index={}
         self.configure()
         self.studio=Studio(self)
+        self.ownership=Ownership(self)
 
     clock=staticmethod(lambda: monotonic())
     now=staticmethod(lambda: dt.now())
@@ -300,6 +302,8 @@ class Controller:
         if new.entity_id in self.light_index:
             z,r=self.light_index[new.entity_id]
             if new.context.id != r.get("context") and not self.own(new):
+                if self.ownership.settling(z,old,new):
+                    return
                 dispatch.clear(r)
                 if not z["trial"] or new.context.user_id:
                     presence.discard(r)
@@ -357,6 +361,7 @@ class Controller:
         self.busy = True
         try:
             pending = []
+            self.ownership.settle(monotonic())
             if self.studio:
                 self.studio.begin(monotonic())
                 await house_light.switched(self)
@@ -377,6 +382,7 @@ class Controller:
                 self.studio.measure(dt.now(),monotonic())
                 await self.studio.apply()
                 self.studio.save_later(monotonic())
+            self.ownership.keep(monotonic())
         finally:
             if self.captain_connect:
                 self.captain_connect.schedule()
@@ -636,7 +642,7 @@ def read(hass, connection, msg):
         "roomViews": c.entry.options.get("roomViews", {}),
         "setup": c.entry.options.get("setup"), "household": household_enabled(c), "householdView": household_view(c),
         "energyToday": insights.today_energy(c.stats,models,hass.states.get,now.date()),
-        "sync_status": c.sync_status, "version":"1.7.1","revision":c.revision,
+        "sync_status": c.sync_status, "version":"1.7.2","revision":c.revision,
         "details": [dict(engine.detail(r.get("tuned",z),r,hass.states.get),timeline=timeline.status(r,monotonic()),
                          ruleProgress=dispatch.progress(r,monotonic()),
                          incoming=[rule["name"] for rule in r.get("incoming",[])],
@@ -1447,7 +1453,7 @@ async def register_panel(hass, household, replace=False):
     if replace:
         frontend.async_remove_panel(hass, URL)
     await panel_custom.async_register_panel(hass, webcomponent_name="light-captain-panel",
-        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.7.1",
+        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.7.2",
         sidebar_title="Light Captain", sidebar_icon="mdi:lightbulb-group", require_admin=not household)
 
 
@@ -1469,6 +1475,9 @@ async def async_setup_entry(hass, entry):
     studio_store = Store(hass, 1, DOMAIN+".studio."+entry.entry_id)
     c.studio.restore(await studio_store.async_load())
     c.studio.store = studio_store
+    owned_store = Store(hass, 1, DOMAIN+".owned."+entry.entry_id)
+    c.ownership.restore(await owned_store.async_load())
+    c.ownership.store = owned_store
     entry.runtime_data=c
     try:
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -1480,7 +1489,7 @@ async def async_setup_entry(hass, entry):
         frontend.async_remove_panel(hass, URL)
         raise
     registries=(c.registry,device_registry.async_get(hass),c.areas,floor_registry.async_get(hass))
-    adapter=c.captain_connect=CaptainConnect(c,registries,"1.7.1")
+    adapter=c.captain_connect=CaptainConnect(c,registries,"1.7.2")
     adapter.exchange=Exchange(hass,DOMAIN,entry.entry_id,adapter.own_snapshot,registries,"homeassistant://"+URL,
                               accepted=entry.options.get("connectAccepted",()))
     adapter.exchange.follower=connect31.follower(c,c.studio.data["follow"],c.studio.keep_follow)
@@ -1495,6 +1504,7 @@ async def async_setup_entry(hass, entry):
         entry.async_on_unload(hass.bus.async_listen("homeassistant_started",c.studio.forget_places))
     c.captain_connect.refresh_sources()
     adapter.exchange.start()
+    entry.async_on_unload(hass.bus.async_listen("homeassistant_stop",c.ownership.stopping))
     entry.async_on_unload(async_track_time_interval(hass, c.tick, timedelta(seconds=10)))
     return True
 
@@ -1510,6 +1520,8 @@ async def async_unload_entry(hass, entry):
     finally:
         c.busy = False
     c.add_virtual = None
+    if c.ownership.store:
+        await c.ownership.store.async_save(c.ownership.data())
     hass.data.pop(DOMAIN)
     c.closed = True
     c.captain_connect.close()
@@ -1528,5 +1540,6 @@ async def async_remove_entry(hass, entry):
     from homeassistant.helpers.storage import Store
     await Store(hass, 1, DOMAIN+"."+entry.entry_id).async_remove()
     await Store(hass, 1, DOMAIN+".studio."+entry.entry_id).async_remove()
+    await Store(hass, 1, DOMAIN+".owned."+entry.entry_id).async_remove()
     from . import handover
     await handover.restore(hass, entry)

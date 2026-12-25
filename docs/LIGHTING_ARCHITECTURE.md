@@ -59,6 +59,13 @@ Rückkehr: nach Zeit, beim nächsten Betreten, beim Verlassen, beim nächsten Pr
 
 Laufende Szenen, Sonderfunktionen, Pausen und gemerkte Zustände liegen nur im Arbeitsspeicher. Nach einem Neustart läuft nichts weiter. Auslöser, die beim Start schon aktiv sind, lösen nicht aus. Ein Aufwachlicht startet nur, wenn sein Beginn während des Betriebs erreicht wird. Gespeichert werden Hauszustände, gewählte Aktivitäten mit Ablaufzeit, Protokoll, Zähler, Laufzeiten und die Aufzeichnung für das Urlaubslicht.
 
+`ownership.py` hält außerdem je Zone fest, welche Leuchten die Automatik eingeschaltet hat und wie sie zuletzt leuchteten. Die Datei heißt `light_captain.owned.<Eintrag>` und wird geschrieben, wenn eine Leuchte dazukommt oder wegfällt, sonst alle fünf Minuten, solange Licht brennt, und beim Herunterfahren. Nach dem Start gilt:
+
+- Geprüft wird erst, wenn Home Assistant läuft und alle Leuchten der Zone einen Zustand melden, längstens fünf Minuten lang. Danach zählen die erreichbaren.
+- Stimmen Helligkeit, Farbe, Weißton und Effekt, gehört das Licht wieder der Zone, samt Sollwert, Regel und Hausmodus. Dabei wird nichts geschaltet.
+- Weicht eine Leuchte ab, ist sie aus oder hat sie jemand während des Starts bedient, gibt die ganze Zone ihr Licht frei. Es bleibt an, bis es jemand ausschaltet.
+- War Home Assistant länger als 30 Minuten weg, wird nichts übernommen. Leuchten, die eine Szene, eine Sonderfunktion oder ein Mensch hielt, werden nie gespeichert.
+
 ## Schutz vor Schleifen und Last
 
 - Verglichen wird mit dem letzten Befehl, nicht mit dem gemeldeten Wert. Rundungen der Leuchte lösen nichts aus.

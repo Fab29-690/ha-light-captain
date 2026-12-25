@@ -931,7 +931,7 @@ class Studio:
                 rows.update({e: None for e in self.expand(dict(type="area", id=area)) if e not in rows})
         joined = {}
         for eid in rows:
-            if env.lit(eid) is not True:
+            if env.lit(eid) is not True or self.c.ownership.pending(eid):
                 continue
             pair = self.c.light_index.get(eid)
             if pair and pair[1].get("timeline"):

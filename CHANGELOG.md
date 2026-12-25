@@ -1,3 +1,11 @@
+# 1.7.2 · Eigenes Licht nach einem Neustart
+
+- **Behoben:** Startete Home Assistant neu, während die Automatik ein Licht eingeschaltet hatte, galt es danach als von Hand eingeschaltet und blieb an. Light Captain erkennt sein eigenes Licht jetzt wieder und schaltet es wie gewohnt aus, wenn niemand mehr da ist.
+- Licht, das du von Hand eingeschaltet oder verändert hast, bleibt unberührt. Leuchtet eine Lampe anders als vor dem Neustart oder war Home Assistant länger als 30 Minuten weg, bleibt sie sicherheitshalber an.
+- Eine Lampe, die vor dem Neustart zum Ausschalten nicht erreichbar war, geht auch danach noch aus.
+- Light Captain merkt sich das erst ab dieser Version. Bei der Aktualisierung selbst gilt noch das alte Verhalten.
+- **Captain Connect:** keine neuen oder geänderten Felder. Nach einem Neustart nennt Light Captain den Sollwert für wiedererkanntes Licht sofort weiter. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.7.1 · Lampenauswahl im Hausmodus
 
 - **Behoben:** Unter Einstellungen → Hausmodi standen Hue-Gruppen wie „Wohnzimmer“ neben den einzelnen Lampen. Wer eine Lampe abwählte, bekam sie mit „Sofort einstellen“ über die Gruppe trotzdem an. Jetzt stehen dort nur noch die Lampen, die die Automatik des Raumes schaltet.

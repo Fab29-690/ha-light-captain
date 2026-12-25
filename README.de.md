@@ -1,4 +1,4 @@
-# Light Captain 1.7.1
+# Light Captain 1.7.2
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -43,7 +43,8 @@ Das Panel gibt es auf Deutsch und Englisch. Oben rechts lässt sich die Sprache 
 - **Zurück zur alten Automation** schaltet nur die Automationen wieder ein, die für den Umstieg ausgeschaltet wurden. Zonen mit einer gemeinsamen Automation gehen gemeinsam zurück.
 - Schaltet jemand die alte Automation wieder ein, wartet Light Captain, statt dagegen zu arbeiten.
 - Node-RED, Skripte und Regeln in der Hue Bridge oder in Hersteller-Apps erkennt die Suche nicht.
-- Eine Leuchte, die beim Ausschalten nicht erreichbar ist, geht aus, sobald sie wieder da ist und der Raum noch leer ist. Nach einem Neustart von Home Assistant ist diese Merkliste leer.
+- Eine Leuchte, die beim Ausschalten nicht erreichbar ist, geht aus, sobald sie wieder da ist und der Raum noch leer ist. Das gilt auch über einen Neustart von Home Assistant hinweg.
+- Nach einem Neustart von Home Assistant erkennt Light Captain das Licht wieder, das es selbst eingeschaltet hat, und schaltet es wie gewohnt aus. Das gilt nur, wenn die Leuchte genau so leuchtet wie vorher und Home Assistant höchstens 30 Minuten weg war. Wurde eine Leuchte der Zone inzwischen verändert oder ausgeschaltet, bleiben alle Leuchten der Zone, wie sie sind. Wer während des Neustarts eine Leuchte aus- und mit gleicher Helligkeit wieder einschaltet, ist nicht zu erkennen.
 
 ## Schalter, Status und Bedienung im Haushalt
 
@@ -258,7 +259,7 @@ Mit „＋ Szene“ pro Leuchte Helligkeit und optional RGB oder Kelvin festlege
 
 Der Präsenzsensor meldet on bei Anwesenheit. Die Automatik reagiert auf Präsenzwechsel und prüft zusätzlich alle zehn Sekunden und startet nur, wenn alle Zonenleuchten aus sind. Der optionale Luxsensor begrenzt das Einschalten. Bei durchgehend freiem Raum endet die Beleuchtung nach dem Nachlauf. Nur automatisch übernommene Leuchten werden ausgeschaltet. Manuelle Änderungen und eigene Szenen geben diese Kontrolle ab. Pausendauer pro Zone einstellbar. Nach Ablauf der Pause bleiben manuell eingeschaltete Leuchten an. Manche Geräte melden Befehle mit abweichender Kontextkennung als manuell zurück.
 
-Das Tagesprofil interpoliert lokale Uhrzeiten und aktualisiert automatisch übernommene Leuchten viertelstündlich. Die normale Helligkeit ist die Obergrenze. Das Nachtlicht hat von 22 bis 6 Uhr Vorrang. Beim Neustart gehen laufende Pausen und die Zuordnung automatisch eingeschalteter Lampen verloren. Nach Neustart, Deaktivierung oder Entfernen einer Zone Lichtzustand prüfen.
+Das Tagesprofil interpoliert lokale Uhrzeiten und aktualisiert automatisch übernommene Leuchten viertelstündlich. Die normale Helligkeit ist die Obergrenze. Das Nachtlicht hat von 22 bis 6 Uhr Vorrang. Beim Neustart gehen laufende Pausen verloren. Automatisch eingeschaltete Lampen werden wiedererkannt, wenn sie unverändert sind. Nach Deaktivierung oder Entfernen einer Zone Lichtzustand prüfen.
 
 ### Sonnenstand und Lernen
 

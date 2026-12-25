@@ -1,4 +1,4 @@
-# Light Captain 1.7.1
+# Light Captain 1.7.2
 
 Light Captain controls the lights in Home Assistant by presence, daylight and time of day. You set everything up in its own panel in the sidebar.
 
@@ -43,7 +43,8 @@ The panel is available in English and German. Switch the language at the top rig
 - **Back to the old automation** only turns the automations back on that were turned off for the move. Zones that share an automation go back together.
 - If someone turns the old automation back on, Light Captain waits instead of working against it.
 - The search does not detect Node-RED, scripts, or rules in the Hue Bridge or in manufacturer apps.
-- A light that cannot be reached when it should go off is switched off as soon as it is back and the room is still empty. This list is empty after a restart of Home Assistant.
+- A light that cannot be reached when it should go off is switched off as soon as it is back and the room is still empty. After a restart of Home Assistant this still works.
+- After a restart of Home Assistant, Light Captain recognises the lights it had turned on itself and turns them off as usual. This only works if a light looks exactly as before and Home Assistant was gone for no more than 30 minutes. If one light of a zone was changed or turned off meanwhile, all lights of the zone stay as they are. Someone who turns a light off and on again with the same brightness during the restart cannot be told apart.
 
 ## Switches, status and use by the household
 
@@ -258,7 +259,7 @@ With “＋ Scene” you set brightness and optionally RGB or Kelvin for each li
 
 The presence sensor reports on when someone is present. The automation responds to changes in presence, also checks every ten seconds and only starts if all lights of the zone are off. The optional illuminance sensor limits switching on. If the room stays free, the lighting ends after the follow-up time. Only automatically controlled lights are switched off. Manual changes and your own scenes give up this control. The length of the pause can be set per zone. After the pause, lights that were turned on by hand stay on. Some devices report commands with a different context ID, which makes them look like manual operation.
 
-The day profile interpolates local times and updates automatically controlled lights every quarter of an hour. The normal brightness is the upper limit. The night light takes precedence from 10 pm to 6 am. A restart loses running pauses and the record of which lights were turned on automatically. Check the state of the lights after a restart and after deactivating or removing a zone.
+The day profile interpolates local times and updates automatically controlled lights every quarter of an hour. The normal brightness is the upper limit. The night light takes precedence from 10 pm to 6 am. A restart loses running pauses. Lights that were turned on automatically are recognised again if they are unchanged. Check the state of the lights after deactivating or removing a zone.
 
 ### Sun position and learning
 

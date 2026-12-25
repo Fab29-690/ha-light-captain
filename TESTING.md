@@ -96,6 +96,7 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | test_house_light.py | Licht je Hausmodus: eingebaute Werte, eigene Werte und Lampen, Vorrang gegenüber Regeln, Szenen aus Light Captain und Home Assistant, sofortiges Einstellen, Räume ohne Automatik, Sichern und Wiederherstellen |
 | test_studio.py, last_changed | „Zuletzt geändert durch“ nach Zonenautomatik, später Meldung der Leuchte, Bedienung, anderer Automation und Ausfall |
 | test_unreachable.py | Leuchte während des Betriebs oder beim Ausschalten nicht erreichbar, Rückkehr mit leerem und belegtem Raum, Handbedienung, Sperren, mehrere Leuchten |
+| test_restart.py | Neustart mit eigenem, fremdem und verändertem Licht, Absturz ohne Speichern, späte und fehlende Leuchten, Bedienung während des Starts, lange Pause, beschädigte Datei, Konstantlicht, Regeln, Hausmodus, Szenen, Orientierungslicht und Zahl der Schreibvorgänge |
 | test_watch.py | Schaltungen heute, letzte Schaltung, dauerhaft sperrende Regel, „Ist Absicht“ und Rückweg, Probelauf ohne Aussage |
 | slim.test.cjs | Menü mit drei Einträgen, Rückweg aus jeder Seite, Hinweis zur sperrenden Regel mit seinen drei Knöpfen, Verlauf in Sätzen, ausgeblendete Zonen, fünf Ansichten in Hell und Dunkel. SLIM_SHOTS nennt einen Ordner für Bildschirmfotos |
 | test_handover.py | Umstieg und Rückweg, gemeinsame Automationen, Fehler mit Rücknahme, gelöschte Zonen und Automationen, Entfernen der Integration |
@@ -103,4 +104,4 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | handover.test.cjs | Suche, Auswahl, Fehler und Rückweg im Panel, Deutsch und Englisch, 320 bis 1280 Pixel, hell und dunkel |
 | captain-connect-check/joint/test_light.py | Entitäten, Rechte und Zusammenspiel mit Shutter Captain im echten Home-Assistant-Testkern |
 
-Stand 25.12.2026 (1.7.1): Alle Python-Tests liefen mit echtem Voluptuous, alle Browsertests mit Chromium und der gemeinsame Verbundtest aller vier Plugins im Home-Assistant-Testkern 2026.2. Dort schlägt `test_switch_off_is_made_up_for` fehl, mit 1.6.0 genauso: Eine zurückgekehrte Leuchte bekommt den Ausschaltbefehl doppelt. Nicht ausgeführt wurden hassfest und Prüfungen mit echten Leuchten.
+Stand 25.12.2026 (1.7.2): Alle Python-Tests liefen mit echtem Voluptuous. Der gemeinsame Verbundtest lief im Home-Assistant-Testkern 2026.2 mit 3D Captain 1.39.1, Shutter Captain 4.11.0 und dem Arbeitsstand Heating Captain 1.10.0, dazu Neuladen, Herunterfahren und Entfernen mit dem echten Speicher von Home Assistant. Dort schlägt `test_switch_off_is_made_up_for` fehl, seit 1.6.0 unverändert: Eine zurückgekehrte Leuchte bekommt den Ausschaltbefehl doppelt. Nicht ausgeführt wurden Prüfungen mit echten Leuchten.

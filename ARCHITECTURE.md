@@ -72,7 +72,7 @@ Die optionale Zuordnung `arrivalProfiles` enthält je ausgewählter Heimkehrquel
 
 Die Laufzeit verwendet die monotone Uhr des Controllers. Der vorhandene Timer weckt die Zone zum Ablauf. Das lokale Panel erhält die verbleibenden Sekunden über den Admin-Abruf. Die Auslöser ersetzen keine gemessene Raumbelegung. Der Regeltest kann mit `comfort_event` eine gültige Flanke für `arrival` oder `guide` im Entwurf annehmen. Er greift weder auf aktive Timer schreibend zu noch startet er eine Szene.
 
-Aktive Zeiträume, wartende Ereignisse und die Zuordnung selbst geschalteter Leuchten liegen ausschließlich im Arbeitsspeicher. Unveränderte Zonen behalten ihre Laufzeit beim Speichern anderer Zonen. Nach einem Neustart übernimmt der Controller keine bereits eingeschalteten Leuchten. Ein noch leuchtendes Gerät kann deshalb eingeschaltet bleiben. Erst ein neuer gültiger Wechsel kann einen neuen Ablauf starten.
+Aktive Zeiträume und wartende Ereignisse liegen ausschließlich im Arbeitsspeicher. Die Zuordnung selbst geschalteter Leuchten sichert `ownership.py`, siehe [Neustart](docs/LIGHTING_ARCHITECTURE.md#neustart). Unveränderte Zonen behalten ihre Laufzeit beim Speichern anderer Zonen. Nach einem Neustart übernimmt der Controller nur unveränderte Leuchten, die er vorher selbst eingeschaltet hatte. Jedes andere leuchtende Gerät bleibt eingeschaltet. Erst ein neuer gültiger Wechsel kann einen neuen Ablauf starten.
 
 ## Gemeinsame Regelauswertung
 

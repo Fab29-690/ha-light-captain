@@ -90,6 +90,14 @@ def changes(old, new):
     return found
 
 
+def same(a, b):
+    """Two settings from read() that a person would call equal. Used across a restart, when no event tells who changed what."""
+    if not a or not b or a.get("effect") != b.get("effect") or bool(a["color"]) != bool(b["color"]):
+        return False
+    tones = zip(bytes.fromhex(a["color"][1:]), bytes.fromhex(b["color"][1:]))
+    return abs(a["level"]-b["level"]) <= 2 and abs(a["kelvin"]-b["kelvin"]) < 40 and all(abs(x-y) <= 6 for x, y in tones)
+
+
 def origin(context):
     """Best guess who changed a lamp. Home Assistant only tells us about users and automations."""
     if getattr(context, "user_id", None):
