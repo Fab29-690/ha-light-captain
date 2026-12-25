@@ -133,7 +133,7 @@ The long on-time notice, set in minutes, shows on the room map and in the diagno
 
 ## Light management in detail
 
-The sidebar leads to zones, lights, rooms, automations, analysis, log, diagnostics and settings. Captain Connect and the backup are found under the settings. “Full screen” hides the bars of Home Assistant and the browser if the browser supports it. On small screens the navigation becomes horizontal. The light, dark or default appearance is shared with Heating and Shutter Captain in the same browser. With the default, Light Captain follows the Home Assistant theme.
+The sidebar leads to zones, lights, rooms, automations, log and settings. Analysis, diagnostics, Captain Connect and the backup are found under the settings. “Full screen” hides the bars of Home Assistant and the browser if the browser supports it. On small screens the navigation becomes horizontal. The light, dark or default appearance is shared with Heating and Shutter Captain in the same browser. With the default, Light Captain follows the Home Assistant theme.
 
 | Task | Setup and behaviour |
 |---|---|

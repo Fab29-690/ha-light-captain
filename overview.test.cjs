@@ -172,6 +172,17 @@ const assert=require('node:assert/strict')
   await click('.settingsList [data-tab="2"]')
   assert.equal(await loc('nav [aria-current=page]').getAttribute('data-tab'),'9')
   await click('.back[data-tab="9"]')
+
+  // So do analysis and diagnostics. They lead back, also when a tile of the overview opened them.
+  assert.deepEqual(await page.locator('nav [data-tab]').evaluateAll(l=>l.map(b=>b.title)).then(l=>l.filter(t=>/Analyse|Diagnose/.test(t))),[])
+  for(const tab of ['3','5']){
+    await click(`.settingsList [data-tab="${tab}"]`)
+    await loc('.back[data-tab="9"]').waitFor()
+    assert.equal(await page.evaluate(()=>panel.tab),+tab)
+    assert.equal(await page.locator('nav [aria-current=page]').evaluateAll(l=>l.map(b=>b.dataset.tab).join()),'9')
+    await click('.back[data-tab="9"]')
+    await loc('.settingsList').waitFor()
+  }
   await click('.settingsList [data-su=open]')
   assert.equal(await page.evaluate(()=>!!panel.setup),true)
   await click('[data-tab="0"]')

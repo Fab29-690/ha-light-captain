@@ -3335,10 +3335,13 @@ class LightCaptain extends HTMLElement {
       ${on?`<div class="choice"><strong>${en?'Page for users':'Seite für Benutzer'}</strong><div class="segment" role="group" aria-label="${en?'Page for users':'Seite für Benutzer'}">${pages.map(([k,n])=>`<button data-household="page|${k}" aria-pressed="${k===page}">${n}</button>`).join('')}</div></div><p>${about}</p>
       ${page==='overview'?`<div class="choice"><button data-household="analysis" role="switch" aria-checked="${analysis}" aria-pressed="${analysis}">${icon('chart-line')}${analysis?(en?'Analysis is shown':'Analyse wird gezeigt'):(en?'Show analysis':'Analyse zeigen')}</button></div><p>${en?'Power, running times, consumption and costs per zone.':'Leistung, Laufzeiten, Verbrauch und Kosten je Zone.'}</p>`:''}`:''}</article>`
   }
+  settingsBack(){return `<div class="roomBar"><button class="back" data-tab="9">${icon('arrow-left')}${this.language==='en'?'Settings':'Einstellungen'}</button></div>`}
   settingsPage(){
     const en=this.language==='en',linked=this.data.captains.map(captainName)
     const line=(target,glyph,name,text)=>`<button class="line" ${target}>${icon(glyph)}<span><strong>${name}</strong><small>${esc(text)}</small></span>${icon('chevron-right')}</button>`
     return `<article class="settingsList">${line('data-home="edit"','view-dashboard-edit-outline',en?'Edit overview':'Übersicht bearbeiten',en?'Size, order and pictures of rooms and sections':'Größe, Reihenfolge und Bilder von Räumen und Bausteinen')}
+      ${line('data-tab="3"','chart-line',en?'Analysis':'Analyse',en?'Consumption, costs, running times and suggestions':'Verbrauch, Kosten, Laufzeiten und Empfehlungen')}
+      ${line('data-tab="5"','heart-pulse',en?'Diagnostics':'Diagnose',en?'Availability, findings and simulator':'Erreichbarkeit, Hinweise und Simulator')}
       ${line('data-tab="2"','link-variant','Captain Connect',linked.length?(en?'Found: ':'Gefunden: ')+linked.join(', '):(en?'Exchange with other Captain plugins':'Austausch mit anderen Captain-Plugins'))}
       ${line('data-su="open"','auto-fix',en?'Setup assistant':'Einrichtungsassistent',en?'Set up automatic light room by room':'Automatisches Licht Raum für Raum einrichten')}
       ${this.studio?.settingsLines(line)||''}</article>
@@ -4013,7 +4016,7 @@ class LightCaptain extends HTMLElement {
         <button data-edit="${n}">${t('Zone bearbeiten','Edit zone')}</button></details>`
     }
     const rows=zones.map((z,n)=>[z,n]),shared=rows.filter(([z])=>z.shareV3||z.share),local=rows.filter(([z])=>!z.shareV3&&!z.share),list=x=>x.map(([z,n])=>zone(z,n)).join('')
-    return `<div class="roomBar"><button class="back" data-tab="9">${icon('arrow-left')}${t('Einstellungen','Settings')}</button></div>
+    return `${this.settingsBack()}
     <article><h2>${t('Verbindungen','Connections')}</h2><p>${t('Über Captain Connect tauschen deine Captains Werte aus, zum Beispiel Temperatur, Rollladenstellung und Licht.','Through Captain Connect your Captains exchange values, such as temperature, shutter position and light.')}</p>
       <div id="partners"><p role="status">${t('Verbindungen werden geprüft …','Checking connections …')}</p></div>
       <p id="connectAgree" class="connectAgree" hidden>${icon('check')}${t('Die Angaben der Captains stimmen überein.','The data of the Captains matches.')}</p></article>
@@ -4033,7 +4036,8 @@ class LightCaptain extends HTMLElement {
     const tags=['Intelligente Lichtsteuerung für dein Zuhause','Zustände und Helligkeit','Verbindungen, Hausmodus und Freigaben','Leistung, Verbrauch und Kosten','Automatik und Simulation','Erreichbarkeit und Konflikte','Beleuchtung nach Bereichen','Prioritäten, Zeiten und Sensoren','Leuchten mit gemeinsamer Automatik','Übersicht, Verbindungen und Sicherung',this.language==='en'?'Scenes, daily curves and light areas':'Szenen, Tagesverläufe und Lichtbereiche']
     const icons=['view-dashboard-outline','lightbulb-group-outline','link-variant','chart-line','history','heart-pulse','floor-plan','robot-outline','layers-outline','cog-outline','palette-outline']
     // The overview already lists every room. Without 3D Captain there is no floor plan to add to it.
-    const pages=this.guest?[0,...(this.data.analysis?[3]:[])]:[0,1,...(captains.includes('fab3d')?[6]:[]),8,10,7,3,4,5,9],page=this.tab===2?9:this.tab
+    // Captain Connect, analysis and diagnosis belong to the settings. Users without settings keep the analysis here.
+    const pages=this.guest?[0,...(this.data.analysis?[3]:[])]:[0,1,...(captains.includes('fab3d')?[6]:[]),8,10,7,4,9],page=[2,3,5].includes(this.tab)&&!this.guest?9:this.tab
     const focused=this.root.activeElement
     const keepFocus=focused?.dataset?.lamp?'[data-lamp="'+focused.dataset.lamp+'"]':['wheel','pickDim','pickKelvin'].includes(focused?.id)?'#'+focused.id:''
     const keepSearch=focused?.id==='find',caret=keepSearch?focused.selectionStart:0
@@ -4471,6 +4475,7 @@ class LightCaptain extends HTMLElement {
     ${this.setup?'':focusedRoom?`<div class="focusRoom">${card(zones[selected],selected)}</div>`:openRoom?this.roomPage(openRoom):`
     ${this.tab===0?this.dashboard():''}
     ${this.tab===1?`<div class="views"><button data-collection="lights" aria-pressed="${!this.showGroups&&!this.favoritesOnly}">${this.language==='en'?'Devices':'Geräte'}</button><button data-collection="favorites" aria-pressed="${!!this.favoritesOnly}">${this.language==='en'?'Favorites':'Favoriten'} · ${Object.values(this.data.lightProfiles||{}).filter(p=>p.favorite).length}</button><button data-collection="groups" aria-pressed="${!!this.showGroups}">${this.language==='en'?'Light groups':'Lichtgruppen'} · ${this.data.lightGroups?.length||0}</button>${this.data.virtualRevision?`<button data-virtual="add">＋ ${this.language==='en'?'Add light':'Leuchte hinzufügen'}</button>`:''}</div>`:''}
+    ${[3,5].includes(this.tab)&&!this.guest?this.settingsBack():''}
     ${this.studio?.bar(this.tab)||''}
     ${[1,3,5,7,8].includes(this.tab)&&!(this.tab===1&&this.showGroups)&&!studioPage?this.tools:''}
     ${studioPage?this.studioPage(studioPage):this.tab===7?this.automationList():this.tab===6?this.roomMap(card):this.tab===5?this.diagnostic():this.tab===4?this.journal():this.tab===3?this.analysis(zones):this.tab===0?'':this.tab===8?`

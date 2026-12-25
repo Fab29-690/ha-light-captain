@@ -90,4 +90,4 @@ Mit 500 künstlichen Leuchten dauert eine Bewertung im Testlauf rund 15 ms. Geme
 
 ## Einstellungen und Migration
 
-Die Option `studio` trägt eine Versionsnummer. `migrate` hebt ältere Stände an und lehnt neuere ab. `load` prüft jeden Eintrag einzeln. Ein beschädigter Eintrag wird ausgelassen und unter Diagnose → Hinweise genannt, der Rest arbeitet weiter. Beim Umbenennen einer Zone ziehen die Verweise mit. Ein Profil oder eine Szene lässt sich nicht löschen, solange etwas darauf verweist. Fehlt eine gelöschte Zone oder Leuchte als Ziel, nennt das die Diagnose.
+Die Option `studio` trägt eine Versionsnummer. `migrate` hebt ältere Stände an und lehnt neuere ab. `load` prüft jeden Eintrag einzeln. Ein beschädigter Eintrag wird ausgelassen und unter Einstellungen → Diagnose → Hinweise genannt, der Rest arbeitet weiter. Beim Umbenennen einer Zone ziehen die Verweise mit. Ein Profil oder eine Szene lässt sich nicht löschen, solange etwas darauf verweist. Fehlt eine gelöschte Zone oder Leuchte als Ziel, nennt das die Diagnose.

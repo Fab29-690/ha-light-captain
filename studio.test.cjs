@@ -57,7 +57,8 @@ const shots=process.env.STUDIO_SHOTS
     const text=()=>page.evaluate(()=>panel.root.querySelector('section').innerText)
     const last=kind=>page.evaluate(k=>window.sent.filter(m=>m.type==='light_captain/studio_'+k).at(-1),kind)
     const go=async(tab,sub)=>{
-      await click(`nav [data-tab="${tab}"]`)
+      if([3,5].includes(tab)){await click('nav [data-tab="9"]');await click(`.settingsList [data-tab="${tab}"]`)}
+      else await click(`nav [data-tab="${tab}"]`)
       if(sub!==undefined)await click(`[data-st="sub|${tab}|${sub}"]`)
       await page.waitForFunction(()=>!panel.root.querySelector('section').innerText.match(/Wird (geladen|geprüft)|Loading …|Checking …/))
     }

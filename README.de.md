@@ -133,7 +133,7 @@ Unter „Zone bearbeiten“ → „Automatik“ → „Zusatzlicht“ lassen sic
 
 ## Lichtmanagement im Detail
 
-Die Seitenleiste führt zu Zonen, Leuchten, Räumen, Automationen, Analyse, Protokoll, Diagnose und Einstellungen. Captain Connect und die Sicherung stehen unter Einstellungen. „Vollbild“ blendet die Leisten von Home Assistant und Browser aus, sofern der Browser das unterstützt. Auf kleinen Bildschirmen wird die Navigation horizontal. Die Darstellung Hell, Dunkel oder Standard wird im selben Browser mit Heating und Shutter Captain geteilt. Bei Standard übernimmt Light Captain das Home-Assistant-Design.
+Die Seitenleiste führt zu Zonen, Leuchten, Räumen, Automationen, Protokoll und Einstellungen. Analyse, Diagnose, Captain Connect und die Sicherung stehen unter Einstellungen. „Vollbild“ blendet die Leisten von Home Assistant und Browser aus, sofern der Browser das unterstützt. Auf kleinen Bildschirmen wird die Navigation horizontal. Die Darstellung Hell, Dunkel oder Standard wird im selben Browser mit Heating und Shutter Captain geteilt. Bei Standard übernimmt Light Captain das Home-Assistant-Design.
 
 | Aufgabe | Einrichtung und Verhalten |
 |---|---|

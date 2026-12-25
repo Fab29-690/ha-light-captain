@@ -9,9 +9,9 @@ Nichts davon läuft von selbst. Du entscheidest, was gilt.
 | Szenen & Profile | Szenen, Lichtprofile, Lichtbereiche, Farbpaletten |
 | Automationen | Regeln, Sonderfunktionen, Raumaktivitäten, Ganzes Haus, Vorlagen |
 | Zonen → Zone öffnen | Anwesenheit, Tageslicht und Rückkehr zur Automatik genauer einstellen |
-| Analyse | Laufzeit je Leuchte, Empfehlungen |
 | Protokoll | Szenen und Funktionen mit Grund |
-| Diagnose | Hinweise und Simulator |
+| Einstellungen → Analyse | Laufzeit je Leuchte, Empfehlungen |
+| Einstellungen → Diagnose | Hinweise und Simulator |
 | Einstellungen | Prioritäten, Hauszustände, Grenzwerte, Sicherung |
 
 Seltene Felder stehen in jedem Formular unter „Erweitert“.
@@ -66,7 +66,7 @@ Die Automatik tritt zurück und fasst genau das nicht an, was du geändert hast.
 
 Das Fragezeichen an der Leuchte zeigt, welche Funktion gerade gilt, mit welcher Priorität, was dahinter zurücksteht, welche Sensorwerte zählen und wann die Automatik zurückkehrt.
 
-Der Simulator unter Diagnose beantwortet „Was wäre, wenn?“ mit denselben Regeln, ohne zu schalten.
+Der Simulator unter Einstellungen → Diagnose beantwortet „Was wäre, wenn?“ mit denselben Regeln, ohne zu schalten.
 
 ## Beispiele
 
@@ -93,7 +93,7 @@ data:
 |---|---|
 | Profil ändert nichts | Zuordnung aktiv? Leuchte an? Fragezeichen öffnen: Vielleicht gilt eine Bedienung von Hand oder eine Szene |
 | Sonderfunktion startet nicht | Steht sie auf Aktiv? Im Probelauf schaltet sie nicht. Das Protokoll nennt den Grund |
-| Licht regelt ständig nach | Diagnose → Hinweise. Meist hilft es, den Anteil der Leuchten zu messen oder die erlaubte Abweichung zu erhöhen |
+| Licht regelt ständig nach | Einstellungen → Diagnose → Hinweise. Meist hilft es, den Anteil der Leuchten zu messen oder die erlaubte Abweichung zu erhöhen |
 | Licht geht aus, obwohl jemand da ist | Nachlauf verlängern, „Nachlauf wächst mit der Nutzungsdauer“ einschalten oder einen Präsenzmelder ergänzen |
 | „Befehl fehlgeschlagen“ | Leuchte ist nicht erreichbar. Light Captain versucht es mit wachsendem Abstand erneut |
 | „Ausschalten wird nachgeholt“ | Die Leuchte war beim Ausschalten nicht erreichbar. Sie geht aus, sobald sie wieder da ist und niemand im Raum ist |
