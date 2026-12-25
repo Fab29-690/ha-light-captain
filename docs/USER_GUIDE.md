@@ -74,7 +74,9 @@ Der Simulator unter Diagnose beantwortet „Was wäre, wenn?“ mit denselben Re
 
 **Bad, in dem es beim Duschen hell bleibt.** Vorlagen → Intelligente Badezimmerbeleuchtung. Türkontakt angeben. Nach einer Bewegung bei geschlossener Tür bleibt das Licht an.
 
-**Gute Nacht.** Automationen → Ganzes Haus → Gute Nacht → Einrichten. Räume ausnehmen, die an bleiben sollen, dann freigeben. In der Übersicht erscheint der Knopf unter Schnellaktionen.
+**Gute Nacht.** Automationen → Ganzes Haus → Gute Nacht → Einrichten. Räume ausnehmen, die an bleiben sollen, dann freigeben. In der Übersicht erscheint der Knopf im Baustein „Schnellzugriff“.
+
+**Eigener Knopf für den Leseabend.** Einstellungen → Schnellzugriff → Schnellzugriff hinzufügen. Name eingeben, „Leuchten schalten“ und „Einschalten“ wählen, Stehlampe ankreuzen, Helligkeit und Lichtfarbe einstellen, speichern. Der Knopf steht sofort im Baustein „Schnellzugriff“ der Übersicht.
 
 **Szene per HA-Automation.**
 

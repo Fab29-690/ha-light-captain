@@ -1,3 +1,13 @@
+# 1.3.0 · Eigene Schnellzugriffe
+
+- **Neu:** Unter Einstellungen → Schnellzugriff legst du eigene Knöpfe mit Name und Symbol an und bestimmst, was sie bewirken: Leuchten oder Räume schalten, auf Wunsch mit Helligkeit und Lichtfarbe, eine Szene oder Sonderfunktion starten, einen Hauszustand ändern oder ein Skript, eine Szene oder einen Schalter aus Home Assistant auslösen.
+- **Neu:** Der Baustein „Schnellzugriff“ auf der Übersicht hat einen Knopf „Bearbeiten“, der direkt dorthin führt.
+- Alle Knöpfe lassen sich sortieren und ausblenden, auch „Haus verlassen“, „Gute Nacht“ und die Knöpfe für die angezeigten Räume. „Anpassen“ macht aus „Angezeigte Räume an“ oder „aus“ einen eigenen Knopf an derselben Stelle.
+- Eigene Knöpfe wirken sofort, ohne Rückfrage. Geschaltete Leuchten gelten wie von Hand bedient, die Automatik tritt also wie gewohnt zurück. Ein zweiter Tipp beendet eine laufende Szene oder Sonderfunktion.
+- Benutzer ohne Admin-Rechte sehen einen eigenen Knopf nur, wenn du ihn dafür freigibst und sie alles bedienen dürfen, was er schaltet.
+- Wird eine Szene oder Sonderfunktion noch von einem Knopf verwendet, lässt sie sich erst löschen, wenn der Knopf geändert ist. Findet ein Knopf keine Leuchten mehr, steht das in der Diagnose.
+- **Captain Connect:** keine neuen oder geänderten Felder. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.2.1 · Captain Connect übersichtlich
 
 - Die Seite Einstellungen → Captain Connect ist neu aufgebaut. Oben steht, ob alles verbunden ist, darunter je Captain eine Zeile mit Status, gelieferten Werten und Räumen. Version und weitere Angaben erscheinen erst nach einem Klick.

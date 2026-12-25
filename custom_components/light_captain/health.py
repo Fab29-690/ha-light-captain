@@ -177,6 +177,9 @@ def conflicts(studio):
             if twice:
                 rows.append(finding("scene_twice", "info", lights=twice, first=scene["name"]))
                 break
+    for item in config["shortcuts"]:
+        if item["kind"] == "light" and not studio.shortcut_lights(item):
+            rows.append(finding("empty_target", "warning", first=item["name"]))
     for z in c.zones:
         overlaps = builder.report(z["rules"], [None]*len(z["rules"]))
         if overlaps["total"]:

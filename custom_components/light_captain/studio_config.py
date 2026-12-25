@@ -291,6 +291,10 @@ FUNCTIONS = {
 }
 
 
+# These functions also start by hand.
+STARTABLE = ("sleep", "cleaning", "guest")
+
+
 def function(item):
     if not isinstance(item, dict) or item.get("type") not in FUNCTIONS:
         raise vol.Invalid("Unbekannte Sonderfunktion")
@@ -332,6 +336,32 @@ HOME = vol.Schema({
     vol.Optional("scene", default=""): vol.Any("", ID),
     vol.Optional("states", default=dict): {vol.In(circadian.STATES): bool},
 })
+# Own buttons of the quick actions. Each one does exactly one thing.
+SHORTCUT_NEEDS = {"light": "targets", "scene": "scene", "function": "function", "state": "state", "entity": "entity"}
+SHORTCUT = vol.Schema({
+    vol.Required("id"): ID, vol.Required("name"): NAME,
+    vol.Optional("icon", default="lightning-bolt"): vol.Match(r"^[a-z0-9][a-z0-9-]{0,59}\Z"),
+    vol.Optional("kind", default="light"): vol.In(tuple(SHORTCUT_NEEDS)),
+    vol.Optional("do", default="toggle"): vol.In(("toggle", "on", "off")),
+    vol.Optional("targets", default=list): TARGETS, vol.Optional("except", default=list): TARGETS, **VALUES,
+    vol.Optional("scene", default=""): vol.Any("", ID), vol.Optional("function", default=""): vol.Any("", ID),
+    vol.Optional("state", default=""): vol.In(("", "sleep", "vacation", "guest", "eco")),
+    vol.Optional("entity", default=""): optional("script|scene|button|input_button|input_boolean|switch"),
+    # Shown to users without administrator rights once the household may use the light.
+    vol.Optional("household", default=False): bool,
+})
+
+
+def shortcut(item):
+    result = SHORTCUT(item)
+    if not result[SHORTCUT_NEEDS[result["kind"]]]:
+        raise vol.Invalid("Wirkung auswählen · "+result["name"])
+    return result
+
+
+# Order of all quick actions, the built-in ones included. Unknown keys are ignored, new buttons go to the end.
+QUICK_KEYS = vol.All([vol.All(str, vol.Length(min=1, max=300))], vol.Length(max=300), vol.Unique())
+QUICK = vol.Schema({vol.Optional("order", default=list): QUICK_KEYS, vol.Optional("hidden", default=list): QUICK_KEYS})
 HOUSE = vol.Schema({
     vol.Optional("residents", default=list): vol.All([vol.Match(r"^(person|device_tracker|input_boolean|binary_sensor)\.[a-z0-9_]+\Z")],
                                                      vol.Length(max=64), vol.Unique()),
@@ -374,6 +404,8 @@ SCHEMA = vol.Schema({
     vol.Optional("functions", default=list): vol.All([function], vol.Length(max=100), unique(), unique("name")),
     vol.Optional("activities", default=list): vol.All([ACTIVITY], vol.Length(max=200), unique()),
     vol.Optional("home", default=dict): {vol.In(HOME_KEYS): HOME},
+    vol.Optional("shortcuts", default=list): listing(shortcut, 60),
+    vol.Optional("quick", default=dict): QUICK,
     vol.Optional("house", default=dict): HOUSE,
     vol.Optional("log", default=dict): vol.Schema({
         vol.Optional("days", default=14): integer(1, 90), vol.Optional("entries", default=500): integer(50, 2000)}),
@@ -383,7 +415,7 @@ SCHEMA = vol.Schema({
         vol.Optional("reference", default=100): integer(1, 100)}),
 })
 SECTIONS = ("priorities", "release", "buildings", "groups", "profiles", "assignments", "adaptive", "lights", "zones", "scenes",
-            "palettes", "functions", "activities", "home", "house", "log", "health")
+            "palettes", "functions", "activities", "home", "shortcuts", "quick", "house", "log", "health")
 
 
 def migrate(data):
@@ -460,16 +492,21 @@ def check(data):
     groups, buildings = {g["id"] for g in data["groups"]}, {b["id"] for b in data["buildings"]}
     users = [(f["name"], f.get("scene")) for f in data["functions"]]
     users += [(a["name"], a["scene"]) for a in data["activities"]] + [(k, h["scene"]) for k, h in data["home"].items()]
+    users += [(s["name"], s["scene"]) for s in data["shortcuts"]]
     for name, scene in users:
         if scene and scene not in scenes:
             raise ValueError("Verwendete Szene fehlt · "+name)
+    startable = {f["id"] for f in data["functions"] if f["type"] in STARTABLE}
+    for item in data["shortcuts"]:
+        if item["function"] and item["function"] not in startable:
+            raise ValueError("Verwendete Sonderfunktion fehlt · "+item["name"])
     for item in data["assignments"]:
         if item["profile"] not in profiles:
             raise ValueError("Zugeordnetes Lichtprofil fehlt")
     for item in data["activities"]:
         if item["profile"] and item["profile"] not in profiles:
             raise ValueError("Verwendetes Lichtprofil fehlt · "+item["name"])
-    for section in ("assignments", "scenes", "functions", "home"):
+    for section in ("assignments", "scenes", "functions", "home", "shortcuts"):
         for target in targets(data[section]):
             if target["type"] != "home" and not target["id"]:
                 raise ValueError("Raum, Zone oder Leuchte auswählen")

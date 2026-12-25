@@ -21,13 +21,13 @@ Alle WebSocket-Befehle sind Administratoren vorbehalten. Schreibende Befehle ver
 | `light_captain/studio_draft` | `template`, `values` | Geprüfter Entwurf einer Vorlage, nicht gespeichert |
 | `light_captain/studio_scenes` | | Freigegebene Räume und Szenen für andere Captains |
 
-`action` in `studio_run`: scene_start, scene_stop, function_start, function_stop, state, activity, home, release, zone_release, preview_stop.
+`action` in `studio_run`: scene_start, scene_stop, function_start, function_stop, state, activity, home, shortcut, release, zone_release, preview_stop. Bei `shortcut` ist `key` die Kennung des Schnellzugriffs. Die Schnellzugriffe stehen im Abschnitt `shortcuts`, Reihenfolge und ausgeblendete Knöpfe im Abschnitt `quick` von `studio_save`.
 
 Fehler tragen einen Code: unloaded, stale, invalid, refused, empty, date, missing, busy, sensor, stopped, range.
 
 Die 20 ursprünglichen Befehle bleiben unverändert.
 
-Für alle Benutzer nach der Freigabe unter Bedienung im Haushalt: `light_captain/household` (optional `language`), `light_captain/household_overview` (optional `language`, `view`: overview, analysis), `light_captain/household_values`, `light_captain/household_run` (`action`: pause, resume, preset, scene, scene_stop, home, dazu `zone`, `key`, `mode`: timed, day, manual) und `light_captain/studio_scenes`. Nur für Administratoren: `light_captain/household_release` (`enabled`, optional `page`: overview, simple, und `analysis`). Die Antwort nennt `enabled`, `page` und `analysis`. `light_captain/get` liefert den Stand als `household` und `householdView`. Ist die einfache Seite gewählt, antwortet `household_overview` nur mit `page`.
+Für alle Benutzer nach der Freigabe unter Bedienung im Haushalt: `light_captain/household` (optional `language`), `light_captain/household_overview` (optional `language`, `view`: overview, analysis), `light_captain/household_values`, `light_captain/household_run` (`action`: pause, resume, preset, scene, scene_stop, home, shortcut, dazu `zone`, `key`, `mode`: timed, day, manual) und `light_captain/studio_scenes`. Nur für Administratoren: `light_captain/household_release` (`enabled`, optional `page`: overview, simple, und `analysis`). Die Antwort nennt `enabled`, `page` und `analysis`. `light_captain/get` liefert den Stand als `household` und `householdView`. Ist die einfache Seite gewählt, antwortet `household_overview` nur mit `page`.
 
 Nur für Administratoren: `light_captain/handover_take` (`revision`, `zones` mit `name`, `off`, `keep`) und `light_captain/handover_back` (`revision`, `keys`). `light_captain/get` enthält dazu `handover` mit `zones` (`key`, `ready`, `record`) und `left` für gelöschte Zonen. Die Antwort auf `handover_back` nennt Automationen, die es nicht mehr gibt.
 

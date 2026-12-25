@@ -1,4 +1,4 @@
-# Light Captain 1.2.1
+# Light Captain 1.3.0
 
 Light Captain controls the lights in Home Assistant by presence, daylight and time of day. You set everything up in its own panel in the sidebar.
 
@@ -61,6 +61,16 @@ The overview shows all rooms from Home Assistant that contain lights. The room o
 4. “Save” applies the view on all devices. “Discard” keeps the previous state. “Reset” shows all rooms again.
 
 Hiding only changes the display. Automation and zones keep running. New rooms appear at the end. Lights without a room are listed as a notice below the rooms.
+
+## Your own quick actions
+
+Under **Settings → Quick actions**, or with “Edit” in that section of the overview, you decide which buttons are there and what they do.
+
+1. “Add quick action” creates a button with a name and an icon. It switches lights or rooms, starts a scene or special function, changes a house state, or triggers a script, scene or switch from Home Assistant.
+2. The arrows change the order, the eye hides a button. This also applies to the built-in buttons. “Customise” turns “Shown rooms on” or “off” into your own button.
+3. Users without admin rights only see a button of yours if you release it for them and they may control everything it switches.
+
+Your buttons work at once, without a confirmation. Lights count as operated by hand.
 
 ## Using and customising rooms
 

@@ -81,6 +81,11 @@ const SETTINGS='form,[data-edit],[data-home],[data-photo],[data-room-edit],[data
   await page.locator('.w-favorites').getByRole('button',{name:'Film'}).click()
   assert.deepEqual(await calls(),[{type:'light_captain/household_run',action:'scene',key:'away'},{type:'light_captain/household_run',action:'home',key:'all_off'},{type:'light_captain/household_run',action:'scene',key:'film'}])
 
+  // Own quick actions in the order of the administrator, only the released ones
+  assert.deepEqual(await page.locator('.w-actions .quick button').allInnerTexts(),['Flurlicht','Fernseher','Angezeigte Räume an','Couch','Alles ausschalten','Filmstart'])
+  await page.locator('.w-actions').getByRole('button',{name:'Couch'}).click()
+  assert.deepEqual(await calls(),[{type:'light_captain/household_run',action:'shortcut',key:'couch'}])
+
   // Room with single lamps, scenes and the automation
   await page.getByRole('button',{name:'Raum öffnen · Wohnzimmer'}).click()
   await page.getByRole('heading',{name:'Automatik in diesem Raum'}).waitFor()
@@ -138,6 +143,7 @@ const SETTINGS='form,[data-edit],[data-home],[data-photo],[data-room-edit],[data
   await tile('Flur').waitFor()
   await page.evaluate(()=>{for(const v of Object.values(answers))v.overview.widgets=['rooms'];return panel.load()})
   await page.locator('.guestHouse').getByRole('button',{name:'Flurlicht'}).waitFor()
+  await page.locator('.guestHouse').getByRole('button',{name:'Filmstart'}).waitFor()
   // Sizes
   for(const [width,height] of [[320,640],[390,800],[800,1280],[1280,800]]){
     await page.setViewportSize({width,height})

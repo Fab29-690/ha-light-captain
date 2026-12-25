@@ -1,4 +1,4 @@
-# Light Captain 1.2.1
+# Light Captain 1.3.0
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -61,6 +61,16 @@ Die Übersicht zeigt alle Räume aus Home Assistant, in denen es Leuchten gibt. 
 4. „Speichern“ übernimmt die Ansicht für alle Geräte. „Verwerfen“ behält den alten Stand. „Zurücksetzen“ zeigt wieder alle Räume.
 
 Ausblenden ändert nur die Anzeige. Automatik und Zonen laufen weiter. Neue Räume erscheinen am Ende. Leuchten ohne Raum stehen als Hinweis unter den Räumen.
+
+## Eigene Schnellzugriffe
+
+Unter **Einstellungen → Schnellzugriff** oder mit „Bearbeiten“ im Baustein auf der Übersicht legst du fest, welche Knöpfe dort stehen und was sie bewirken.
+
+1. „Schnellzugriff hinzufügen“ legt einen Knopf mit Name und Symbol an. Er schaltet Leuchten oder Räume, startet eine Szene oder Sonderfunktion, ändert einen Hauszustand oder löst ein Skript, eine Szene oder einen Schalter aus Home Assistant aus.
+2. Die Pfeile ändern die Reihenfolge, das Auge blendet einen Knopf aus. Das gilt auch für die vorhandenen Knöpfe. „Anpassen“ macht aus „Angezeigte Räume an“ oder „aus“ einen eigenen Knopf.
+3. Benutzer ohne Admin-Rechte sehen einen eigenen Knopf nur, wenn du ihn dafür freigibst und sie alles bedienen dürfen, was er schaltet.
+
+Eigene Knöpfe wirken sofort, ohne Rückfrage. Die Leuchten gelten dabei als von Hand bedient.
 
 ## Räume bedienen und anpassen
 

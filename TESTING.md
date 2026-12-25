@@ -71,13 +71,13 @@ overview.test.cjs prüft Kachelgrößen und Breiten samt Speichern, die Namen be
 | Prüfung | Umfang |
 |---|---|
 | test_studio_core.py | Prioritäten, Gleichstand, Grenzen, Rückkehrstrategien, Sonnenzeiten, Kurven, Zeitumstellung, Sensorgewichte, Szenenablauf, Schema, Migration, beschädigte Einträge |
-| test_studio.py | Laufzeit mit künstlichem Home Assistant: Handbedienung, Wiederherstellung, Regelstabilität, alle Sonderfunktionen und ihre Auslöser, Ausfälle, Neustart, Simulator, Hinweise, Import, 500 Leuchten |
+| test_studio.py | Laufzeit mit künstlichem Home Assistant: Handbedienung, Wiederherstellung, Regelstabilität, alle Sonderfunktionen und ihre Auslöser, eigene Schnellzugriffe, Ausfälle, Neustart, Simulator, Hinweise, Import, 500 Leuchten |
 | test_studio_connect.py | Captain Connect mit und ohne Partner, Freigaben, Szenen, Dienste, Entitäten |
 | test_studio_panel.py | Jede im Browsertest gesendete Nachricht gegen das echte Schema und den echten Befehl |
 | test_startup.py | Start, Neustart und Entladen mit einem strengen Ersatz für Home Assistant: Rückrufe, speicherbare Daten, abgemeldete Beobachter, nichts läuft nach dem Neustart weiter |
 | test_release.py | Versionsnummer an allen Stellen, vollständige Paketliste, Texte der Dienste in beiden Sprachen |
 | connect.test.cjs | Seite Captain Connect: Namen statt technischer Kennungen, jeder Status mit nächstem Schritt, Namen für alle Felder des Vertrags, Freigabe je Zone, ungespeicherte Eingaben beim Hausmodus, vier Ansichtsbreiten |
-| studio.test.cjs | 17 Seiten in Deutsch und Englisch, hell und dunkel, von 360 bis 1280 Pixeln, alle Formulare, Kurveneditor, Simulator, Erklärung, Sicherung |
+| studio.test.cjs | 18 Seiten in Deutsch und Englisch, hell und dunkel, von 360 bis 1280 Pixeln, alle Formulare, Kurveneditor, Simulator, Erklärung, Sicherung, eigene Schnellzugriffe anlegen, sortieren, ausblenden und löschen |
 
 `studio_fixture.py` zeichnet Antworten der echten Befehle für den Browsertest auf. `STUDIO_RECORD=1 node studio.test.cjs` schreibt die gesendeten Nachrichten nach `studio_sent.json`, `STUDIO_SHOTS` nennt einen Ordner für Bildschirmfotos. Nach Änderungen an Formularen beides neu aufzeichnen und danach test_studio_panel.py ausführen.
 

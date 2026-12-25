@@ -1241,6 +1241,90 @@ class Studio:
         self.c.schedule(0)
         return len(off)
 
+    # Own quick actions
+
+    def shortcut_lights(self, item):
+        """Every lamp a quick action can reach. House states may move all of them."""
+        kind = item["kind"]
+        if kind == "light":
+            return functions.lights(self, item["targets"])-functions.lights(self, item["except"])
+        if kind == "scene":
+            return self.scene_lights(item["scene"])
+        if kind == "function":
+            fn = next((f for f in self.config["functions"] if f["id"] == item["function"]), {})
+            return functions.lights(self, studio_config.targets(fn))
+        return set(self.lights()) if kind == "state" else set()
+
+    def shortcut_active(self, item, env):
+        """Whether the next press ends something. Lamps and devices show their state themselves."""
+        kind = item["kind"]
+        if kind == "scene":
+            return "scene:"+item["scene"] in self.jobs
+        if kind == "function":
+            return "start" in self.memory.get(item["function"], {})
+        return kind == "state" and item["do"] != "off" and item["state"] in env.house
+
+    async def run_shortcut(self, key, clock, user=None):
+        item = next((s for s in self.config["shortcuts"] if s["id"] == key), None)
+        if not item:
+            raise ValueError("Schnellzugriff nicht gefunden")
+        kind, env = item["kind"], self.env_now(clock)
+        active = self.shortcut_active(item, env)
+        if kind == "light":
+            await self.press_lights(item, env, user)
+        elif kind == "scene":
+            if active:
+                self.stop_scene(item["scene"], clock, "Von Hand beendet")
+            else:
+                self.start_scene(item["scene"], clock, user)
+        elif kind == "function":
+            self.run_function(item["function"], not active, clock)
+        elif kind == "state":
+            name = item["state"]
+            wanted = item["do"] == "on" or item["do"] == "toggle" and name not in env.house
+            if wanted or name in self.data["house"]:
+                self.set_state(name, wanted)
+            if not wanted and name in self.env_now(clock).house:
+                raise ValueError("Dieser Hauszustand ist in Home Assistant oder einem anderen Captain eingeschaltet und endet dort")
+        else:
+            await self.press_entity(item["entity"], user)
+        self.c.schedule(0)
+
+    async def press_lights(self, item, env, user):
+        """The same as switching these lamps by hand, so zones and profiles step back as usual."""
+        ids = []
+        for eid in sorted(self.shortcut_lights(item)):
+            pair = self.c.light_index.get(eid)
+            if env.lit(eid) is not None and not (pair and protection.blocks(*pair, self.hass.states.get)):
+                ids.append(eid)
+        if not ids:
+            raise ValueError("Keine dieser Leuchten ist gerade erreichbar oder frei")
+        on = item["do"] == "on" or item["do"] == "toggle" and not any(env.lit(e) for e in ids)
+        order = dict({k: item[k] for k in ("level", "kelvin", "color") if item[k]}, on=True) if on else dict(level=0)
+        calls = {}
+        for eid in ids:
+            if call := lamps.convert(self.hass.states.get(eid), order, self.config["lights"].get(eid)):
+                calls.setdefault(repr(call), (*call, []))[2].append(eid)
+        failed = []
+        for service, data, found in calls.values():
+            try:
+                async with asyncio.timeout(10):
+                    await self.hass.services.async_call("light", service, {"entity_id": found, **data}, blocking=True, context=Context(user_id=user))
+            except Exception:
+                LOG.exception("Quick action %s", item["name"])
+                failed += found
+        self.log(item["name"], "Schnellzugriff", cls="manual", lights=ids, action="Ein" if on else "Aus", error=bool(failed))
+        if failed:
+            raise ValueError("Einige Leuchten haben den Befehl nicht angenommen")
+
+    async def press_entity(self, eid, user):
+        state, domain = self.hass.states.get(eid), eid.split(".")[0]
+        # Scenes and buttons are "unknown" until they were used for the first time.
+        if not state or state.state == "unavailable":
+            raise ValueError("Skript oder Gerät ist nicht verfügbar")
+        service = {"button": "press", "input_button": "press", "input_boolean": "toggle", "switch": "toggle"}.get(domain, "turn_on")
+        await self.hass.services.async_call(domain, service, {"entity_id": eid}, blocking=True, context=Context(user_id=user))
+
 
 STATE_NAMES = {"sleep": "Schlafmodus", "vacation": "Urlaubsmodus", "away": "Abwesend", "guest": "Gästemodus", "eco": "Energiesparmodus"}
 HOME_NAMES = {"all_off": "Alles ausschalten", "leave": "Haus verlassen", "arrive": "Nach Hause kommen", "night": "Gute Nacht",

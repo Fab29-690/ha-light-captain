@@ -67,7 +67,7 @@ const shots=process.env.STUDIO_SHOTS
     await page.evaluate(()=>panel.load())
 
     // Every page in both languages, both looks and on small and large screens
-    const pages=[[10,'scenes'],[10,'profiles'],[10,'groups'],[10,'palettes'],[7,'functions'],[7,'activities'],[7,'home'],[7,'library'],[5,'health'],[5,'simulator'],[4,'log'],[3,'lamps'],[3,'advice'],[9,'priorities'],[9,'house'],[9,'limits'],[9,'backup']]
+    const pages=[[10,'scenes'],[10,'profiles'],[10,'groups'],[10,'palettes'],[7,'functions'],[7,'activities'],[7,'home'],[7,'library'],[5,'health'],[5,'simulator'],[4,'log'],[3,'lamps'],[3,'advice'],[9,'quick'],[9,'priorities'],[9,'house'],[9,'limits'],[9,'backup']]
     const seen={}
     const sound=async where=>{
       const found=await page.evaluate(()=>{
@@ -257,11 +257,82 @@ const shots=process.env.STUDIO_SHOTS
     await click('.studioForm [type=submit]')
     await page.waitForFunction(()=>panel.root.querySelector('section').innerText.includes('Ausgenommen'))
     assert.deepEqual((await last('save')).changes.home.leave.except,[{type:'light',id:'light.hall'}])
-    assert.match(await text(),/Schnellaktionen“ noch nicht/)
+    assert.match(await text(),/Schnellzugriff“ noch nicht/)
     await page.evaluate(()=>{base.overview={widgets:['rooms','actions','favorites']}})
     await click('nav [data-tab="0"]');await page.evaluate(()=>panel.load())
     await click('.quick [data-st="home|leave"]')
     await page.waitForFunction(()=>window.sent.at(-1).action==='home')
+
+    // Own quick actions: edit from the overview, add one per effect, sort, hide, replace a built-in one, delete
+    const labels=()=>page.evaluate(()=>[...panel.root.querySelectorAll('.quick button')].map(b=>b.textContent.trim()))
+    const names=()=>page.evaluate(()=>[...panel.root.querySelectorAll('.quickRows strong')].map(b=>b.textContent))
+    assert.deepEqual(await labels(),['Haus verlassen','Gute Nacht','Lese<b>ecke','Schlafen','Angezeigte Räume aus','Angezeigte Räume an'])
+    await shot('quick-overview')
+    const asked=dialogs.length
+    await click('.quick [data-st="shortcut|lesen"]')
+    await page.waitForFunction(()=>window.sent.at(-1).action==='shortcut')
+    assert.equal(dialogs.length,asked,'an own quick action does not ask')
+    await click('.w-actions [data-st="open|9|quick"]')
+    await loc('.quickRows').waitFor()
+    const fill=async(kind,name)=>{
+      await click('[data-st="shortcutEdit|new"]')
+      await loc('.studioForm [data-f=name] input').fill(name)
+      if(kind)await loc('[data-f=kind] select').selectOption(kind)
+    }
+    const visible=()=>page.evaluate(()=>[...panel.root.querySelectorAll('.studioForm [data-f]')].filter(e=>e.offsetParent&&!e.closest('details:not([open])')).map(e=>e.dataset.f))
+    const store=async name=>{await click('.studioForm [type=submit]');await page.waitForFunction(n=>[...panel.root.querySelectorAll('.quickRows strong')].some(s=>s.textContent===n),name);return (await last('save')).changes.shortcuts.at(-1)}
+    await fill('','Leseabend')
+    assert.deepEqual(await visible(),['name','kind','do','targets','level','tone','icon','household'])
+    await click('.studioForm [type=submit]')
+    assert.match(await loc('.studioForm [role=alert]').innerText(),/Räume oder Leuchten/)
+    await loc('[data-f=do] select').selectOption('off')
+    assert.equal((await visible()).includes('level'),false)
+    await loc('[data-f=do] select').selectOption('on')
+    await loc('[data-f=targets] input[value="area|living"]').check();await loc('[data-f=level] input').fill('35')
+    await loc('[data-tone]').selectOption('white')
+    await loc('.iconPick input[value=sofa-outline]').check({force:true})
+    await sound('shortcut form');await shot('form-shortcut')
+    let made=await store('Leseabend')
+    assert.deepEqual(made,{name:'Leseabend',icon:'sofa-outline',kind:'light',do:'on',targets:[{type:'area',id:'living'}],except:[],level:35,kelvin:2700,color:'',scene:'',function:'',state:'',entity:'',household:false,id:'leseabend'})
+    for(const [kind,field,value,fields] of [['scene','scene','film',['scene']],['function','function','putzen',['function']],['state','state','guest',['do','state']],['entity','entity','input_boolean.guests',['entity']]]){
+      await fill(kind,'Knopf '+kind)
+      assert.deepEqual(await visible(),['name','kind',...fields,'icon','household'],kind)
+      await click('.studioForm [type=submit]')
+      assert.notEqual(await loc('.studioForm [role=alert]').innerText(),'',kind+' needs a choice')
+      await loc(`[data-f=${field}] select`).selectOption(value)
+      made=await store('Knopf '+kind)
+      assert.deepEqual([made.kind,made[field],made.targets],[kind,value,[]])
+    }
+    await sound('quick page')
+    // Another effect leaves nothing of the old one behind
+    await click('[data-st="shortcutEdit|leseabend"]')
+    await loc('[data-f=kind] select').selectOption('scene');await loc('[data-f=scene] select').selectOption('film')
+    await click('.studioForm [type=submit]');await loc('.quickRows').waitFor()
+    assert.deepEqual((({kind,targets,level,kelvin,scene})=>({kind,targets,level,kelvin,scene}))((await last('save')).changes.shortcuts.find(s=>s.id==='leseabend')),{kind:'scene',targets:[],level:0,kelvin:0,scene:'film'})
+    // Sort and hide
+    await click('[data-st="quickMove|own:lesen|-1"]')
+    await page.waitForFunction(()=>panel.root.querySelectorAll('.quickRows strong')[1].textContent==='Lese<b>ecke')
+    assert.equal(await page.evaluate(()=>panel.root.activeElement.dataset.st),'quickMove|own:lesen|-1','the focus stays on the moved row')
+    await click('[data-st="quickMove|own:lesen|-1"]')
+    await page.waitForFunction(()=>panel.root.querySelectorAll('.quickRows strong')[0].textContent==='Lese<b>ecke')
+    await click('[data-st="quickHide|home:night|1"]')
+    await loc('[data-st="quickHide|home:night|0"]').waitFor()
+    // A built-in button becomes an own one in its place
+    const place=(await names()).indexOf('Angezeigte Räume aus')
+    await click('[data-st="shortcutFrom|off"]')
+    assert.match(await loc('.studioForm').innerText(),/eigener Knopf/)
+    await loc('.studioForm [data-f=name] input').fill('Unten aus')
+    made=await store('Unten aus')
+    assert.deepEqual([made.do,made.targets.every(t=>t.type==='area'),made.targets.length],['off',true,4])
+    assert.equal((await names())[place],'Unten aus')
+    await sound('quick page sorted');await shot('quick-settings')
+    await click('[data-st="shortcutEdit|knopf-state"]');await click('[data-remove]')
+    await page.waitForFunction(()=>!panel.root.querySelector('.studioForm')&&!panel.root.querySelector('.quickRows').innerText.includes('Knopf state'))
+    await page.setViewportSize({width:360,height:800});await sound('quick page narrow');await shot('quick-settings-phone')
+    await page.setViewportSize({width:1280,height:900})
+    await click('nav [data-tab="0"]');await page.evaluate(()=>panel.load())
+    assert.deepEqual(await labels(),['Lese<b>ecke','Haus verlassen','Schlafen','Leseabend','Knopf scene','Knopf function','Knopf entity','Unten aus','Angezeigte Räume an'])
+    await shot('quick-overview-own')
     await click('.tileName[data-area-open="living"]')
     await click('[data-st="act|living|lesen"]')
     await page.waitForFunction(()=>window.sent.at(-1).action==='activity')

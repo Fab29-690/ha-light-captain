@@ -122,7 +122,7 @@ export class Household extends HTMLElement {
     floors.sort((a,b)=>(!a)-(!b)||level(a)-level(b))
     this.root.innerHTML=STYLE+`<div class="page"><header><ha-menu-button></ha-menu-button><div><h1>${w.title}</h1><p data-all></p></div>${this.back?`<button ${act('back')}>${w.back}</button>`:''}</header>
       ${this.denied?`<p class="lone">${w.denied}</p>`:!zones.length&&!this.data.broken?`<p class="lone">${w.empty}</p>`:''}
-      ${this.data.scenes.length||this.data.actions.length?`<h2>${w.home}</h2><div class="row">${this.data.actions.map(k=>`<button ${act('home','',k)}>${w.actions[k]||esc(k)}</button>`).join('')}${this.data.scenes.map(s=>scene(s)).join('')}</div>`:''}
+      ${this.data.scenes.length||this.data.actions.length||this.data.shortcuts?.length?`<h2>${w.home}</h2><div class="row">${this.data.actions.map(k=>`<button ${act('home','',k)}>${w.actions[k]||esc(k)}</button>`).join('')}${(this.data.shortcuts||[]).map(s=>`<button ${act('shortcut','',s.id)} aria-pressed="${!!s.active}">${esc(s.name)}</button>`).join('')}${this.data.scenes.map(s=>scene(s)).join('')}</div>`:''}
       ${floors.map(f=>`${floors.length>1?`<h2>${esc(f?this.h.floors?.[f]?.name||f:w.other)}</h2>`:'<h2></h2>'}<div class="grid">${zones.filter(z=>(z.floor||'')===f).map(card).join('')}</div>`).join('')}
       <p class="note" role="status"></p></div>`
     this.menu()
@@ -229,13 +229,16 @@ export class Guest{
     return list.length?`<div class="chips">${list.map(s=>this.sceneButton(s,'class="pill"')).join('')}</div>`:''
   }
   // Scenes without a room belong to the whole home.
-  homeButtons(){
-    return this.shared.scenes.filter(s=>!s.area).map(s=>this.sceneButton(s)).join('')+this.shared.actions.map(k=>`<button ${this.do('home',k)}>${this.icon(GLYPHS[k]||'play-outline')}<span>${this.w.actions[k]||esc(k)}</span></button>`).join('')
+  get quick(){return this.shared.quick||{order:[],hidden:[]}}
+  quickItems(){
+    return [...this.shared.scenes.filter(s=>!s.area).map(s=>({key:'scene:'+s.id,html:this.sceneButton(s)})),
+      ...this.shared.actions.map(k=>({key:'home:'+k,label:this.w.actions[k]||esc(k),icon:GLYPHS[k]||'play-outline',attrs:this.do('home',k)})),
+      ...(this.shared.shortcuts||[]).map(s=>({key:'own:'+s.id,label:esc(s.name),icon:s.icon,attrs:this.do('shortcut',s.id),active:s.active}))]
   }
   roomPart(){return ''}
   /** For an overview without quick actions, so that released scenes and actions stay within reach. */
   house(){
-    const buttons=this.homeButtons()
+    const buttons=this.p.quickButtons(this.quickItems())
     return buttons?`<article class="guestHouse"><h2>${this.w.home}</h2><div class="quick">${buttons}</div></article>`:''
   }
   /** What the automation of a room does right now, and how to pause it. */

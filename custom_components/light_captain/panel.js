@@ -77,7 +77,7 @@ const english={
   'Zone fehlt':'Zone missing','Zone fehlt oder ist nicht freigegeben':'Zone missing or not released','Keine aktive Zone':'No active zone','Keine aktive Raumpräsenz':'No active room occupancy','Zonennamen müssen eindeutig sein':'Zone names must be unique','Gruppennamen müssen eindeutig sein':'Group names must be unique','Namen oder Kennungen müssen eindeutig sein':'Names or keys must be unique','Dieser Name ist bereits vergeben':'This name is already taken','Bereich nicht gefunden':'Area not found','Bereich nicht mehr vorhanden':'Area no longer exists','Unbekannter Bereich in der Bildsicherung':'Unknown area in the picture backup','Light Captain ist nicht geladen':'Light Captain is not loaded','Einstellungen stammen aus einer neueren Version von Light Captain':'The settings come from a newer version of Light Captain',
   'Doppelte Leuchte, fehlende Präsenz oder Steuerung beschäftigt':'Duplicate light, missing occupancy or control busy','Zonen mit virtuellen Leuchten bleiben lokal. Connect-Freigaben ausschalten.':'Zones with virtual lights stay local. Turn off Connect sharing.','Auslöser für Zusatzlicht auswählen':'Select a trigger for the supplementary light','Im Simulationsbetrieb nur Vorschau möglich':'Only a preview is possible in simulation','Zusatzlicht ausdrücklich bestätigen':'Confirm the supplementary light explicitly','Rauchmelder oder Alarmanlage prüfen':'Check smoke detector or alarm system','Paniklicht nicht freigegeben':'Panic light not released',
   'Zeitprogramm benötigt eine zeitlich oder durch Bedingungen begrenzte Startregel ohne Präsenz- und Urlaubssimulation':'A time program needs a start rule limited by time or conditions, without occupancy and vacation simulation','Sensoren oder Ausschaltsperre prüfen':'Check sensors or switch-off lock','Simulation, Sensoren, Luxgrenzen oder Leistung prüfen':'Check simulation, sensors, illuminance limits or power','Rollladen oder Heizzone und Profil fehlen':'Shutter or heating zone and profile missing','Szenennamen oder Lichtzuordnung prüfen':'Check scene names or assigned lights','Alle vier Heizprofile angeben':'Enter all four heating profiles','Helligkeit fehlt':'Brightness missing','Zusatzaktionen erneut bestätigen':'Confirm the additional actions again','Captain-Dienst fehlt':'Captain service missing','Nicht geladen':'Not loaded','Helligkeitssensor liefert keinen Wert':'The illuminance sensor reports no value','Unbekannte Hausaktion':'Unknown whole-home action','Unbekannter Hauszustand':'Unknown home state','Unbekannte Sonderfunktion':'Unknown special function',
-  'Szene nicht gefunden':'Scene not found','Szene nicht freigegeben oder entfernt':'Scene not released or removed','Szene eventuell teilweise ausgeführt':'Scene may have run only in part','Szene enthält keine vorhandene Leuchte':'The scene contains no existing light','Verwendete Szene fehlt':'Used scene missing','Gruppenbefehl eventuell teilweise ausgeführt':'Group command may have run only in part','Keine freigegebenen Ziele':'No released targets','Nicht für alle Leuchten berechtigt':'No permission for all lights','Die Lichtbedienung ist für diesen Benutzer nicht freigegeben':'Light control is not released for this user',
+  'Szene nicht gefunden':'Scene not found','Szene nicht freigegeben oder entfernt':'Scene not released or removed','Szene eventuell teilweise ausgeführt':'Scene may have run only in part','Szene enthält keine vorhandene Leuchte':'The scene contains no existing light','Verwendete Szene fehlt':'Used scene missing','Verwendete Sonderfunktion fehlt':'Used special function missing','Wirkung auswählen':'Choose an effect','Schnellzugriff':'Quick action','Schnellzugriff nicht gefunden':'Quick action not found','Schnellzugriff nicht freigegeben oder entfernt':'Quick action not released or removed','Skript oder Gerät ist nicht verfügbar':'Script or device is not available','Keine dieser Leuchten ist gerade erreichbar oder frei':'None of these lights is reachable or free right now','Einige Leuchten haben den Befehl nicht angenommen':'Some lights did not accept the command','Dieser Hauszustand ist in Home Assistant oder einem anderen Captain eingeschaltet und endet dort':'This house state is switched on in Home Assistant or another Captain and ends there','Gruppenbefehl eventuell teilweise ausgeführt':'Group command may have run only in part','Keine freigegebenen Ziele':'No released targets','Nicht für alle Leuchten berechtigt':'No permission for all lights','Die Lichtbedienung ist für diesen Benutzer nicht freigegeben':'Light control is not released for this user',
   'Testwert gehört nicht zum Entwurf':'The test value does not belong to the draft','Zuerst einen passenden Auslöser auswählen':'Select a matching trigger first','Ereignisregel auswählen':'Select an event rule','Maximal 32 Bedingungen einschließlich Gruppen':'At most 32 conditions including groups','Leere oder zu tief verschachtelte Bedingungsgruppe':'Condition group is empty or nested too deeply','Eine Farbtemperaturregel benötigt mindestens 1000 K':'A colour temperature rule needs at least 1000 K','Zeit oder Anzahl außerhalb des zulässigen Bereichs':'Time or count outside the allowed range','Wiederholungen benötigen eine Dauer. Gesamtlaufzeit höchstens 24 Stunden.':'Repetitions need a duration. Total time at most 24 hours.','Wiederholungen brauchen mindestens zwei Sekunden Abstand':'Repetitions need a gap of at least two seconds','Ereignis benötigt ein begrenztes Wirkfenster und einen eindeutigen Auslöser':'An event needs a limited period and a clear trigger','Eigenen Ereignistyp und vollständigen Datenfilter wählen':'Choose a custom event type and a complete data filter','Eigene Connect-Ereignisse sind ausgeschlossen':'Own Connect events are excluded','Verknüpfte Lichtszene prüfen':'Check the linked light scene','Zielzone fehlt oder ist die Ausgangszone':'Target zone is missing or is the source zone','Für die Zeitplanzone eine begrenzte Startregel wählen':'Choose a limited start rule for the scheduled zone','Mehr als 100 eigene und verknüpfte Regeln':'More than 100 own and linked rules',
   'Szenenfolge fehlt':'Scene sequence missing','Szenenfolgen eindeutig benennen':'Give each scene sequence a unique name','Szenenfolge benötigt vorhandene reine Lichtszenen':'A scene sequence needs existing scenes with light only','Eine Folge darf höchstens 24 Stunden dauern':'A sequence can last at most 24 hours','Erster Schritt muss sofort starten':'The first step must start immediately','Leuchten der Folge prüfen':'Check the lights of the sequence','Abstand muss mindestens der Überblendung und einer Sekunde entsprechen':'The gap must be at least the transition and one second','Bereits eine Folge aktiv':'A sequence is already active','Folge ist nicht mehr aktiv':'The sequence is no longer active','Status der Folge hat sich geändert':'The state of the sequence has changed','Tageskurve muss von 00:00 bis 24:00 aufsteigend sein':'The daily curve must rise from 00:00 to 24:00',
   'Ungültige oder zyklische Lichtgruppe':'Invalid or circular light group','Leuchte mehrfach enthalten':'Light included more than once','Leere Lichtgruppe':'Empty light group','Ungültige Leistung':'Invalid power','Standby darf die Nennleistung nicht überschreiten':'Standby must not exceed the rated power','Effekt benötigt eingeschaltetes Licht ohne feste Farbe':'An effect needs a light that is on without a fixed colour','Effekt nicht verfügbar':'Effect unavailable','Leuchtenverwaltung nicht bereit':'Light management not ready','Genau eine Aktion auswählen':'Choose exactly one action','Entfernen einer vorhandenen Leuchte bestätigen':'Confirm the removal of an existing light','Registrierung der Leuchte prüfen und neu laden':'Check the registration of the light and reload','Zuerst Zonenzuordnung, Lichtgruppe, Lichtstudio und Leuchtenprofil prüfen':'First check zone, light group, light studio and light profile','Leuchte zuerst aus der HA-Lichtgruppe entfernen':'First remove the light from the HA light group',
@@ -252,7 +252,18 @@ const glyphs={
   'auto-fix':'M4 20 15 9 M13 7l4 4 M18 3v4 M16 5h4 M7 4v3 M5.500 5.500h3 M19 14v3 M17.500 15.500h3',
   'hand-back-right-outline':'M7 12V6a1.500 1.500 0 0 1 3 0v5 M10 10V4a1.500 1.500 0 0 1 3 0v6 M13 10V5a1.500 1.500 0 0 1 3 0v7 M16 9a1.500 1.500 0 0 1 3 0v6c0 4-3 6-6 6s-5-2-6-4l-3-5c1-1 2-1 3 0',
   'weather-sunset':'M3 18h18 M6 14a6 6 0 0 1 12 0 M12 3v3 M4 7l2 2 M20 7l-2 2',
-  'refresh':'M20 11a8 8 0 1 0-1 5 M20 4v7h-7'
+  'refresh':'M20 11a8 8 0 1 0-1 5 M20 4v7h-7',
+  'weather-night':'M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10z',
+  'sofa-outline':'M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3 M3 11h3v4h12v-4h3v7H3z M5 18v2 M19 18v2',
+  'bed-outline':'M3 6v13 M3 16h18v3 M21 16v-3a3 3 0 0 0-3-3h-7v6 M7 10a1.500 1.500 0 1 0 .1 0z',
+  'television':'M3 5h18v12H3z M8 21h8',
+  'silverware-fork-knife':'M7 3v18 M4 3v5a3 3 0 0 0 6 0V3 M17 21V3c-3 2-3 7-3 10h3',
+  'shower':'M4 21V7a4 4 0 0 1 8 0 M8 11a4 4 0 0 1 8 0z M9 14v2 M12 14v5 M15 14v2',
+  'book-open-variant':'M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1z M12 6v14',
+  'party-popper':'M4 20l5-12 7 7z M14 4v3 M18 6l-2 2 M20 11h-3',
+  'broom':'M19 4l-8 8 M8 10l6 6-3 5c-4 0-7-3-8-7z',
+  'door':'M6 21V3h12v18 M3 21h18 M14 12v.1',
+  'tree-outline':'M12 3a6 6 0 0 0-5 9 4 4 0 0 0 3 5h4a4 4 0 0 0 3-5 6 6 0 0 0-5-9z M12 10v11'
 }
 const icon=(name,own='')=>customElements.get('ha-icon')?`<ha-icon aria-hidden="true" icon="${own||'mdi:'+name}"></ha-icon>`:
   `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[name]||glyphs['lightbulb-group-outline']}"/></svg>`
@@ -397,7 +408,7 @@ class LightCaptain extends HTMLElement {
   async guestLoad(){
     const request=this.request=1+(this.request||0),here=()=>request===this.request&&this.plain()
     let file
-    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.2.1'))}
+    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.3.0'))}
     catch{this.homeFile=null;if(here()&&!this.data)this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
     if(!here())return
     if(!this.guest)this.language=this.guestLanguage()
@@ -441,7 +452,7 @@ class LightCaptain extends HTMLElement {
   async household(){
     if(!this.house){
       // The element must exist before it gets its values.
-      try{await (this.homeFile??=import('/light_captain/household.js?v=1.2.1'))}
+      try{await (this.homeFile??=import('/light_captain/household.js?v=1.3.0'))}
       catch{this.homeFile=null;this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
       if(!this.plain())return
       if(!this.house){
@@ -490,8 +501,8 @@ class LightCaptain extends HTMLElement {
   }
   // Scenes, light profiles and special functions live in their own file. Without it the panel works as before.
   async studioLoad(){
-    this.studioFile??=import('/light_captain/studio.js?v=1.2.1').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
-    this.handoverFile??=import('/light_captain/handover.js?v=1.2.1').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
+    this.studioFile??=import('/light_captain/studio.js?v=1.3.0').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
+    this.handoverFile??=import('/light_captain/handover.js?v=1.3.0').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
     await Promise.all([this.studioFile,this.handoverFile])
     try{await this.studio?.load();return null}catch(err){return err}
   }
@@ -3079,6 +3090,22 @@ class LightCaptain extends HTMLElement {
       ${list.length<found.length?`<button data-home-all="1">${en?'Show all':'Alle anzeigen'} · ${found.length}</button>`:''}
       ${quiet.length?`<p class="quiet">${quiet.join(' · ')}</p>`:''}</article>`
   }
+  // Every button of the quick actions in the order the administrator chose, hidden ones included. New ones go to the end.
+  quickList(items=[...(this.studio?.quickItems()||[]),...this.quickBuiltIn()]){
+    const order=new Map((this.studio?.quick.order||[]).map((key,i)=>[key,i])),place=q=>q.key.startsWith('scene:')?-1:order.get(q.key)??order.size
+    return items.sort((a,b)=>place(a)-place(b))
+  }
+  quickBuiltIn(){
+    const en=this.language==='en',modes=[...new Set(this.data.zones.map(z=>z.mode).filter(Boolean))]
+    return [{key:'rooms:off',label:en?'Shown rooms off':'Angezeigte Räume aus',icon:'lightbulb-off-outline',attrs:'data-all="off"'},
+      {key:'rooms:on',label:en?'Shown rooms on':'Angezeigte Räume an',icon:'lightbulb-group-outline',attrs:'data-all="on"'},
+      ...modes.flatMap(id=>(this.h.states[id]?.attributes?.options||[]).filter(m=>['Nacht','Abwesend','Reinigung','Filmabend','Normal'].includes(m))
+        .map(m=>({key:`mode:${id}=${m}`,label:`${this.name(id)} · ${m}`,icon:'play-outline',attrs:`data-mode="${m}" data-source="${esc(id)}"`})))]
+  }
+  quickButtons(items){
+    const hidden=new Set(this.studio?.quick.hidden)
+    return this.quickList(items).filter(q=>!hidden.has(q.key)).map(q=>q.html||`<button ${q.attrs} ${q.active===undefined?'':`aria-pressed="${q.active}"`}>${icon(q.icon)}<span>${q.label}</span></button>`).join('')
+  }
   homeWidget(key,config,view){
     const en=this.language==='en'
     if(key==='metrics'){
@@ -3090,11 +3117,8 @@ class LightCaptain extends HTMLElement {
     }
     if(key==='rooms')return this.homeRoomsCard(view)
     if(key==='actions'){
-      const modes=[...new Set(this.data.zones.map(z=>z.mode).filter(Boolean))]
-      return `<article>${this.cardHead(key)}<div class="quick">${this.studio?.homeButtons()||''}<button data-all="off">${icon('lightbulb-off-outline')}<span>${en?'Shown rooms off':'Angezeigte Räume aus'}</span></button>
-        <button data-all="on">${icon('lightbulb-group-outline')}<span>${en?'Shown rooms on':'Angezeigte Räume an'}</span></button>
-        ${modes.map(id=>(this.h.states[id]?.attributes?.options||[]).filter(m=>['Nacht','Abwesend','Reinigung','Filmabend','Normal'].includes(m))
-          .map(m=>`<button data-mode="${m}" data-source="${esc(id)}">${icon('play-outline')}<span>${this.name(id)} · ${m}</span></button>`).join('')).join('')}</div></article>`
+      const buttons=this.quickButtons(),edit=this.guest||!this.studio?'':`<button data-st="open|9|quick" aria-label="${en?'Edit quick actions':'Schnellzugriff bearbeiten'}">${icon('pencil-outline')}${en?'Edit':'Bearbeiten'}</button>`
+      return `<article>${this.cardHead(key,edit)}${buttons?`<div class="quick">${buttons}</div>`:`<p>${en?'All buttons are hidden.':'Alle Knöpfe sind ausgeblendet.'}</p>`}</article>`
     }
     if(key==='notices'){
       const rows=this.notices().map(([target,glyph,name,text])=>`<button class="line" ${target}>${icon(glyph)}<span><strong>${name}</strong><small>${text}</small></span>${icon('chevron-right')}</button>`)
@@ -3700,7 +3724,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [items,{deviationsView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_deviations',...change}),
-        import('/light_captain/captain-deviations.js?v=1.2.1')])
+        import('/light_captain/captain-deviations.js?v=1.3.0')])
       if(!box.isConnected)return
       box.hidden=!items.length
       const agree=this.root.querySelector('#connectAgree')
@@ -3716,7 +3740,7 @@ class LightCaptain extends HTMLElement {
   houseMode(){
     const show=file=>file.placeHouse(this,this.root.querySelector('[data-house]'),this.h,{self:'light_captain',en:this.language==='en'})
     if(this.houseFile)show(this.houseFile)
-    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.2.1')
+    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.3.0')
       .then(file=>{show(this.houseFile=file)},()=>{this.houseLoad=null})
   }
   /** Whether Light Captain adopts the house mode of 3D Captain, and what each mode does here. */
@@ -3727,7 +3751,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [state,{followView,followValues,modeName}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_follow',...change}),
-        import('/light_captain/captain-deviations.js?v=1.2.1')])
+        import('/light_captain/captain-deviations.js?v=1.3.0')])
       if(!box.isConnected)return
       const values=()=>box.querySelector('.cc-follow')?JSON.stringify(followValues(box.querySelector('.cc-follow'))):''
       // Without 3D Captain there is nothing to adopt. Choices that are not saved yet outlive the regular refresh.
@@ -4258,7 +4282,7 @@ class LightCaptain extends HTMLElement {
 <g fill="none" stroke="#ffca63" stroke-width="20" stroke-linecap="round">
 <path d="M256 60v28M134 109l20 20M378 109l-20 20M85 232h26M427 232h-26M218 387h76M237 418h38"/>
 </g><path fill="#112336" d="M256 154l18 57 56 19-56 17-18 83-18-83-56-17 56-19z"/>
-<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.2.1</div>
+<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.3.0</div>
     <button class="plain" data-collapse="1" aria-expanded="${!this.collapsed}" aria-label="Navigation">${this.collapsed?'»':'«'}</button></div>
     <nav>${(pages.length>1?pages:[]).map(i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" data-tab="${i}" class="tab ${page===i?'active':''}" aria-current="${page===i?'page':'false'}">${icon(icons[i])}<span>${tabs[i]}</span></button>`).join('')}</nav>
     <div class="sidefoot"><div><i></i><b>System OK</b></div><div><small>${this.language==='en'?'Last update':'Letzte Aktualisierung'}:<br>${this.loadedAt?this.loadedAt.toLocaleTimeString(this.language):'–'}</small>
@@ -4366,7 +4390,7 @@ class LightCaptain extends HTMLElement {
           return
         }
         if(d.deviation){await this.deviations({signature:d.deviation,accepted:d.accept==='true'});return}
-        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.2.1');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
+        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.3.0');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
         if(d.virtual){this.virtualManager();return}
         if(d.handover){this.handover.act(d.handover);return}
         if(d.fixture){this.editFixture(d.fixture);return}

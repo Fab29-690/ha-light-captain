@@ -7,11 +7,12 @@ function must remember between two evaluations and never survives a restart.
 from datetime import timedelta
 from hashlib import sha256
 
+from . import studio_config
 from .sensing import in_window, number, occupied, usable
 
 ALL = ("power", "brightness", "color", "effect")
 # Functions a person can start by hand. Sleep and cleaning light may have a trigger as well, all others need theirs.
-MANUAL = ("sleep", "cleaning", "guest")
+MANUAL = studio_config.STARTABLE
 # Buttons and events have no lasting state. Home Assistant keeps the time of the last press instead.
 PRESS = ("event.", "button.", "input_button.")
 NAMES = {"wake": "Aufwachlicht", "sleep": "Einschlaflicht", "follow": "Mitlaufendes Licht", "replay": "Urlaubslicht",

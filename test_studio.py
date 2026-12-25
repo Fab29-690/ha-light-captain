@@ -478,6 +478,51 @@ async def services():
         raise AssertionError(service)
 
 
+async def shortcuts():
+    """Own quick actions: every effect, and refusals that say why."""
+    own = [dict(id="read", name="Lesen", targets=[area("living")], **{"except": [light("light.shelf")]}, level=30, kelvin=3000),
+           dict(id="dark", name="Dunkel", do="off", targets=[dict(type="home", id="")]),
+           dict(id="film", name="Filmstart", kind="scene", scene="film"), dict(id="clean", name="Putzlicht", kind="function", function="c"),
+           dict(id="sleep", name="Schlafen", kind="state", state="sleep"), dict(id="awake", name="Wach", kind="state", state="sleep", do="off"),
+           dict(id="script", name="Skript", kind="entity", entity="script.film"), dict(id="bell", name="Taster", kind="entity", entity="input_button.bell"),
+           dict(id="gone", name="Weg", kind="entity", entity="script.gone")]
+    home = Home(FLAT, [zone("Wohnen", ["light.sofa"], presence="binary_sensor.p", auto=True)],
+                dict(shortcuts=own, scenes=[scene("Film", item(light("light.sofa"), 10), restore=True)], house=dict(sleep="input_boolean.sleep"),
+                     functions=[dict(id="c", name="Putzen", type="cleaning", run="live", targets=[area("hall")])]),
+                sensors={"binary_sensor.p": "off", "script.film": "off", "input_button.bell": "unknown", "input_boolean.sleep": "off"})
+    press = lambda key: home.ws(api.run_studio, action="shortcut", key=key, active=True, area="")
+    active = lambda: api.runtime(home.studio)["shortcuts"]
+    await home.tick(1)
+    assert await press("read") is True and home.level("light.sofa") == 30 and home.kelvin("light.sofa") == 3000 and home.level("light.shelf") == 0
+    await home.tick(1); assert home.level("light.sofa") == 30 and home.c.runtime[0]["pause"] > TIME.tick, "the zone steps back as after any manual change"
+    await press("read"); assert home.level("light.sofa") == 0
+    await press("film"); await home.tick(1); assert home.level("light.sofa") == 10 and active() == ["film"]
+    await press("film"); await home.tick(1); assert home.level("light.sofa") == 0 and active() == []
+    await press("clean"); await home.tick(1); assert home.level("light.hall") == 100 and active() == ["clean"]
+    await press("clean"); await home.tick(1); assert home.level("light.hall") == 0
+    home.hand("light.shelf", 50); home.hand("light.hall", 50)
+    await press("dark"); assert not any(home.level(e) for e in FLAT)
+    await press("sleep"); await home.tick(1); assert "sleep" in home.studio.env.house and active() == ["sleep"]
+    await press("sleep"); await home.tick(1); assert "sleep" not in home.studio.env.house
+    await press("awake"); assert "sleep" not in home.studio.data["house"]
+    home.sensor("input_boolean.sleep", "on"); await home.tick(1)
+    assert (await press("awake"))[1] == "refused" and "endet dort" in (await press("sleep"))[2] and "sleep" not in home.studio.data["house"]
+    await press("script"); assert home.calls[-1] == ("script", "turn_on", {"entity_id": "script.film"})
+    await press("bell"); assert home.calls[-1] == ("input_button", "press", {"entity_id": "input_button.bell"})
+    assert (await press("gone"))[1] == "refused" and (await press("nix"))[1] == "refused"
+    for eid in ("light.sofa",):
+        home.put(eid, "unavailable")
+    assert (await press("read"))[1] == "refused"
+    save = lambda **changes: home.ws(api.save_studio, revision=home.studio.revision, changes=changes)
+    assert "Filmstart" in (await save(scenes=[]))[2] and "Putzlicht" in (await save(functions=[]))[2], "a used scene or function cannot disappear unnoticed"
+    for broken in (dict(kind="scene"), dict(kind="light"), dict(kind="entity", entity="lock.door"), dict(kind="entity", entity="light.sofa"), dict(kind="state", state="away"),
+                   dict(targets=[light("")]), dict(icon='x" onload="'), dict(targets=[area("living")], do="blink")):
+        assert (await save(shortcuts=[dict(id="x", name="X", **broken)]))[1] == "invalid", broken
+    assert (await save(quick=dict(order=["own:read", "own:read"])))[1] == "invalid"
+    await save(quick=dict(order=["own:film", "rooms:on"], hidden=["rooms:off"]))
+    assert home.studio.config["quick"] == dict(order=["own:film", "rooms:on"], hidden=["rooms:off"]) and len(home.studio.config["shortcuts"]) == len(own)
+
+
 async def simulation():
     """The simulator runs the live rules, sends nothing and leaves no trace."""
     fns = [dict(id="wake", name="Wecker", type="wake", run="trial", targets=[light("light.shelf")], time="06:30", days=[], minutes=30),
@@ -571,7 +616,7 @@ async def household_services():
     assert await call("person", "activate_scene", scene="Film") == "Unauthorized"
 
 
-TESTS = (untouched, scenes_and_priorities, manual_and_adaptive, adaptive_steps, zones_with_studio, daylight, special, triggers, rooms_and_house, robustness, last_changed, panel, services, household_services, simulation, large)
+TESTS = (untouched, scenes_and_priorities, manual_and_adaptive, adaptive_steps, zones_with_studio, daylight, special, triggers, rooms_and_house, robustness, last_changed, panel, services, household_services, shortcuts, simulation, large)
 
 
 async def main():

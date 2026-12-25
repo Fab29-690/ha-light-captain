@@ -187,7 +187,37 @@
    ],
    "actions": [
     "all_off"
-   ]
+   ],
+   "shortcuts": [
+    {
+     "id": "couch",
+     "name": "Couch",
+     "icon": "sofa-outline",
+     "active": false
+    },
+    {
+     "id": "movie",
+     "name": "Filmstart",
+     "icon": "lightning-bolt",
+     "active": false
+    },
+    {
+     "id": "tv",
+     "name": "Fernseher",
+     "icon": "lightning-bolt",
+     "active": false
+    }
+   ],
+   "quick": {
+    "order": [
+     "own:tv",
+     "rooms:on",
+     "own:couch"
+    ],
+    "hidden": [
+     "rooms:off"
+    ]
+   }
   }
  },
  "analysis": {
@@ -481,7 +511,37 @@
    ],
    "actions": [
     "all_off"
-   ]
+   ],
+   "shortcuts": [
+    {
+     "id": "couch",
+     "name": "Couch",
+     "icon": "sofa-outline",
+     "active": false
+    },
+    {
+     "id": "movie",
+     "name": "Filmstart",
+     "icon": "lightning-bolt",
+     "active": false
+    },
+    {
+     "id": "tv",
+     "name": "Fernseher",
+     "icon": "lightning-bolt",
+     "active": false
+    }
+   ],
+   "quick": {
+    "order": [
+     "own:tv",
+     "rooms:on",
+     "own:couch"
+    ],
+    "hidden": [
+     "rooms:off"
+    ]
+   }
   }
  }
 }

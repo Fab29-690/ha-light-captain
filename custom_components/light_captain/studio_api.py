@@ -51,6 +51,7 @@ def runtime(studio):
         house={k: v.get("until") for k, v in studio.data["house"].items()},
         states=sorted(studio.env.house) if studio.env else [],
         activities=studio.data["activities"],
+        shortcuts=[s["id"] for s in studio.config["shortcuts"] if studio.shortcut_active(s, studio.env or studio.env_now(clock))],
         preview=round(studio.preview["until"]-clock) if studio.preview else 0,
         recorded={e: len(d) for e, d in studio.data["replay"].items()},
         partners=dict(c.partners.found) if c.partners else {},
@@ -167,7 +168,7 @@ def import_studio(hass, connection, msg):
     connection.send_result(msg["id"], dict(sections=present, changes=changes, unknown=unknown[:50], applied=msg["apply"], revision=studio.revision))
 
 
-ACTIONS = ("scene_start", "scene_stop", "function_start", "function_stop", "state", "activity", "home", "release", "zone_release", "preview_stop")
+ACTIONS = ("scene_start", "scene_stop", "function_start", "function_stop", "state", "activity", "home", "shortcut", "release", "zone_release", "preview_stop")
 
 
 async def act(studio, action, key="", *, active=True, area="", hours=None, minutes=None, user=None):
@@ -193,6 +194,8 @@ async def act(studio, action, key="", *, active=True, area="", hours=None, minut
         if key not in HOME_NAMES:
             raise ValueError("Unbekannte Hausaktion")
         return await studio.run_home(key, clock)
+    elif action == "shortcut":
+        await studio.run_shortcut(key, clock, user)
     elif action == "release":
         studio.release_override(key or None)
     elif action == "zone_release":

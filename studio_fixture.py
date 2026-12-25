@@ -31,6 +31,8 @@ STUDIO = dict(
                dict(id="melder", name="Rauch im Flur", type="alarm", triggers=[dict(entity="binary_sensor.door", state="on")], targets=[dict(type="home", id="")]),
                dict(id="klingel", name="Klingel", type="notify", run="trial", entity="binary_sensor.bell", targets=[light("light.hall")], color="#4a90d9", level=70)],
     activities=[dict(id="lesen", name="Lesen", area="living", kind="read", scene="film", minutes=90)],
+    shortcuts=[dict(id="lesen", name="Lese<b>ecke", icon="book-open-variant", targets=[light("light.sofa")], level=60, kelvin=3000),
+               dict(id="schlafen", name="Schlafen", kind="state", state="sleep", icon="bed-outline")],
     home=dict(night=dict(active=True, off=[dict(type="home", id="")], states=dict(sleep=True))),
     zones={"Wohnen": dict(presence=dict(active=True, hold=600, dynamic=True), lux=dict(active=True, target=300, sensors=[dict(entity="sensor.lux")]))},
 )

@@ -32,7 +32,12 @@ def home():
     scene = lambda key, name, target, **more: dict(id=key, name=name, fade=0, steps=[dict(items=[dict(target=target, level=20, kelvin=2200)])], **more)
     result = Home(LAMPS, zones, dict(scenes=[scene("film", "Film", light("light.sofa"), area="living", expose=True, favorite=True), scene("secret", "Geheim", light("light.sofa"), area="living"),
                                              scene("away", "Flurlicht", area("hall"), expose=True)],
-                                     home=dict(all_off=dict(active=True, off=[dict(type="home", id="")]))), sensors=SENSORS)
+                                     home=dict(all_off=dict(active=True, off=[dict(type="home", id="")])),
+                                     shortcuts=[dict(id="couch", name="Couch", icon="sofa-outline", do="on", targets=[light("light.sofa")], level=40, household=True),
+                                                dict(id="private", name="Geheimer Knopf", targets=[light("light.sofa")]),
+                                                dict(id="movie", name="Filmstart", kind="scene", scene="secret", household=True),
+                                                dict(id="tv", name="Fernseher", kind="entity", entity="input_boolean.tv", household=True)],
+                                     quick=dict(order=["own:tv", "own:private", "rooms:on", "mode:input_select.secret=Nacht", "own:couch"], hidden=["rooms:off", "own:private"])), sensors=SENSORS)
     result.c.utc = lambda: TIME.wall
     result.states["sensor.power"].attributes["unit_of_measurement"] = "W"
     result.entry.options.update(
@@ -107,6 +112,10 @@ async def content():
     assert [p["name"] for p in living["presets"]] == ["Lesen"] and living["lux"] != living["power"] and page["stats"] == [] and living["dailyWh"] == 0
     assert page["details"][0]["presence"] == "on" and page["details"][0]["watts"] == 12 and page["details"][0]["control"] and page["fixed"] == []
     assert [s["id"] for s in page["shared"]["scenes"]] == ["film", "away"] and page["shared"]["actions"] == ["all_off"]
+    assert [(s["id"], s["icon"], s["active"]) for s in page["shared"]["shortcuts"]] == [("couch", "sofa-outline", False), ("movie", "lightning-bolt", False), ("tv", "lightning-bolt", False)]
+    assert page["shared"]["quick"] == dict(order=["own:tv", "rooms:on", "own:couch"], hidden=["rooms:off"])
+    plain = await ask(house, user, hh.household)
+    assert [s["id"] for s in plain["shortcuts"]] == ["tv", "couch", "movie"] and plain["actions"] == ["all_off"]
     assert page["energyToday"]["kwh"] == .12, "a figure the administrator put on the overview"
     assert (await ask(house, user, hh.household_overview, view="analysis"))["stats"] == [], "the analysis has its own release"
     assert (await ask(house, user, hh.household_values))["living"]["temperature"]["value"] == 21.5
@@ -137,10 +146,15 @@ async def rights():
     assert await ask(house, few, hh.household_run, action="pause", zone="Wohnen") == "refused"
     assert await ask(house, few, hh.household_run, action="home", key="all_off") == "refused"
     assert await ask(house, few, hh.household_run, action="scene", key="film") is True
+    assert [s["id"] for s in page["shared"]["shortcuts"]] == ["couch", "movie"], "the switch of the television is not theirs"
+    assert await ask(house, few, hh.household_run, action="shortcut", key="tv") == "refused" and not [c for c in house.calls if c[0] == "input_boolean"]
     user = person()
     for zone_name, key in (("Wohnen", "Kino"), ("Wohnen", "Warm"), ("Keller", "Lesen")):
         assert await ask(house, user, hh.household_run, action="preset", zone=zone_name, key=key) == "refused"
     assert await ask(house, user, hh.household_run, action="scene", key="secret") == "refused"
+    assert await ask(house, user, hh.household_run, action="shortcut", key="private") == "refused" and await ask(house, user, hh.household_run, action="shortcut", key="gone") == "refused"
+    assert await ask(house, user, hh.household_run, action="shortcut", key="tv") is True and house.calls[-1] == ("input_boolean", "toggle", {"entity_id": "input_boolean.tv"})
+    assert await ask(house, user, hh.household_run, action="shortcut", key="couch") is True and house.level("light.sofa") == 40
     before = {k: v for k, v in house.entry.options.items() if k != "holds"}
     assert await ask(house, user, hh.household_run, action="pause", zone="Wohnen", mode="day") is True
     detail = (await ask(house, user, hh.household_overview))["details"][0]

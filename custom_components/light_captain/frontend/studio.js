@@ -63,9 +63,15 @@ const RELEASE=[['time','Nach einer Zeit','After some time'],['enter','Beim näch
 const CLASSES=[['alarm','Alarmlicht','Alarm light'],['emergency','Notfall und Zusatzlicht','Emergency and additional light'],['manual','Bedienung von Hand','Manual control'],['mode','Sonderfunktionen','Special functions'],['scene','Szenen','Scenes'],['night','Schlaf und Nacht','Sleep and night'],['resident','Heimkehr und persönliche Vorgaben','Arrival and personal settings'],['presence','Anwesenheit','Presence'],['adaptive','Lichtprofil','Light profile'],['daylight','Tageslichtregelung','Daylight control'],['eco','Energiesparen','Energy saving'],['base','Grundeinstellung','Base setting']]
 const ACTIVITIES=[['work','Arbeiten','Work'],['read','Lesen','Read'],['cook','Kochen','Cook'],['tv','Fernsehen','Watch TV'],['dine','Essen','Dine'],['relax','Entspannen','Relax'],['sleep','Schlafen','Sleep'],['clean','Reinigen','Clean'],['guests','Gäste','Guests']]
 const HOME=[['all_off','Alles ausschalten','Everything off','lightbulb-off-outline'],['leave','Haus verlassen','Leave home','arrow-left'],['arrive','Nach Hause kommen','Come home','home-lightbulb-outline'],['night','Gute Nacht','Good night','eye-off-outline'],['morning','Guten Morgen','Good morning','white-balance-sunny'],['vacation','Urlaubsmodus','Vacation mode','weather-sunset'],['guest','Gästemodus','Guest mode','account-group']]
+// Quick actions a person creates. The icons exist in Home Assistant under the same names.
+const SHORTCUT_ICONS=[['lightning-bolt','Blitz','Lightning'],['lightbulb-group-outline','Leuchten','Lights'],['lightbulb-off-outline','Licht aus','Light off'],['white-balance-sunny','Sonne','Sun'],['weather-night','Mond','Moon'],['home-lightbulb-outline','Haus','House'],['sofa-outline','Sofa','Couch'],['bed-outline','Bett','Bed'],['television','Fernseher','Television'],['silverware-fork-knife','Essen','Meal'],['shower','Dusche','Shower'],['book-open-variant','Buch','Book'],['party-popper','Feier','Party'],['broom','Besen','Broom'],['door','Tür','Door'],['tree-outline','Garten','Garden'],['palette-outline','Farbe','Colour'],['star-outline','Stern','Star'],['account-group','Personen','People'],['power','Ein und Aus','Power']]
+const SHORTCUT={name:'',icon:'lightning-bolt',kind:'light',do:'toggle',targets:[],except:[],level:0,kelvin:0,color:'',scene:'',function:'',state:'',entity:'',household:false}
+// What counts for each effect. Everything else goes back to its default, so nothing hidden stays behind.
+const SHORTCUT_USES={light:['do','targets','except','level','kelvin','color'],scene:['scene'],function:['function'],state:['do','state'],entity:['entity']}
+const STARTABLE=['sleep','cleaning','guest']
 const PROPS={power:['Ein und Aus','On and off'],brightness:['Helligkeit','Brightness'],color:['Farbe','Colour'],effect:['Effekt','Effect']}
 const SCOPES=[['home','Ganzes Haus','Whole home'],['building','Gebäude','Buildings'],['floor','Etagen','Floors'],['area','Räume','Rooms'],['zone','Zonen','Zones'],['group','Lichtbereiche','Light areas'],['light','Einzelne Leuchten','Single lights']]
-const SECTIONS={priorities:['Prioritäten','Priorities'],release:['Rückkehr zur Automatik','Return to automation'],buildings:['Gebäude','Buildings'],groups:['Lichtbereiche','Light areas'],profiles:['Lichtprofile','Light profiles'],assignments:['Zuordnungen der Profile','Profile assignments'],adaptive:['Tempo der Anpassung','Adjustment speed'],lights:['Grenzwerte je Leuchte','Limits per light'],zones:['Erweiterte Regelung der Zonen','Advanced zone control'],scenes:['Szenen','Scenes'],palettes:['Farbpaletten','Colour palettes'],functions:['Sonderfunktionen','Special functions'],activities:['Raumaktivitäten','Room activities'],home:['Hausaktionen','Whole-home actions'],house:['Hauszustände','House states'],log:['Aufbewahrung','Retention'],health:['Diagnosewerte','Diagnosis values']}
+const SECTIONS={priorities:['Prioritäten','Priorities'],release:['Rückkehr zur Automatik','Return to automation'],buildings:['Gebäude','Buildings'],groups:['Lichtbereiche','Light areas'],profiles:['Lichtprofile','Light profiles'],assignments:['Zuordnungen der Profile','Profile assignments'],adaptive:['Tempo der Anpassung','Adjustment speed'],lights:['Grenzwerte je Leuchte','Limits per light'],zones:['Erweiterte Regelung der Zonen','Advanced zone control'],scenes:['Szenen','Scenes'],palettes:['Farbpaletten','Colour palettes'],functions:['Sonderfunktionen','Special functions'],activities:['Raumaktivitäten','Room activities'],home:['Hausaktionen','Whole-home actions'],shortcuts:['Eigene Schnellzugriffe','Own quick actions'],quick:['Reihenfolge im Schnellzugriff','Order of the quick actions'],house:['Hauszustände','House states'],log:['Aufbewahrung','Retention'],health:['Diagnosewerte','Diagnosis values']}
 const PRESENT='binary_sensor|input_boolean|switch|person|device_tracker|media_player'
 const words=list=>Object.fromEntries(list.map(([k,...n])=>[k,n]))
 // Notes of the engine come in German. Everything unknown stays as it is.
@@ -229,7 +235,8 @@ export class Studio{
   backBar(){return `<div class="roomBar"><button class="back" data-st="sub|9|">${this.icon('arrow-left')}${this.t('Einstellungen','Settings')}</button></div>`}
   settingsLines(line){
     if(!this.data)return ''
-    return line('data-st="sub|9|priorities"','hand-back-right-outline',this.t('Prioritäten und Rückkehr','Priorities and return'),this.t('Wer gewinnt, wenn sich Wünsche widersprechen, und wann die Automatik wieder übernimmt','Who wins if requests contradict each other, and when automation takes over again'))+
+    return line('data-st="sub|9|quick"','lightning-bolt',this.t('Schnellzugriff','Quick actions'),this.t('Eigene Knöpfe für die Übersicht hinzufügen, bearbeiten und sortieren','Add, edit and sort your own buttons for the overview'))+
+      line('data-st="sub|9|priorities"','hand-back-right-outline',this.t('Prioritäten und Rückkehr','Priorities and return'),this.t('Wer gewinnt, wenn sich Wünsche widersprechen, und wann die Automatik wieder übernimmt','Who wins if requests contradict each other, and when automation takes over again'))+
       line('data-st="sub|9|house"','account-group',this.t('Hauszustände','House states'),this.t('Schlafen, Urlaub, Gäste, Energiesparen und wer zu Hause ist','Sleep, vacation, guests, energy saving and who is home'))+
       line('data-st="sub|9|limits"','lightbulb-on-outline',this.t('Leuchten und Aufbewahrung','Lights and retention'),this.t('Grenzwerte einzelner Leuchten, Protokoll und Diagnose','Limits of single lights, log and diagnosis'))+
       line('data-st="sub|9|backup"','content-save',this.t('Szenen und Profile sichern','Back up scenes and profiles'),this.t('Exportieren, prüfen und einzelne Teile wiederherstellen','Export, check and restore single parts'))
@@ -286,7 +293,7 @@ export class Studio{
   }
   field(f,v,all,index){
     const label=esc(this.w(f.l)),req=f.required?'required':'',unit=f.unit?`<small>${esc(this.w(f.unit))}</small>`:''
-    const wrap=(body,cls='')=>`<div class="field ${cls}" data-f="${f.k}">${body}</div>`,group=body=>wrap(`<fieldset ${f.required?'data-needed':''}><legend>${label}</legend>${body}</fieldset>`,'wide')
+    const wrap=(body,cls='')=>`<div class="field ${cls}" data-f="${f.k}" ${f.when?`data-when="${esc(JSON.stringify(f.when))}"`:''}>${body}</div>`,group=body=>wrap(`<fieldset ${f.required?'data-needed':''}><legend>${label}</legend>${body}</fieldset>`,'wide')
     if(f.later&&!index)return wrap(`<input type="hidden" value="0">`,'gone')
     switch(f.kind){
       case 'text':return wrap(`<label>${label}<input type="text" maxlength="${f.max||80}" ${req} value="${esc(v)}"></label>`)
@@ -300,7 +307,11 @@ export class Studio{
       case 'maybe':return wrap(`<label>${label}<span><input type="number" min="${f.min}" max="${f.max}" placeholder="${this.t('wie Szene','as scene')}" value="${v??''}">${unit}</span></label>`)
       case 'bool':return wrap(`<label class="check"><input type="checkbox" ${v?'checked':''}><span>${label}</span></label>`,'wide')
       case 'time':return wrap(`<label>${label}<input type="time" required value="${esc(v)}"></label>`)
-      case 'select':return wrap(`<label>${label}<select>${this.options(f.options,v)}</select></label>`)
+      case 'select':return wrap(`<label>${label}<select ${req}>${this.options(f.options,v)}</select></label>`)
+      case 'icon':{
+        const known=SHORTCUT_ICONS.some(i=>i[0]===v)?SHORTCUT_ICONS:[[v,v],...SHORTCUT_ICONS],group=`icon${this.serial=1+(this.serial||0)}`
+        return wrap(`<fieldset><legend>${label}</legend><div class="iconPick">${known.map(([k,de,en])=>`<label title="${esc(this.t(de,en??de))}"><input type="radio" name="${group}" value="${esc(k)}" aria-label="${esc(this.t(de,en??de))}" ${k===v?'checked':''}>${this.icon(k)}</label>`).join('')}</div></fieldset>`,'wide')
+      }
       case 'days':case 'checks':{
         const rows=f.kind==='days'?DAYS.map((d,i)=>[i,...d]):f.options
         return group(`<div class="days">${rows.map(([k,de,en])=>`<label><input type="checkbox" value="${k}" ${v?.includes(k)?'checked':''}>${this.t(de,en)}</label>`).join('')}</div>`)
@@ -351,6 +362,7 @@ export class Studio{
         case 'number':result[f.k]=Number(input.value);break
         case 'maybe':result[f.k]=input.value===''?null:Number(input.value);break
         case 'bool':result[f.k]=input.checked;break
+        case 'icon':result[f.k]=box.querySelector(':checked').value;break
         case 'days':result[f.k]=checked().map(Number);break
         case 'checks':case 'entities':result[f.k]=checked();break
         case 'targets':result[f.k]=checked().map(v=>{const i=v.indexOf('|');return {type:v.slice(0,i),id:v.slice(i+1)}});break
@@ -421,12 +433,13 @@ export class Studio{
         }
         this.live(form)
       }
+      if(form.querySelector('[data-when]'))this.live(form)
     })
     form.onsubmit=e=>{
       e.preventDefault()
       alert.textContent=''
       const bad=[...form.querySelectorAll('input,select')].find(n=>!n.closest('[hidden]')&&!n.checkValidity())
-      const empty=[...form.querySelectorAll('[data-needed]')].find(n=>!n.querySelector(':checked'))
+      const empty=[...form.querySelectorAll('[data-needed]')].find(n=>!n.closest('[hidden]')&&!n.querySelector(':checked'))
       if(bad||empty){
         const node=bad||empty
         for(let d=node.closest('details');d;d=d.parentElement.closest('details'))d.open=true
@@ -447,6 +460,11 @@ export class Studio{
   }
   // A lamp that cannot do something does not offer it. The effect list follows the chosen target.
   live(form){
+    // Fields that belong to one choice only, for example the scene of a quick action.
+    for(const box of form.querySelectorAll('[data-when]')){
+      const scope=box.closest('[data-scope]')
+      box.hidden=Object.entries(JSON.parse(box.dataset.when)).some(([k,values])=>!values.includes(scope.querySelector(`[data-f=${k}] select`)?.value))
+    }
     // Settings of a trigger only show once there is one.
     for(const select of form.querySelectorAll('[data-watch]')){
       const scope=select.closest('[data-scope]'),press=PRESS.test(select.value)
@@ -825,8 +843,8 @@ export class Studio{
   }
   homePage(){
     const states=words(STATES)
-    return `<div class="head"><h2>${this.t('Ganzes Haus','Whole home')}</h2></div><p>${this.t('Eine Hausaktion erscheint in der Übersicht unter „Schnellaktionen“, sobald du sie freigibst. Vorher schaltet sie nichts.','A whole-home action appears on the overview under quick actions once you release it. Before that it switches nothing.')}</p>
-      ${HOME.some(([k])=>this.data.home[k].active)&&!this.p.overviewConfig().widgets.includes('actions')?`<article><p>${this.t('Deine Übersicht zeigt den Baustein „Schnellaktionen“ noch nicht.','Your overview does not show the section “Quick actions” yet.')}</p><button data-home="edit">${this.t('Übersicht bearbeiten','Edit overview')}</button></article>`:''}
+    return `<div class="head"><h2>${this.t('Ganzes Haus','Whole home')}</h2></div><p>${this.t('Eine Hausaktion erscheint in der Übersicht unter „Schnellzugriff“, sobald du sie freigibst. Vorher schaltet sie nichts.','A whole-home action appears on the overview under quick actions once you release it. Before that it switches nothing.')}</p>
+      ${HOME.some(([k])=>this.data.home[k].active)&&!this.p.overviewConfig().widgets.includes('actions')?`<article><p>${this.t('Deine Übersicht zeigt den Baustein „Schnellzugriff“ noch nicht.','Your overview does not show the section “Quick actions” yet.')}</p><button data-home="edit">${this.t('Übersicht bearbeiten','Edit overview')}</button></article>`:''}
       <div class="grid">${HOME.map(([k,de,en,glyph])=>{
         const a=this.data.home[k],set=Object.entries(a.states).map(([s,on])=>this.w(states[s])+(on?this.t(' ein',' on'):this.t(' aus',' off')))
         return `<article class="studioCard"><div class="head"><h3>${this.icon(glyph)} ${this.t(de,en)}</h3><small>${a.active?this.t('Freigegeben','Released'):this.t('Nicht freigegeben','Not released')}</small></div>
@@ -837,12 +855,75 @@ export class Studio{
   editHome(key){
     const a=clone(this.data.home[key]),row=HOME.find(h=>h[0]===key),choice=[['','Unverändert','Unchanged'],['on','Einschalten','Switch on'],['off','Ausschalten','Switch off']]
     for(const [s] of STATES)a['state_'+s]=s in a.states?a.states[s]?'on':'off':''
-    this.form({title:this.t(row[1],row[2]),value:a,list:[flag('active',['Freigeben und in den Schnellaktionen anbieten','Release and offer in the quick actions']),targets('off',['Ausschalten','Switch off']),targets('except',['Davon ausgenommen, zum Beispiel Aquarium oder Flur','Except, for example aquarium or hall']),{k:'scene',kind:'scene',l:['Danach diese Szene starten','Then start this scene']},...STATES.filter(s=>s[0]!=='away').map(([s,de,en])=>pick('state_'+s,[de,en],choice,adv))],
+    this.form({title:this.t(row[1],row[2]),value:a,list:[flag('active',['Freigeben und im Schnellzugriff anbieten','Release and offer in the quick actions']),targets('off',['Ausschalten','Switch off']),targets('except',['Davon ausgenommen, zum Beispiel Aquarium oder Flur','Except, for example aquarium or hall']),{k:'scene',kind:'scene',l:['Danach diese Szene starten','Then start this scene']},...STATES.filter(s=>s[0]!=='away').map(([s,de,en])=>pick('state_'+s,[de,en],choice,adv))],
       save:v=>{
         const states={}
         for(const [s] of STATES){if(v['state_'+s])states[s]=v['state_'+s]==='on';delete v['state_'+s]}
         return this.save({home:{...this.c.home,[key]:{...v,states}}})
       }})
+  }
+
+  // Quick actions
+  shortcutText(s){
+    const list=l=>l.map(t=>this.target(t)).join(', '),does={toggle:['Umschalten','Toggle'],on:['Einschalten','Switch on'],off:['Ausschalten','Switch off']}
+    if(s.kind==='light')return this.w(does[s.do])+': '+list(s.targets)+(s.except.length?' · '+this.t('ohne ','without ')+list(s.except):'')+(s.do==='off'?'':(s.level?` · ${s.level} %`:'')+(s.color?' · '+this.t('Farbe','colour'):s.kelvin?` · ${s.kelvin} K`:''))
+    if(s.kind==='scene')return this.t('Szene: ','Scene: ')+esc(this.c.scenes.find(x=>x.id===s.scene)?.name)
+    if(s.kind==='function')return this.t('Sonderfunktion: ','Special function: ')+esc(this.c.functions.find(x=>x.id===s.function)?.name)
+    if(s.kind==='state')return this.w(words(STATES)[s.state])+': '+this.w(does[s.do])
+    return this.name(s.entity)+(this.p.h.states[s.entity]?'':this.t(' · fehlt',' · missing'))
+  }
+  quickPage(){
+    const rows=this.p.quickList(),hidden=new Set(this.quick.hidden),waiting=HOME.filter(([k])=>!this.data.home[k].active)
+    const fixed={'rooms:off':this.t('Schaltet alle Leuchten der angezeigten Räume aus','Switches off all lights in the shown rooms'),'rooms:on':this.t('Schaltet alle Leuchten der angezeigten Räume ein','Switches on all lights in the shown rooms')}
+    const about=q=>{
+      const [kind,id]=[q.key.slice(0,q.key.indexOf(':')),q.key.slice(q.key.indexOf(':')+1)]
+      if(kind==='own')return [this.shortcutText(this.c.shortcuts.find(s=>s.id===id)),`shortcutEdit|${id}`,this.t('Bearbeiten','Edit')]
+      if(kind==='home'){
+        const a=this.data.home[id]
+        return [[a.off.length?this.t('Schaltet aus: ','Switches off: ')+a.off.map(t=>this.target(t)).join(', '):'',a.scene?this.t('Szene: ','Scene: ')+esc(this.c.scenes.find(s=>s.id===a.scene)?.name):''].filter(Boolean).join(' · ')||this.t('Hausaktion','Whole-home action'),`homeEdit|${id}`,this.t('Bearbeiten','Edit')]
+      }
+      return kind==='rooms'?[fixed[q.key],`shortcutFrom|${id}`,this.t('Anpassen','Customise')]:[this.t('Stellt den Hausmodus um','Changes the home mode')]
+    }
+    return this.backBar()+`<div class="head"><h2>${this.t('Schnellzugriff','Quick actions')}</h2><button class="active" data-st="shortcutEdit|new">${this.icon('plus')}${this.t('Schnellzugriff hinzufügen','Add quick action')}</button></div>
+      <p>${this.t('Diese Knöpfe stehen auf der Übersicht im Baustein „Schnellzugriff“. Das Auge blendet einen Knopf ein oder aus.','These buttons are in the section “Quick actions” on the overview. The eye shows or hides a button.')}</p>
+      ${this.p.overviewConfig().widgets.includes('actions')?'':`<article><p>${this.t('Deine Übersicht zeigt den Baustein „Schnellzugriff“ noch nicht.','Your overview does not show the section “Quick actions” yet.')}</p><button data-home="edit">${this.t('Übersicht bearbeiten','Edit overview')}</button></article>`}
+      <article class="quickRows">${rows.map((q,i)=>{
+        const [text,edit,word]=about(q),off=hidden.has(q.key),key=esc(q.key)
+        return `<div class="line ${off?'quickOff':''}">${this.icon(q.icon)}<span><strong>${q.label}</strong><small>${text}${off?' · '+this.t('Ausgeblendet','Hidden'):''}</small></span><span class="lineEnd">
+          <button data-st="quickMove|${key}|-1" ${i?'':'disabled'} aria-label="${this.t('Nach vorn','Move earlier')} · ${q.label}">${this.icon('arrow-up')}</button><button data-st="quickMove|${key}|1" ${i<rows.length-1?'':'disabled'} aria-label="${this.t('Nach hinten','Move later')} · ${q.label}">${this.icon('arrow-down')}</button>
+          <button data-st="quickHide|${key}|${off?0:1}" aria-pressed="${!off}" aria-label="${this.t('Anzeigen','Show')} · ${q.label}">${this.icon(off?'eye-off-outline':'eye-outline')}</button>${edit?`<button data-st="${edit}" aria-label="${word} · ${q.label}">${word}</button>`:''}</span></div>`
+      }).join('')}</article>
+      ${waiting.length?`<article><h3>${this.t('Fertige Hausaktionen','Ready-made whole-home actions')}</h3><p>${this.t('Sie erscheinen oben, sobald du sie eingerichtet und freigegeben hast.','They appear above once you have set them up and released them.')}</p>${waiting.map(([k,de,en,glyph])=>`<button class="line" data-st="homeEdit|${k}">${this.icon(glyph)}<span><strong>${this.t(de,en)}</strong></span>${this.icon('chevron-right')}</button>`).join('')}</article>`:''}`
+  }
+  // from names a built-in button. The own one takes its place, the built-in one is hidden and can be shown again.
+  editShortcut(id,from=''){
+    const old=this.c.shortcuts.find(s=>s.id===id),value=clone(old||SHORTCUT),startable=this.c.functions.filter(f=>STARTABLE.includes(f.type)&&(f.run!=='off'||f.id===old?.function))
+    if(from)Object.assign(value,{name:from==='off'?this.t('Räume aus','Rooms off'):this.t('Räume an','Rooms on'),icon:from==='off'?'lightbulb-off-outline':'lightbulb-group-outline',do:from,targets:this.p.homeRooms().shown.filter(r=>r.area).map(r=>({type:'area',id:r.area}))})
+    const kinds=[['light','Leuchten schalten','Switch lights'],['scene','Szene starten','Start a scene'],['function','Sonderfunktion starten','Start a special function'],['state','Hauszustand ändern','Change a house state'],['entity','Skript, Szene oder Schalter aus Home Assistant','Script, scene or switch from Home Assistant']]
+      .filter(([k])=>k===value.kind||(k!=='scene'||this.c.scenes.length)&&(k!=='function'||startable.length))
+    const light={kind:['light']},lit={kind:['light'],do:['toggle','on']}
+    const list=[{k:'name',kind:'text',l:['Name','Name'],required:true},pick('kind',['Was soll passieren?','What should happen?'],kinds),
+      pick('do',['Beim Antippen','When tapped'],[['toggle','Umschalten','Toggle'],['on','Einschalten','Switch on'],['off','Ausschalten','Switch off']],{when:{kind:['light','state']}}),
+      targets('targets',['Räume oder Leuchten','Rooms or lights'],{required:true,when:light}),num('level',['Helligkeit (0 = unverändert)','Brightness (0 = unchanged)'],0,100,'%',{when:lit}),{...TONE,when:lit},
+      {k:'scene',kind:'scene',l:['Szene. Nochmal antippen beendet sie.','Scene. Tapping again ends it.'],required:true,when:{kind:['scene']}},
+      pick('function',['Sonderfunktion. Nochmal antippen beendet sie.','Special function. Tapping again ends it.'],[['','Auswählen','Choose'],...startable.map(f=>[f.id,f.name])],{required:true,when:{kind:['function']}}),
+      pick('state',['Hauszustand','House state'],[['','Auswählen','Choose'],...STATES.filter(s=>s[0]!=='away')],{required:true,when:{kind:['state']}}),
+      entity('entity',['Skript, Szene, Taster oder Schalter','Script, scene, button or switch'],'script|scene|button|input_button|input_boolean|switch',{required:true,when:{kind:['entity']}}),
+      {k:'icon',kind:'icon',l:['Symbol','Icon']},flag('household',['Auch Benutzern ohne Admin-Rechte zeigen, wenn die Bedienung im Haushalt freigegeben ist','Also show to users without administrator rights if use by the household is released']),
+      targets('except',['Davon ausgenommen','Except'],{adv:true,when:light})]
+    this.form({title:old?.name||this.t('Neuer Schnellzugriff','New quick action'),value,list,
+      intro:from?this.t('Daraus wird ein eigener Knopf an derselben Stelle. Der eingebaute Knopf wird ausgeblendet. Neue Räume kommen hier nicht von selbst dazu.','This becomes your own button in the same place. The built-in button is hidden. New rooms are not added here by themselves.'):'',
+      save:v=>{
+        const item={...SHORTCUT,name:v.name,kind:v.kind,icon:v.icon,household:v.household,...Object.fromEntries(SHORTCUT_USES[v.kind].map(k=>[k,v[k]])),id:id||this.newId('shortcuts',v.name)}
+        if(v.kind==='light'&&v.do==='off')Object.assign(item,{level:0,kelvin:0,color:''})
+        const key='own:'+item.id,{order,hidden}=this.quick,shortcuts=old?this.c.shortcuts.map(s=>s.id===id?item:s):[...this.c.shortcuts,item]
+        if(old)return this.save({shortcuts})
+        const rest=this.p.quickList().map(q=>q.key),builtin='rooms:'+from
+        return this.save({shortcuts,quick:from?{order:rest.flatMap(k=>k===builtin?[key,k]:[k]),hidden:[...new Set([...hidden.filter(k=>k!==key),builtin])]}:{order:order.filter(k=>k!==key),hidden:hidden.filter(k=>k!==key)}})
+      },remove:old?()=>{
+        const rest=l=>l.filter(k=>k!=='own:'+id)
+        return this.save({shortcuts:this.c.shortcuts.filter(s=>s.id!==id),quick:{order:rest(this.quick.order),hidden:rest(this.quick.hidden)}})
+      }:null})
   }
 
   // Templates
@@ -1083,9 +1164,12 @@ export class Studio{
     return (list.length?`<article><h2>${this.t('Was machst du gerade?','What are you doing?')}</h2><div class="chips">${list.map(a=>{const on=this.run.activities[area]?.id===a.id;return `<button class="pill" data-st="act|${esc(area)}|${on?'':a.id}" aria-pressed="${on}"><span>${esc(a.name)}</span></button>`}).join('')}</div></article>`:'')+
       (hand.length?`<article><h2>${this.t('Von Hand eingestellt','Set by hand')}</h2><p>${hand.map(id=>this.name(id)).join(', ')}. ${this.t('Das Lichtprofil wartet hier.','The light profile is waiting here.')}</p><button data-st="releaseAll|${esc(hand.join(','))}">${this.t('Automatik jetzt fortsetzen','Continue automation now')}</button></article>`:'')
   }
-  homeButtons(){
-    if(!this.data)return ''
-    return HOME.filter(([k])=>this.data.home[k].active).map(([k,de,en,glyph])=>`<button data-st="home|${k}">${this.icon(glyph)}<span>${this.t(de,en)}</span></button>`).join('')
+  // Buttons of the quick actions. The panel adds its own ones and sorts them all.
+  get quick(){return this.data?.config.quick||{order:[],hidden:[]}}
+  quickItems(){
+    if(!this.data)return []
+    return [...HOME.filter(([k])=>this.data.home[k].active).map(([k,de,en,glyph])=>({key:'home:'+k,label:this.t(de,en),icon:glyph,attrs:`data-st="home|${k}"`})),
+      ...(this.c.shortcuts||[]).map(s=>({key:'own:'+s.id,label:esc(s.name),icon:s.icon,attrs:`data-st="shortcut|${s.id}"`,active:!!this.run.shortcuts?.includes(s.id)}))]
   }
   favorites(){
     if(!this.data)return ''
@@ -1130,6 +1214,19 @@ export class Studio{
         await run('home',a);break
       }
       case 'homeEdit':this.editHome(a);break
+      case 'shortcut':await run('shortcut',a);break
+      case 'shortcutEdit':this.editShortcut(a==='new'?null:a);break
+      case 'shortcutFrom':this.editShortcut(null,a);break
+      case 'quickMove':case 'quickHide':{
+        const list=p.quickList().map(q=>q.key),i=list.indexOf(a),to=i+Number(b),hidden=this.quick.hidden.filter(k=>k!==a)
+        if(i<0||name==='quickMove'&&!list[to])return
+        if(name==='quickMove')[list[i],list[to]]=[list[to],list[i]]
+        await this.save({quick:name==='quickMove'?{order:list,hidden:this.quick.hidden}:{order:this.quick.order,hidden:b==='1'?[...hidden,a]:hidden}})
+        await p.load()
+        // The row moved, so the focus follows it. At the end of the list the other arrow takes over.
+        const again=v=>[...p.root.querySelectorAll('[data-st]')].find(n=>n.dataset.st===`${name}|${a}|${v}`&&!n.disabled)
+        ;(name==='quickMove'?again(b)||again(-b):again(b==='1'?0:1))?.focus({preventScroll:true});break
+      }
       case 'template':this.editTemplate(a);break
       case 'zone':this.editZone(a,b);break
       case 'state':await run('state',a,{active:b==='1'});break
@@ -1212,7 +1309,7 @@ const CSS=`.studioBar{margin:0 0 14px}.studioCard{display:flex;flex-direction:co
 .grid.small{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}.templateCard{display:grid;gap:8px;justify-content:stretch;text-align:left;padding:12px}.miniCurve{display:block;width:100%;height:44px;border-radius:8px;background:var(--soft)}
 .swatches{display:flex;height:26px;border-radius:9px;overflow:hidden}.swatches i{flex:1}.dot,.curveNow i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid var(--edge);vertical-align:-2px;margin-right:5px}
 .lineEnd{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;flex:0 1 auto!important}.lineEnd button{margin:0}div.line{align-items:center}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 18px;align-items:start;margin:12px 0}.fields>.wide{grid-column:1/-1}.fields>.gone{display:none}.field{min-width:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 18px;align-items:start;margin:12px 0}.fields>.wide{grid-column:1/-1}.fields>.field:is(.gone,[hidden]){display:none}.iconPick{display:flex;flex-wrap:wrap;gap:6px}.fields .iconPick label{position:relative;display:grid;place-items:center;place-content:center;width:46px;height:46px;border:1px solid var(--edge);border-radius:12px;color:var(--text);cursor:pointer}.fields .iconPick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.iconPick label:has(:checked){background:var(--primary);color:var(--onbrand);border-color:transparent}.iconPick label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}.quickRows .line{flex-wrap:wrap}.quickRows .line>span:not(.lineEnd){flex:1 1 200px}.quickRows .line:first-child{border-top:0}.quickRows .lineEnd{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-left:auto}.quickOff>:not(.lineEnd){opacity:.55}.field{min-width:0}
 .fields label,.curve>label{margin:0;display:grid;gap:6px;align-content:start;color:var(--dim);font-size:13px}.fields label[hidden]{display:none}.fields label :is(input,select){width:100%;color:var(--text);font-size:14px}.fields label>span{display:flex;align-items:center;gap:8px;min-width:0}.fields label>span>small{flex:none;white-space:nowrap}
 .fields label.check,label.check{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;font-size:14px;color:var(--text)}label.check input,.fields .triggerList input,.fields .days input{width:auto;flex:none}.fields .triggerList label{display:flex;align-items:center;color:var(--text);font-size:14px}.fields .triggerList label[hidden]{display:none}.fields .triggerList span{display:block}
 .fields .days label{display:flex;flex-wrap:nowrap;color:var(--text);font-size:14px}.fields input[type=color],.curve input[type=color]{height:40px;padding:4px}.field.tone,.field.release{display:grid;gap:8px}.field.tone output{white-space:nowrap;min-width:58px;text-align:right}.field.tone .white:not([hidden]){display:flex;flex-wrap:nowrap}

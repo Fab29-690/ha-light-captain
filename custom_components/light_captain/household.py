@@ -22,7 +22,7 @@ DENIED = "Die Lichtbedienung ist für diesen Benutzer nicht freigegeben"
 FIGURES = ("kwh", "cost", "measured", "missing_price", "estimated", "estimated_cost", "counter_kwh", "counter_resets", "seconds", "empty",
            "unoccupied_wh", "months", "periods", "forecast")
 NAME = vol.All(str, vol.Length(max=128))
-ACTIONS = ("pause", "resume", "preset", "scene", "scene_stop", "home")
+ACTIONS = ("pause", "resume", "preset", "scene", "scene_stop", "home", "shortcut")
 
 
 def allowed(c, connection):
@@ -85,6 +85,22 @@ def presets(z, connection):
     return [p for p in z["presets"] if not effects(z, p) and may(connection, [i["id"] for i in p["items"]])]
 
 
+def quick(studio, connection):
+    """Whole-home actions and own quick actions this user may press, without what they do."""
+    config, clock = studio.config, studio.c.clock()
+    env = studio.env or studio.env_now(clock)
+    actions = [k for k in studio_config.HOME_KEYS if studio.home_action(k)["active"]] if may(connection, studio.lights()) else []
+    shortcuts = [dict(id=s["id"], name=s["name"], icon=s["icon"], active=studio.shortcut_active(s, env)) for s in config["shortcuts"] if pressable(studio, connection, s)]
+    # The keys of other buttons would tell their names or entities.
+    known = {"rooms:on", "rooms:off", *("home:"+k for k in actions), *("own:"+s["id"] for s in shortcuts)}
+    return dict(actions=actions, shortcuts=shortcuts, quick={k: [key for key in keys if key in known] for k, keys in config["quick"].items()})
+
+
+def pressable(studio, connection, item):
+    """Released by the administrator, and this user may switch everything it reaches."""
+    return item["household"] and may(connection, studio.shortcut_lights(item)) and (item["kind"] != "entity" or may(connection, [item["entity"]]))
+
+
 def view(c, connection, language):
     """Names, lamps and state. No sensors, no rules, no persons, no settings."""
     studio, zones, areas = c.studio, [], {}
@@ -111,8 +127,13 @@ def view(c, connection, language):
         row = dict(kind="scene", key=scene["id"], name=scene["name"], active=scene["id"] in running)
         home = next((z for z in zones if scene["area"] and z["name"] == areas.get(scene["area"])), None)
         (home["scenes"] if home else house).append(row)
-    actions = [k for k in studio_config.HOME_KEYS if studio.home_action(k)["active"]] if may(connection, studio.lights()) else []
-    return dict(version=1, enabled=enabled(c), zones=zones, scenes=house, actions=actions)
+    # The plain page has no layout of its own, so hidden buttons are left out here.
+    found = quick(studio, connection)
+    hidden, order = found["quick"]["hidden"], found["quick"]["order"]
+    place = lambda key: order.index(key) if key in order else len(order)
+    actions = sorted((k for k in found["actions"] if "home:"+k not in hidden), key=lambda k: place("home:"+k))
+    shortcuts = sorted((s for s in found["shortcuts"] if "own:"+s["id"] not in hidden), key=lambda s: place("own:"+s["id"]))
+    return dict(version=1, enabled=enabled(c), zones=zones, scenes=house, actions=actions, shortcuts=shortcuts)
 
 
 def overview(c, connection, language, analysis):
@@ -169,7 +190,7 @@ def overview(c, connection, language, analysis):
         shared=dict(
             scenes=[dict(id=s["id"], name=s["name"], area=s["area"], favorite=s["favorite"], active=s["id"] in running,
                          items=[{k: i.get(k) for k in ("level", "color", "kelvin")} for step in s["steps"] for i in step["items"]][:12]) for s in offered],
-            actions=[k for k in studio_config.HOME_KEYS if studio.home_action(k)["active"]] if may(connection, studio.lights()) else []))
+            **quick(studio, connection)))
 
 
 def ids_of(hass, domain):
@@ -256,6 +277,11 @@ async def household_run(hass, connection, msg):
             if not scene or not scene["expose"] or not may(connection, studio.scene_lights(key)):
                 raise ValueError("Szene nicht freigegeben oder entfernt")
             await studio_api.act(studio, "scene_start" if action == "scene" else "scene_stop", key, user=connection.user.id)
+        elif action == "shortcut":
+            item = next((s for s in studio.config["shortcuts"] if s["id"] == key), None)
+            if not item or not pressable(studio, connection, item):
+                raise ValueError("Schnellzugriff nicht freigegeben oder entfernt")
+            await studio_api.act(studio, "shortcut", key, user=connection.user.id)
         else:
             if not may(connection, studio.lights()):
                 raise ValueError("Nicht für alle Leuchten berechtigt")
