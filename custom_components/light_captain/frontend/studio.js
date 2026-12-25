@@ -220,7 +220,7 @@ export class Studio{
     return {10:[['scenes','Szenen','Scenes'],['profiles','Lichtprofile','Light profiles'],['groups','Lichtbereiche','Light areas'],['palettes','Farbpaletten','Colour palettes']],
       7:[['','Regeln','Rules'],['functions','Sonderfunktionen','Special functions'],['activities','Raumaktivitäten','Room activities'],['home','Ganzes Haus','Whole home'],['library','Vorlagen','Templates']],
       5:[['','System','System'],['health','Hinweise','Findings'],['simulator','Simulator','Simulator']],
-      4:[['','Zonen','Zones'],['log','Szenen und Funktionen','Scenes and functions']],
+      4:[['','Automatik','Automation'],['log','Szenen und Funktionen','Scenes and functions']],
       3:[['','Energie','Energy'],['lamps','Laufzeit je Leuchte','Running time per light'],['advice','Empfehlungen','Suggestions']]}
   }
   sub(tab){return this.at[tab]||''}
@@ -233,10 +233,12 @@ export class Studio{
     return (this.data.problems.length?`<article><p role="status">${this.t('Einige gespeicherte Einträge sind ungültig und werden ausgelassen. Einzelheiten unter Einstellungen → Diagnose → Hinweise.','Some stored entries are invalid and are skipped. See Settings → Diagnostics → Findings.')}</p></article>`:'')+this[key+'Page']()
   }
   backBar(){return `<div class="roomBar"><button class="back" data-st="sub|9|">${this.icon('arrow-left')}${this.t('Einstellungen','Settings')}</button></div>`}
+  quickLine(line){
+    return this.data?line('data-st="sub|9|quick"','lightning-bolt',this.t('Schnellzugriff','Quick actions'),this.t('Eigene Knöpfe für die Übersicht hinzufügen, bearbeiten und sortieren','Add, edit and sort your own buttons for the overview')):''
+  }
   settingsLines(line){
     if(!this.data)return ''
-    return line('data-st="sub|9|quick"','lightning-bolt',this.t('Schnellzugriff','Quick actions'),this.t('Eigene Knöpfe für die Übersicht hinzufügen, bearbeiten und sortieren','Add, edit and sort your own buttons for the overview'))+
-      line('data-st="sub|9|priorities"','hand-back-right-outline',this.t('Prioritäten und Rückkehr','Priorities and return'),this.t('Wer gewinnt, wenn sich Wünsche widersprechen, und wann die Automatik wieder übernimmt','Who wins if requests contradict each other, and when automation takes over again'))+
+    return line('data-st="sub|9|priorities"','hand-back-right-outline',this.t('Prioritäten und Rückkehr','Priorities and return'),this.t('Wer gewinnt, wenn sich Wünsche widersprechen, und wann die Automatik wieder übernimmt','Who wins if requests contradict each other, and when automation takes over again'))+
       line('data-st="sub|9|house"','account-group',this.t('Hauszustände','House states'),this.t('Schlafen, Urlaub, Gäste, Energiesparen und wer zu Hause ist','Sleep, vacation, guests, energy saving and who is home'))+
       line('data-st="sub|9|limits"','lightbulb-on-outline',this.t('Leuchten und Aufbewahrung','Lights and retention'),this.t('Grenzwerte einzelner Leuchten, Dauer des Protokolls und Schwellen für Hinweise','Limits of single lights, length of the log and thresholds for findings'))+
       line('data-st="sub|9|backup"','content-save',this.t('Szenen und Profile sichern','Back up scenes and profiles'),this.t('Exportieren, prüfen und einzelne Teile wiederherstellen','Export, check and restore single parts'))

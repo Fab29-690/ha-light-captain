@@ -39,7 +39,7 @@ const assert=require('node:assert/strict')
     }}
   })
   const loc=s=>page.locator(s),click=s=>loc(s).first().click()
-  await click('[data-tab="7"]')
+  await click('nav [data-tab="9"]');await click('.settingsList [data-tab="7"]')
   await click('[data-builder]')
   await click('#addRule')
   await loc('.flowRule .title').fill('Abendlicht')

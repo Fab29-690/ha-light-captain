@@ -14,7 +14,7 @@ from homeassistant.core import Context, callback
 from homeassistant.helpers.event import async_track_time_interval, async_track_state_change_event
 from homeassistant.util import dt
 
-from . import insights, modes, engine, timeline, protection, presence, groups, fixtures, virtual, builder, dispatch, connect31, lamps, studio_config
+from . import insights, modes, engine, timeline, protection, presence, groups, watch, fixtures, virtual, builder, dispatch, connect31, lamps, studio_config
 from .studio import Studio
 from .partners import Partners
 from . import studio_api
@@ -596,7 +596,7 @@ def read(hass, connection, msg):
         "roomViews": c.entry.options.get("roomViews", {}),
         "setup": c.entry.options.get("setup"), "household": household_enabled(c), "householdView": household_view(c),
         "energyToday": insights.today_energy(c.stats,models,hass.states.get,now.date()),
-        "sync_status": c.sync_status, "version":"1.5.0","revision":c.revision,
+        "sync_status": c.sync_status, "version":"1.6.0","revision":c.revision,
         "details": [dict(engine.detail(r.get("tuned",z),r,hass.states.get),timeline=timeline.status(r,monotonic()),
                          ruleProgress=dispatch.progress(r,monotonic()),
                          incoming=[rule["name"] for rule in r.get("incoming",[])],
@@ -605,6 +605,7 @@ def read(hass, connection, msg):
                          long_running=protection.long_running(z,hass.states.get,current),
                          filtered_lux=r.get("filtered_lux"),
                          timeline_result=r.get("timeline_result"),
+                         watch=watch.view(c,z,r),
                          suspended=(r.get("suspended") or {}).get("mode"),
                          remaining=max(0,round(r.get("pause",0)-monotonic()),
                                        round((r.get("suspended") or {}).get("until",0)-utc().timestamp())))
@@ -1376,7 +1377,7 @@ async def async_setup(hass, config):
         StaticPathConfig("/light_captain/handover.js", str(folder/"frontend"/"handover.js"), False),
         StaticPathConfig("/light_captain/studio.js", str(folder/"frontend"/"studio.js"), False),
         StaticPathConfig("/light_captain/captain-deviations.js", str(folder/"frontend"/"captain-deviations.js"), False)])
-    for command in (read, connect, save, run, reset_learning, preview, connect_v3_ws, connect_deviations, connect_follow, room_image, hold_zone, timeline_command, panic, save_groups, run_group, set_light_profile, virtual_light, save_overview, save_room_view, save_setup, room_values):
+    for command in (read, connect, save, run, reset_learning, preview, connect_v3_ws, connect_deviations, connect_follow, room_image, hold_zone, timeline_command, panic, save_groups, run_group, set_light_profile, virtual_light, save_overview, save_room_view, save_setup, room_values, watch.quiet):
         ws.async_register_command(hass, command)
     studio_api.register(hass)
     from . import household
@@ -1404,7 +1405,7 @@ async def register_panel(hass, household, replace=False):
     if replace:
         frontend.async_remove_panel(hass, URL)
     await panel_custom.async_register_panel(hass, webcomponent_name="light-captain-panel",
-        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.5.0",
+        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.6.0",
         sidebar_title="Light Captain", sidebar_icon="mdi:lightbulb-group", require_admin=not household)
 
 
@@ -1437,7 +1438,7 @@ async def async_setup_entry(hass, entry):
         frontend.async_remove_panel(hass, URL)
         raise
     registries=(c.registry,device_registry.async_get(hass),c.areas,floor_registry.async_get(hass))
-    adapter=c.captain_connect=CaptainConnect(c,registries,"1.5.0")
+    adapter=c.captain_connect=CaptainConnect(c,registries,"1.6.0")
     adapter.exchange=Exchange(hass,DOMAIN,entry.entry_id,adapter.own_snapshot,registries,"homeassistant://"+URL,
                               accepted=entry.options.get("connectAccepted",()))
     adapter.exchange.follower=connect31.follower(c,c.studio.data["follow"],c.studio.keep_follow)

@@ -1,4 +1,4 @@
-# Light Captain 1.5.0
+# Light Captain 1.6.0
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -59,6 +59,8 @@ Die Übersicht zeigt alle Räume aus Home Assistant, in denen es Leuchten gibt. 
 2. Mit S, M, L oder XL die Größe eines Raums wählen, oben auch für alle Räume zugleich. Große Kacheln zeigen mehr Raumwerte und dazu Szenen. Bausteine lassen sich auf ein Drittel, die Hälfte, zwei Drittel oder die volle Breite stellen.
 3. Räume und Bausteine am Griff ziehen oder mit den Pfeilen verschieben. Kennzahlen antippen, um sie zu wählen. Hinweise, Schnellzugriff und Lieblingsleuchten lassen sich als Baustein hinzufügen.
 4. „Speichern“ übernimmt die Ansicht für alle Geräte. „Verwerfen“ behält den alten Stand. „Zurücksetzen“ zeigt wieder alle Räume.
+
+Auf jeder Raumkachel steht, wie oft die Automatik das Licht heute eingeschaltet hat oder welche Regel sie sperrt. Hält eine Regel das Licht länger als zwölf Stunden und bei mindestens fünf Besuchen aus, erscheint darüber ein Hinweis. „Ist Absicht“ blendet ihn aus, unter **Einstellungen → Hinweise wieder zeigen** kommt er zurück.
 
 Ausblenden ändert nur die Anzeige. Automatik und Zonen laufen weiter. Neue Räume erscheinen am Ende. Leuchten ohne Raum stehen als Hinweis unter den Räumen.
 
@@ -133,7 +135,7 @@ Unter „Zone bearbeiten“ → „Automatik“ → „Zusatzlicht“ lassen sic
 
 ## Lichtmanagement im Detail
 
-Die Seitenleiste führt zu Zonen, Leuchten, Räumen, Automationen, Protokoll und Einstellungen. Analyse, Diagnose, Captain Connect und die Sicherung stehen unter Einstellungen. „Vollbild“ blendet die Leisten von Home Assistant und Browser aus, sofern der Browser das unterstützt. Auf kleinen Bildschirmen wird die Navigation horizontal. Die Darstellung Hell, Dunkel oder Standard wird im selben Browser mit Heating und Shutter Captain geteilt. Bei Standard übernimmt Light Captain das Home-Assistant-Design.
+Das Menü hat drei Einträge: **Übersicht**, **Verlauf** und **Einstellungen**. Zonen, Automationen, Szenen & Profile, Alle Leuchten, Raumkarte, Analyse, Diagnose, Captain Connect und die Sicherung stehen unter Einstellungen. Zonen ohne Automatik blendet die Liste aus, bis du sie anzeigen lässt oder danach suchst. „Vollbild“ blendet die Leisten von Home Assistant und Browser aus, sofern der Browser das unterstützt. Auf kleinen Bildschirmen wird die Navigation horizontal. Die Darstellung Hell, Dunkel oder Standard wird im selben Browser mit Heating und Shutter Captain geteilt. Bei Standard übernimmt Light Captain das Home-Assistant-Design.
 
 | Aufgabe | Einrichtung und Verhalten |
 |---|---|
@@ -161,7 +163,7 @@ Die Tests test_building.py und scale.test.cjs prüfen synthetische Daten mit 500
 
 Light Captain benötigt keine weiteren Captains. Nach der Einrichtung ist die Zonenliste leer. Ein einzelnes Licht mit Ein/Aus-Funktion genügt. Sensoren, Strommessung, Farbsteuerung, ein Hausmodus und die Verknüpfungen zu anderen Integrationen sind optional. Das Panel ist für Administratoren vorgesehen.
 
-Beim ersten Öffnen startet der **Einrichtungsassistent**. Er lässt sich später unter „Zonen“ wieder öffnen und ergänzt dann nur Räume mit freien Leuchten.
+Beim ersten Öffnen startet der **Einrichtungsassistent**. Er lässt sich später unter **Einstellungen** wieder öffnen und ergänzt dann nur Räume mit freien Leuchten.
 
 1. **Räume:** Räume auswählen. Leuchten und Sensoren stammen aus den Bereichen in Home Assistant. Nicht erreichbare Leuchten bleiben ausgelassen.
 2. **Verhalten:** Je Raum „Bei Bewegung“, „Abends“ oder „Nur von Hand“ wählen. Die Raumart bestimmt Helligkeit und Leuchtdauer.

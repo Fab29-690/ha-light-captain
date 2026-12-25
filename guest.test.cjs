@@ -202,7 +202,7 @@ const SETTINGS='form,[data-edit],[data-home],[data-photo],[data-room-edit],[data
   assert.equal(await page.locator(SETTINGS.replace(',[data-household]','')).count(),0)
   await page.getByRole('button',{name:'Zurück zu den Einstellungen'}).click()
   await page.getByRole('button',{name:'Seite ansehen'}).waitFor()
-  assert.ok(await page.locator('nav [data-tab]').count()>5,'the administrator has everything back')
+  assert.ok(await page.locator('nav [data-tab]').count()===3&&await page.locator('.settingsList [data-tab]').count()>5,'the administrator has everything back')
   assert.deepEqual(errors,[])
   console.log('guest overview ok')
  }finally{await browser.close()}

@@ -181,7 +181,7 @@ const assert=require('node:assert/strict')
     await fits('Edit '+width)
   }
   page.once('dialog',d=>d.dismiss())
-  await click('[data-tab="8"]')
+  await click('nav [data-tab="9"]')
   assert.equal(await count('.roomEditing'),1)
   await page.evaluate(()=>{window.conflict=true})
   await click('[data-room-edit=save]')

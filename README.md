@@ -1,4 +1,4 @@
-# Light Captain 1.5.0
+# Light Captain 1.6.0
 
 Light Captain controls the lights in Home Assistant by presence, daylight and time of day. You set everything up in its own panel in the sidebar.
 
@@ -59,6 +59,8 @@ The overview shows all rooms from Home Assistant that contain lights. The room o
 2. Choose the size of a room with S, M, L or XL, or at the top for all rooms at once. Large tiles show more room values and also scenes. Sections can take up a third, half, two thirds or the full width.
 3. Drag rooms and sections by the handle or move them with the arrows. Tap the key figures to choose them. Notices, quick actions and favorite lights can be added as sections.
 4. “Save” applies the view on all devices. “Discard” keeps the previous state. “Reset” shows all rooms again.
+
+Every room tile says how often the automation switched the light on today, or which rule blocks it. If a rule keeps the light off for more than twelve hours and at least five visits, a notice appears above the rooms. “This is intended” hides it, **Settings → Show notices again** brings it back.
 
 Hiding only changes the display. Automation and zones keep running. New rooms appear at the end. Lights without a room are listed as a notice below the rooms.
 
@@ -133,7 +135,7 @@ The long on-time notice, set in minutes, shows on the room map and in the diagno
 
 ## Light management in detail
 
-The sidebar leads to zones, lights, rooms, automations, log and settings. Analysis, diagnostics, Captain Connect and the backup are found under the settings. “Full screen” hides the bars of Home Assistant and the browser if the browser supports it. On small screens the navigation becomes horizontal. The light, dark or default appearance is shared with Heating and Shutter Captain in the same browser. With the default, Light Captain follows the Home Assistant theme.
+The menu has three entries: **Overview**, **History** and **Settings**. Zones, automations, scenes & profiles, all lights, the floor plan, analysis, diagnostics, Captain Connect and the backup are found under the settings. The list leaves out zones without automation until you show them or search for them. “Full screen” hides the bars of Home Assistant and the browser if the browser supports it. On small screens the navigation becomes horizontal. The light, dark or default appearance is shared with Heating and Shutter Captain in the same browser. With the default, Light Captain follows the Home Assistant theme.
 
 | Task | Setup and behaviour |
 |---|---|
@@ -161,7 +163,7 @@ The tests test_building.py and scale.test.cjs check synthetic data with 500 ligh
 
 Light Captain does not need any other Captain. After setup, the list of zones is empty. A single light with an on/off function is enough. Sensors, power measurement, colour control, a house mode and links to other integrations are optional. The panel is intended for administrators.
 
-The **setup assistant** starts when you open the panel for the first time. You can open it again later under “Zones”. It then only adds rooms with lights that are not used yet.
+The **setup assistant** starts when you open the panel for the first time. You can open it again later under **Settings**. It then only adds rooms with lights that are not used yet.
 
 1. **Rooms:** select rooms. Lights and sensors come from the areas in Home Assistant. Lights that cannot be reached are left out.
 2. **Behaviour:** choose for each room whether light comes on with motion, in the evening or only by hand. The kind of room determines brightness and duration.

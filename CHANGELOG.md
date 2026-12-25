@@ -1,3 +1,13 @@
+# 1.6.0 · Aufgeräumt
+
+- **Geändert:** Das Menü hat nur noch drei Einträge: Übersicht, Verlauf und Einstellungen. Zonen, Automationen, Szenen & Profile, Alle Leuchten und Raumkarte stehen jetzt unter Einstellungen, geordnet nach Automatik, Übersicht, Auswertung und Feineinstellung. Von jeder Seite führt ein Knopf zurück.
+- **Neu:** Auf jeder Raumkachel steht, was die Automatik bringt, zum Beispiel „Heute 14-mal von selbst an, zuletzt 13:22 Uhr“. Hausmodus, Kennzahlen, Räume und Schnellzugriff bleiben, wie du sie eingerichtet hast.
+- **Neu:** Hält eine Regel das Licht dauerhaft aus, obwohl immer wieder jemand da ist, steht das auf der Übersicht, mit dem Grund, der gerade zutrifft. Ist ein Helfer die einzige Ursache, schaltest du ihn dort um. „Ist Absicht“ blendet den Hinweis aus.
+- **Geändert:** Der Verlauf erzählt in kurzen Sätzen, wann das Licht an und aus ging und warum. „Mit Messwerten“ zeigt das bisherige Protokoll mit allen Werten und der CSV-Datei.
+- **Geändert:** Zonen, die nur Leuchten zusammenfassen und keine Automatik haben, sind in den Listen ausgeblendet. Ein Tipp zeigt sie, die Suche findet sie immer. Gelöscht oder geändert wird nichts.
+- Auf dem Handy passt das Menü ganz auf den Bildschirm.
+- **Captain Connect:** keine neuen oder geänderten Felder. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.5.0 · Kürzeres Menü, Schnellzugriff ohne Rückfrage
 
 - **Geändert:** Analyse und Diagnose stehen nicht mehr im Hauptmenü, sondern unter Einstellungen. Oben auf beiden Seiten führt ein Knopf zurück zu den Einstellungen. Ein Tipp auf die Leistung oder den Verbrauch in der Übersicht öffnet die Analyse weiterhin direkt.

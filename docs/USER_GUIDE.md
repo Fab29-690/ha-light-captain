@@ -7,9 +7,9 @@ Nichts davon läuft von selbst. Du entscheidest, was gilt.
 | Bereich | Inhalt |
 |---|---|
 | Szenen & Profile | Szenen, Lichtprofile, Lichtbereiche, Farbpaletten |
-| Automationen | Regeln, Sonderfunktionen, Raumaktivitäten, Ganzes Haus, Vorlagen |
-| Zonen → Zone öffnen | Anwesenheit, Tageslicht und Rückkehr zur Automatik genauer einstellen |
-| Protokoll | Szenen und Funktionen mit Grund |
+| Einstellungen → Automationen | Regeln, Sonderfunktionen, Raumaktivitäten, Ganzes Haus, Vorlagen |
+| Einstellungen → Zonen → Zone öffnen | Anwesenheit, Tageslicht und Rückkehr zur Automatik genauer einstellen |
+| Verlauf | Wann und warum die Automatik geschaltet hat, Szenen und Funktionen mit Grund. „Mit Messwerten“ zeigt jeden Eintrag und die CSV-Datei |
 | Einstellungen → Analyse | Laufzeit je Leuchte, Empfehlungen |
 | Einstellungen → Diagnose | Hinweise und Simulator |
 | Einstellungen | Prioritäten, Hauszustände, Grenzwerte, Sicherung |
@@ -52,7 +52,7 @@ Deine Szenen in den Zonen und in Home Assistant bleiben unverändert.
 | Lichtsignal | Sanfte Impulse, zum Beispiel bei der Türklingel |
 | Energiesparen | Obergrenze für automatisches Licht |
 
-Jede Funktion hat drei Stellungen. **Aus** tut nichts. **Probelauf** rechnet mit und schreibt ins Protokoll. **Aktiv** schaltet Leuchten.
+Jede Funktion hat drei Stellungen. **Aus** tut nichts. **Probelauf** rechnet mit und schreibt in den Verlauf. **Aktiv** schaltet Leuchten.
 
 **Auslöser:** Beim Bearbeiten wählst du unter „Auslöser“ ein Gerät oder einen Helfer aus Home Assistant und unter „Startet bei“ den passenden Zustand. Bei einem Taster wählst du jeden Tastendruck oder eine bestimmte Art. War der Auslöser beim Speichern schon an, zählt erst das nächste Einschalten. Aufwachlicht startet nach der Uhrzeit, Urlaubslicht mit dem Urlaubsmodus unter Einstellungen → Hauszustände.
 

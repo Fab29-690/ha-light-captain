@@ -95,6 +95,8 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | test_studio.py, household_services | Die acht Aktionen ohne Freigabe, mit Freigabe, mit Rechten auf einzelne Leuchten, als Administrator und aus Automationen |
 | test_studio.py, last_changed | „Zuletzt geändert durch“ nach Zonenautomatik, später Meldung der Leuchte, Bedienung, anderer Automation und Ausfall |
 | test_unreachable.py | Leuchte während des Betriebs oder beim Ausschalten nicht erreichbar, Rückkehr mit leerem und belegtem Raum, Handbedienung, Sperren, mehrere Leuchten |
+| test_watch.py | Schaltungen heute, letzte Schaltung, dauerhaft sperrende Regel, „Ist Absicht“ und Rückweg, Probelauf ohne Aussage |
+| slim.test.cjs | Menü mit drei Einträgen, Rückweg aus jeder Seite, Hinweis zur sperrenden Regel mit seinen drei Knöpfen, Verlauf in Sätzen, ausgeblendete Zonen, fünf Ansichten in Hell und Dunkel. SLIM_SHOTS nennt einen Ordner für Bildschirmfotos |
 | test_handover.py | Umstieg und Rückweg, gemeinsame Automationen, Fehler mit Rücknahme, gelöschte Zonen und Automationen, Entfernen der Integration |
 | english.test.cjs | Alle Seiten, Formulare, Dialoge, Rückfragen und Fehlermeldungen des Panels auf Deutsch und Englisch, kein Text bleibt unübersetzt |
 | handover.test.cjs | Suche, Auswahl, Fehler und Rückweg im Panel, Deutsch und Englisch, 320 bis 1280 Pixel, hell und dunkel |

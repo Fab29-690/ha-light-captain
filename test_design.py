@@ -161,7 +161,7 @@ for priority, expected in ((40,"Konstantlicht"),(20,"Tagesprofil")):
 hass.states["light.sample"]=state("on",color_mode="rgb",rgb_color=(255,120,0))
 registry=NS(async_get=lambda eid:NS(id="stable",device_id=None,area_id="studio"))
 controller.zones[0]["shareV3"]=True
-adapter=api.CaptainConnect(controller,(registry,None,NS(async_get_area=lambda area:NS(floor_id=None)),None),"1.5.0")
+adapter=api.CaptainConnect(controller,(registry,None,NS(async_get_area=lambda area:NS(floor_id=None)),None),"1.6.0")
 snapshot=adapter.get_snapshot()
 assert "fixture_picture" not in str(snapshot)
 grouped=snapshot["rooms"][0]["capabilities"]

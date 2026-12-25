@@ -138,6 +138,8 @@ Im Laufzeitzustand einer Zone stehen neben `owned` drei Listen: `gone` sind gera
 
 ## Zonen als Entitäten und Bedienung im Haushalt
 
+`watch.py` liest aus dem Protokoll jeder Zone mit laufender Automatik, wann sie zuletzt geschaltet hat, wie oft heute und ob seit mindestens fünf Besuchen und zwölf Stunden dieselbe Regel sperrt. Das Ergebnis steht als `watch` in den Details von `light_captain/get`, nur für Administratoren. `light_captain/quiet` merkt sich in der Option `quietBlocks` je Zone den Namen der Regel, die so gewollt ist. Das Modul entscheidet und schaltet nichts, Captain Connect gibt nichts davon weiter.
+
 `zone_entities.py` hält Schalter (`switch.py`) und Sensor (`sensor.py`) im Gleichschritt mit den Zonen. Die Option `zoneIds` gibt jeder Zone eine feste Kennung. Zugeordnet wird zuerst nach Namen, dann nach Leuchten. Der Controller ruft nach `configure()` die Aktualisierung und nach jedem Durchlauf die Zustandsmeldung auf (`views`). Der Schalter nutzt dieselbe Pause wie das Panel (`set_hold`). Er gehört zur Kategorie Konfiguration, damit „alles aus“ in einem Raum nur Leuchten schaltet.
 
 `household.py` ist die einzige Schnittstelle für Benutzer ohne Admin-Rechte: `light_captain/household` liefert Namen, Leuchten und Zustand, `light_captain/household_run` pausiert, setzt fort und startet freigegebene Szenen. `light_captain/household_overview` liefert die Übersicht, die Räume und auf Wunsch die Analyse, `light_captain/household_values` die Raumwerte aus Captain Connect. Alle prüfen die Option `household` und die Home-Assistant-Rechte je Leuchte. Alle übrigen Befehle verlangen weiterhin einen Administrator. `test_household.py` sichert das für jeden Befehl ab.

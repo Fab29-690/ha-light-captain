@@ -10,7 +10,7 @@ COMPONENT = tuple(ROOT / name for name in (
     "modes.py", "profiles.py", "panel.js", "manifest.json", "strings.json","connect_v3.py","timeline.py","protection.py","presence.py","groups.py","fixtures.py",
     "light.py", "virtual.py", "builder.py", "dispatch.py", "captain_contract.py", "captain_exchange.py", "connect31.py", "frontend/captain-deviations.js",
     "arbiter.py", "circadian.py", "functions.py", "health.py", "lamps.py", "library.py", "partners.py", "releases.py", "scene.py", "scenes.py",
-    "sensing.py", "services.yaml", "simulator.py", "solar.py", "studio.py", "studio_api.py", "studio_config.py", "household.py", "frontend/household.js", "handover.py", "frontend/handover.js", "sensor.py", "switch.py", "zone_entities.py", "frontend/studio.js", "translations/de.json", "translations/en.json",
+    "sensing.py", "services.yaml", "simulator.py", "solar.py", "studio.py", "studio_api.py", "studio_config.py", "household.py", "frontend/household.js", "handover.py", "frontend/handover.js", "sensor.py", "switch.py", "zone_entities.py", "watch.py", "frontend/studio.js", "translations/de.json", "translations/en.json",
     *(f"rooms/{kind}.webp" for kind in ("bath", "bedroom", "dining", "garage", "hall", "kids", "kitchen", "laundry", "living", "neutral", "office", "outdoor", "storage", "toilet")),
 ))
 ICONS = (ROOT / "brand/icon.png", ROOT / "brand/icon@2x.png")

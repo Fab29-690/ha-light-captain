@@ -50,7 +50,7 @@ const assert=require('node:assert/strict')
           return window.answer||[]}}
       document.body.append(p)
     },language)
-    await page.locator('nav [data-tab="7"]').click()
+    await page.locator('nav [data-tab="9"]').click();await page.locator('.settingsList [data-tab="7"]').click()
     await page.locator('.handover').first().waitFor()
   }
   const calls=()=>page.evaluate(()=>window.calls.splice(0))
@@ -174,7 +174,7 @@ const assert=require('node:assert/strict')
   for(const language of ['de','en']){
     await open(language)
     if(language==='en')assert.match(await card('Sofa').locator('.handover').innerText(),/The trial switches nothing/)
-    await page.locator('nav [data-tab="8"]').click()
+    await page.locator('nav [data-tab="9"]').click();await page.locator('.settingsList [data-tab="8"]').click()
     await page.locator('[data-open="0"]').first().click()
     assert.equal(await page.locator('.handover').count(),1)
     await page.locator('[data-section="5"]').click()
