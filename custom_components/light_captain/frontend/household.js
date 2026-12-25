@@ -264,7 +264,6 @@ export class Guest{
     this.asking=''
     if(kind==='pause')return this.run({action:kind,zone:a,mode:b})
     if(kind==='resume')return this.run({action:kind,zone:a})
-    if(kind==='home'&&!confirm((this.w.actions[a]||a)+'?'))return
     return this.run({action:kind,key:a})
   }
 }
