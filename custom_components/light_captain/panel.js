@@ -11,7 +11,7 @@ const preference=(key,value)=>{
 // Names of rooms, zones, scenes and rules belong to the user and are not listed here.
 const english={
   // Pages and headings
-  'Intelligente Lichtsteuerung für dein Zuhause':'Intelligent lighting for your home','Zustände und Helligkeit':'States and brightness','Hausmodus und Freigaben':'Home mode and sharing','Beleuchtung nach Bereichen':'Lighting by area','Leuchten mit gemeinsamer Automatik':'Lights with shared automation',
+  'Intelligente Lichtsteuerung für dein Zuhause':'Intelligent lighting for your home','Zustände und Helligkeit':'States and brightness','Verbindungen, Hausmodus und Freigaben':'Connections, house mode and sharing','Beleuchtung nach Bereichen':'Lighting by area','Leuchten mit gemeinsamer Automatik':'Lights with shared automation',
   'Prioritäten, Zeiten und Sensoren':'Priorities, times and sensors','Leistung, Verbrauch und Kosten':'Power, consumption and cost','Erreichbarkeit und Konflikte':'Availability and conflicts','Automatik und Simulation':'Automation and simulation','Übersicht, Verbindungen und Sicherung':'Overview, connections and backup',
   'Übersicht':'Overview','Alle Leuchten':'All lights','Beleuchtung':'Lighting','Zonen':'Zones','Lichtzonen':'Light zones','Automationen':'Automations','Analyse':'Analysis','Energie & Laufzeiten':'Energy & runtime','Protokoll':'Log','Entscheidungen':'Decisions','Diagnose':'Diagnostics','Einstellungen':'Settings','Räume':'Rooms','Raumkarte':'Floor plan','Szenen':'Scenes','Leuchten':'Lights',
   // Buttons and short labels
@@ -102,6 +102,20 @@ const toEnglish=text=>{
   for(const [pattern,to] of englishParts)if(pattern.test(text))return text.replace(pattern,to)
   return text
 }
+// The other Captains as people know them. The key is the technical name of the integration and is never shown.
+const CAPTAINS={fab3d:['3D Captain','cube-outline','/fab3d'],heating_captain:['Heating Captain','radiator','/heating-captain'],shutter_captain:['Shutter Captain','window-shutter','/shutter-captain']}
+const captainName=id=>CAPTAINS[id]?.[0]||String(id??'').split('_').filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')
+// What the values of Captain Connect are called in the settings, the most telling ones first.
+const CONNECT_WORDS={'room.temperature':['Raumtemperatur','room temperature'],'room.humidity':['Luftfeuchte','humidity'],'room.climate':['Luftfeuchte','humidity'],
+  'room.occupancy':['Anwesenheit','occupancy'],'room.activity':['Raumnutzung','room use'],'room.illuminance':['Helligkeit im Raum','room brightness'],
+  'room.floor_area':['Raumgröße','room size'],'room.height':['Raumhöhe','room height'],'outdoor.temperature':['Außentemperatur','outdoor temperature'],
+  'heating.target':['Solltemperatur','target temperature'],'heating.demand':['Heizbedarf','heating demand'],'cooling.demand':['Kühlbedarf','cooling demand'],'heating.eco':['Energiesparen','energy saving'],
+  'shutter.position':['Rollladenstellung','shutter position'],'shutter.state':['Rollladenstellung','shutter position'],'shutter.tilt':['Lamellenstellung','slat position'],'shutter.shading':['Beschattung','shading'],
+  'shutter.recommendation':['Empfehlung für Rollläden','shutter recommendation'],'shutter.next_open':['nächste Rollladenfahrt','next shutter movement'],'shutter.next_close':['nächste Rollladenfahrt','next shutter movement'],
+  'window.contact':['Fensterkontakt','window contact'],'window.state':['Fensterkontakt','window contact'],'window.area':['Fenstergröße','window size'],'window.azimuth':['Fensterausrichtung','window orientation'],
+  'lighting.state':['Licht an oder aus','light on or off'],'lighting.brightness':['Helligkeit der Leuchten','light brightness'],'lighting.temperature':['Lichtfarbe','light colour'],'lighting.rgb':['Lichtfarbe','light colour'],'lighting.target':['geplante Helligkeit','planned brightness'],
+  'energy.power':['Leistung','power'],'energy.consumption':['Stromverbrauch','energy use'],'building.vacation':['Urlaub','vacation'],'building.sleep':['Schlafenszeit','sleep time'],'building.mode':['Hausmodus','house mode'],
+  'device.area':['Raumzuordnung','room assignment'],'cover.thermostat':['Thermostat am Rollladen','thermostat of the shutter']}
 const lookKey='captain.appearance.v1',lookEvent='captain-appearance-change'
 const photoDefaults={image:'',x:50,y:50,zoom:100,shade:0,overlay:12}
 const photoStyle=p=>Object.keys(photoDefaults).slice(1).map(k=>'--'+k+':'+(Number(p[k])||0)+'%').join(';')
@@ -233,6 +247,7 @@ const glyphs={
   'motion-sensor':'M10 5a2 2 0 1 0 .1 0z M6 20c0-7 8-7 8 0 M17 5c2 2 2 6 0 8',
   'white-balance-sunny':'M12 8a4 4 0 1 0 .1 0z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2',
   'check':'M5 13l5 5L20 7',
+  'cube-outline':'M12 3l8 4.500v9L12 21l-8-4.500v-9z M4 7.500l8 4.500 8-4.500 M12 12v9',
   'lightbulb-on-outline':'M9 18c0-3-3-3-3-7a6 6 0 0 1 12 0c0 4-3 4-3 7z M10 21h4 M12 1v1 M3 4l1 1 M21 4l-1 1',
   'auto-fix':'M4 20 15 9 M13 7l4 4 M18 3v4 M16 5h4 M7 4v3 M5.500 5.500h3 M19 14v3 M17.500 15.500h3',
   'hand-back-right-outline':'M7 12V6a1.500 1.500 0 0 1 3 0v5 M10 10V4a1.500 1.500 0 0 1 3 0v6 M13 10V5a1.500 1.500 0 0 1 3 0v7 M16 9a1.500 1.500 0 0 1 3 0v6c0 4-3 6-6 6s-5-2-6-4l-3-5c1-1 2-1 3 0',
@@ -382,7 +397,7 @@ class LightCaptain extends HTMLElement {
   async guestLoad(){
     const request=this.request=1+(this.request||0),here=()=>request===this.request&&this.plain()
     let file
-    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.2.0'))}
+    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.2.1'))}
     catch{this.homeFile=null;if(here()&&!this.data)this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
     if(!here())return
     if(!this.guest)this.language=this.guestLanguage()
@@ -426,7 +441,7 @@ class LightCaptain extends HTMLElement {
   async household(){
     if(!this.house){
       // The element must exist before it gets its values.
-      try{await (this.homeFile??=import('/light_captain/household.js?v=1.2.0'))}
+      try{await (this.homeFile??=import('/light_captain/household.js?v=1.2.1'))}
       catch{this.homeFile=null;this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
       if(!this.plain())return
       if(!this.house){
@@ -453,7 +468,7 @@ class LightCaptain extends HTMLElement {
     window.addEventListener(lookEvent,this.syncTheme)
     window.addEventListener('storage',this.syncTheme)
     this.appearance(preference(lookKey))
-    this.timer=setInterval(()=>{if(this.h&&!this.editing&&!this.studio?.still())this.load()},15000)
+    this.timer=setInterval(()=>{if(this.h&&!this.editing&&!this.studio?.still()&&!this.root.activeElement?.matches('#follow select'))this.load()},15000)
     this.countdown=setInterval(()=>{
       if(this.editing||!this.hasComfortTimer)return
       for(const node of this.root.querySelectorAll('[data-remaining]')){
@@ -475,8 +490,8 @@ class LightCaptain extends HTMLElement {
   }
   // Scenes, light profiles and special functions live in their own file. Without it the panel works as before.
   async studioLoad(){
-    this.studioFile??=import('/light_captain/studio.js?v=1.2.0').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
-    this.handoverFile??=import('/light_captain/handover.js?v=1.2.0').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
+    this.studioFile??=import('/light_captain/studio.js?v=1.2.1').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
+    this.handoverFile??=import('/light_captain/handover.js?v=1.2.1').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
     await Promise.all([this.studioFile,this.handoverFile])
     try{await this.studio?.load();return null}catch(err){return err}
   }
@@ -595,6 +610,7 @@ class LightCaptain extends HTMLElement {
       const rgb=on.find(l=>l.rgb&&['rgb','rgbw','rgbww','hs','xy'].includes(l.a.color_mode))?.a.rgb_color
       card.style.setProperty('--lamp',Array.isArray(rgb)&&rgb.length===3&&rgb.every(v=>Number.isInteger(v)&&v>=0&&v<=255)?'rgb('+rgb.join(',')+')':'var(--brand)')
     }
+    for(const b of this.root.querySelectorAll('[data-mode][data-source]'))b.setAttribute('aria-pressed',String(this.h.states[b.dataset.source]?.state===b.dataset.mode))
     for(const input of this.root.querySelectorAll('[data-attr]'))input.disabled=locked.has(input.dataset.entity)||!this.capabilities(input.dataset.entity).online
     for(const node of this.root.querySelectorAll('[data-state]')){
       const s=this.h.states[node.dataset.state],a=s?.attributes
@@ -1051,7 +1067,7 @@ class LightCaptain extends HTMLElement {
   }
   setupStep3(){
     const {comfort:c,canHome}=this.setup,en=this.language==='en',rooms=this.setupChosen(),evening=rooms.some(r=>r.mode==='evening'),automatic=rooms.some(r=>r.mode!=='manual')
-    const names={fab3d:'3D Captain',heating_captain:'Heating Captain',shutter_captain:'Shutter Captain'},partners=(this.data.captains||[]).map(k=>names[k]||k)
+    const partners=(this.data.captains||[]).map(captainName)
     const option=(key,label,text)=>`<label class="option"><input type="checkbox" data-sf="comfort|${key}" ${c[key]?'checked':''}><b>${label}</b><small>${text}</small></label>`
     return `<article><h2 tabindex="-1">${en?'A little comfort':'Etwas Komfort'}</h2><p>${en?'These choices apply to all rooms of this setup. You can change them for each room later.':'Diese Auswahl gilt für alle Räume dieser Einrichtung. Später kannst du sie für jeden Raum einzeln ändern.'}</p>
       ${this.setupTip(en?'Not sure? Leave everything as it is. The preselection is a good start.':'Unsicher? Lass alles, wie es ist. Die Vorauswahl ist ein guter Anfang.')}
@@ -1775,10 +1791,9 @@ class LightCaptain extends HTMLElement {
       grid.oninput=sync;sync()
       box.signal=()=>({kind,type:v('type'),...(v('key')?{key:v('key'),value:v('value')}:{})})
     }else{
-      const names={fab3d:'3D Captain',shutter_captain:'Shutter Captain',heating_captain:'Heating Captain'}
-      const sources=[...new Set([...Object.keys(names),...(this.data.captains||[])])].filter(s=>s!=='light_captain')
+      const sources=[...new Set([...Object.keys(CAPTAINS),...(this.data.captains||[])])].filter(s=>s!=='light_captain')
       const areas=Object.values(this.h.areas||{})
-      grid.innerHTML=choices('source',t('Partner','Partner'),sources.map(s=>[s,names[s]||s]))+
+      grid.innerHTML=choices('source',t('Partner','Partner'),sources.map(s=>[s,captainName(s)]))+
         field('capability',t('Geänderte Fähigkeit','Changed capability'))+
         choices('area',t('Bereich','Area'),areas.map(a=>[a.area_id,a.name]))+
         `<small>${t('Benötigt eine passende Connect-3.0-Meldung des Partners.','Requires a matching Connect 3.0 update from the partner.')}</small>`
@@ -2232,7 +2247,7 @@ class LightCaptain extends HTMLElement {
   diagnostic(){
     return `<article><h2>Systemstatus · ${esc(this.data.version)}</h2>
       <button data-report="1">${this.language==='en'?'Export anonymous counts':'Anonyme Diagnose exportieren'}</button>
-      ${[['fab3d','3D Captain'],['shutter_captain','Shutter Captain'],['heating_captain','Heating Captain']].map(([n,name])=>`<p>${name} · ${this.data.captains.includes(n)?'geladen':'optional · nicht geladen'}</p>`).join('')}
+      ${Object.keys(CAPTAINS).map(n=>`<p>${captainName(n)} · ${this.data.captains.includes(n)?'geladen':'optional · nicht geladen'}</p>`).join('')}
       <p>Bestehende Regeln blockieren Live-Schaltungen, solange sie aktiv oder nicht erreichbar sind.</p></article>
       <div class="grid">${this.visible.map(i=>{const z=this.data.zones[i]
         const d=this.data.details?.[i]||{},a=this.data.learned?.[i]||{}
@@ -3133,8 +3148,7 @@ class LightCaptain extends HTMLElement {
       ${page==='overview'?`<div class="choice"><button data-household="analysis" role="switch" aria-checked="${analysis}" aria-pressed="${analysis}">${icon('chart-line')}${analysis?(en?'Analysis is shown':'Analyse wird gezeigt'):(en?'Show analysis':'Analyse zeigen')}</button></div><p>${en?'Power, running times, consumption and costs per zone.':'Leistung, Laufzeiten, Verbrauch und Kosten je Zone.'}</p>`:''}`:''}</article>`
   }
   settingsPage(){
-    const en=this.language==='en',names={heating_captain:'Heating Captain',shutter_captain:'Shutter Captain',fab3d:'3D Captain'}
-    const linked=this.data.captains.map(c=>names[c]).filter(Boolean)
+    const en=this.language==='en',linked=this.data.captains.map(captainName)
     const line=(target,glyph,name,text)=>`<button class="line" ${target}>${icon(glyph)}<span><strong>${name}</strong><small>${esc(text)}</small></span>${icon('chevron-right')}</button>`
     return `<article class="settingsList">${line('data-home="edit"','view-dashboard-edit-outline',en?'Edit overview':'Übersicht bearbeiten',en?'Size, order and pictures of rooms and sections':'Größe, Reihenfolge und Bilder von Räumen und Bausteinen')}
       ${line('data-tab="2"','link-variant','Captain Connect',linked.length?(en?'Found: ':'Gefunden: ')+linked.join(', '):(en?'Exchange with other Captain plugins':'Austausch mit anderen Captain-Plugins'))}
@@ -3159,7 +3173,7 @@ class LightCaptain extends HTMLElement {
       const s=this.h.states[id],value=parseFloat(s?.state)
       return Number.isFinite(value)?{value,unit:s.attributes?.unit_of_measurement||''}:null
     }
-    const origin=v=>({heating_captain:'Heating Captain',shutter_captain:'Shutter Captain',fab3d:'3D Captain'})[v.source]||(v.source?'Captain Connect':'Home Assistant')
+    const origin=v=>CAPTAINS[v.source]?.[0]||(v.source?'Captain Connect':'Home Assistant')
     const rows=[],add=(key,label,glyph,text,short='',from='Light Captain',alert=false)=>rows.push({key,label,icon:glyph,text,short,from,alert})
     const temp=live.temperature||sensor(area.temperature_entity_id),wet=live.humidity||sensor(area.humidity_entity_id)
     if(temp)add('temperature',en?'Temperature':'Temperatur','thermometer',amount(temp),amount(temp),origin(temp))
@@ -3672,6 +3686,13 @@ class LightCaptain extends HTMLElement {
       ['pointercancel',ev=>{if(ev.pointerId===e.pointerId)end(false)}],['keydown',ev=>{if(ev.key==='Escape')end(false)}]]
     for(const [type,fn] of handlers)window.addEventListener(type,fn,true)
   }
+  /** Fills a part of the Captain Connect page. Unchanged content stays, so nothing flickers and opened details stay open. */
+  connectFill(box,html,closed=false){
+    if(box.connectHtml===html)return
+    const open=[...box.querySelectorAll('details')].map(d=>d.open)
+    box.innerHTML=box.connectHtml=html
+    box.querySelectorAll('details').forEach((d,i)=>{d.open=open[i]??(!closed&&d.open)})
+  }
   async deviations(change){
     const box=this.root.querySelector('#deviations'),en=this.language==='en'
     if(!box)return
@@ -3679,63 +3700,149 @@ class LightCaptain extends HTMLElement {
     try{
       const [items,{deviationsView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_deviations',...change}),
-        import('/light_captain/captain-deviations.js?v=1.2.0')])
+        import('/light_captain/captain-deviations.js?v=1.2.1')])
       if(!box.isConnected)return
-      box.hidden=!items.length&&!this.data.zones.some(z=>z.shareV3)
-      box.innerHTML=title+deviationsView(items,{self:'light_captain',hass:this.h,en,esc,
-        button:(signature,accept,label)=>`<button data-deviation="${esc(signature)}" data-accept="${accept}">${esc(label)}</button>`})
+      box.hidden=!items.length
+      const agree=this.root.querySelector('#connectAgree')
+      if(agree)agree.hidden=!!items.length||!this.data.zones.some(z=>z.shareV3)
+      this.connectFill(box,title+deviationsView(items,{self:'light_captain',hass:this.h,en,esc,
+        button:(signature,accept,label)=>`<button data-deviation="${esc(signature)}" data-accept="${accept}">${esc(label)}</button>`}))
     }catch{
       box.hidden=false
-      box.innerHTML=title+`<p role="alert">${en?'The comparison could not be loaded. Please reload.':'Der Vergleich konnte nicht geladen werden. Bitte neu laden.'}</p>`
+      this.connectFill(box,title+`<p role="alert">${en?'The comparison could not be loaded. Please reload.':'Der Vergleich konnte nicht geladen werden. Bitte neu laden.'}</p>`)
     }
   }
   /** House mode of 3D Captain above the start page. Hidden without 3D Captain or without the shared file. */
   houseMode(){
     const show=file=>file.placeHouse(this,this.root.querySelector('[data-house]'),this.h,{self:'light_captain',en:this.language==='en'})
     if(this.houseFile)show(this.houseFile)
-    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.2.0')
+    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.2.1')
       .then(file=>{show(this.houseFile=file)},()=>{this.houseLoad=null})
   }
   /** Whether Light Captain adopts the house mode of 3D Captain, and what each mode does here. */
   async follow(change){
     const box=this.root.querySelector('#follow'),en=this.language==='en'
     if(!box)return
-    const title=`<h2>${en?'House mode from 3D Captain':'Hausmodus aus 3D Captain'}</h2>`
+    const say=(text,role)=>{const node=box.querySelector('[data-follow-note]');if(node){node.setAttribute('role',role);node.textContent=text}return !!node}
     try{
-      const [state,{followView}]=await Promise.all([
+      const [state,{followView,followValues,modeName}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_follow',...change}),
-        import('/light_captain/captain-deviations.js?v=1.2.0')])
+        import('/light_captain/captain-deviations.js?v=1.2.1')])
       if(!box.isConnected)return
-      box.innerHTML=title+followView(state,{en,esc,actions:state.actions.map(m=>[m,m]),
+      const values=()=>box.querySelector('.cc-follow')?JSON.stringify(followValues(box.querySelector('.cc-follow'))):''
+      // Without 3D Captain there is nothing to adopt. Choices that are not saved yet outlive the regular refresh.
+      box.hidden=!state.on&&!this.data.captains.includes('fab3d')
+      if(!change&&box.connectSaved!==undefined&&values()!==box.connectSaved)return
+      const chosen=state.chosen?esc(modeName(state.chosen,en?1:0)):''
+      const [label,tone]=!state.on?[en?'Off':'Aus','off']:state.differs?[en?'Differs':'Weicht ab','warn']:[en?'On':'An','ok']
+      this.connectFill(box,`<details class="connectItem"><summary class="connectRow">${icon('cube-outline')}<span><strong>${en?'Adopt from 3D Captain':'Aus 3D Captain übernehmen'}</strong><small>${chosen?(en?'Chosen there: ':'Dort gewählt: ')+chosen:(en?'No house mode received yet':'Noch kein Hausmodus empfangen')}</small></span><b class="state ${tone}">${label}</b></summary><div>`+followView(state,{en,esc,actions:state.actions.map(m=>[m,m]),
         about:en?'Changes the house mode helper of your zones and the house states Nobody home, Vacation and Guests.':'Stellt den Hausmodus-Helfer deiner Zonen um und dazu die Hauszustände Niemand zu Hause, Urlaub und Gäste.'})+
-        (state.shared?'':`<p>${en?'Release at least one zone for Captain Connect first.':'Gib dafür zuerst mindestens eine Zone für Captain Connect frei.'}</p>`)+
-        `<button class="active" style="min-height:44px" data-follow-save>${en?'Save house mode':'Hausmodus speichern'}</button>`
+        (state.shared?'':`<p>${en?'Share at least one zone below first.':'Teile dafür zuerst unten mindestens eine Zone.'}</p>`)+
+        `<button class="active" style="min-height:44px" data-follow-save>${en?'Save house mode':'Hausmodus speichern'}</button><p data-follow-note role="status"></p></div></details>`,true)
+      box.connectSaved=values()
+      if(change)say(en?'Saved.':'Gespeichert.','status')
     }catch{
-      box.innerHTML=title+`<p role="alert">${en?'The house mode could not be loaded or saved. Please reload.':'Der Hausmodus konnte nicht geladen oder gespeichert werden. Bitte neu laden.'}</p>`
+      if(!box.isConnected)return
+      const text=en?'The house mode could not be loaded or saved. Please try again.':'Der Hausmodus konnte nicht geladen oder gespeichert werden. Bitte versuche es noch einmal.'
+      if(change&&say(text,'alert'))return
+      if(box.connectSaved===undefined)this.connectFill(box,`<p role="alert">${text}</p>`)
     }
+  }
+  /** One line per Captain: is it there, does it answer, what does it deliver. Everything technical is one click away. */
+  partnersView(rows){
+    const en=this.language==='en',t=(de,english)=>en?english:de,i=en?1:0
+    const others=rows.filter(p=>p.plugin_id!=='light_captain'),here=p=>!['not_installed','not_loaded'].includes(p.status)
+    const order=[...Object.keys(CAPTAINS)],at=p=>order.includes(p.plugin_id)?order.indexOf(p.plugin_id):order.length
+    others.sort((a,b)=>here(b)-here(a)||at(a)-at(b))
+    const found=others.filter(here),trouble=found.filter(p=>p.status!=='connected')
+    const reasons={permission:t('Der Zugriff wurde verweigert.','Access was denied.'),timeout:t('Die Antwort hat zu lange gedauert.','The answer took too long.'),stale:t('Die gelieferten Daten sind veraltet.','The data it delivers is outdated.'),
+      invalid_response:t('Die Antwort war nicht lesbar.','The answer could not be read.'),invalid_values:t('Einzelne Werte waren ungültig und wurden übersprungen.','Some values were invalid and were skipped.')}
+    const row=p=>{
+      const name=esc(captainName(p.plugin_id)),[,glyph='link-variant',path='']=CAPTAINS[p.plugin_id]||[]
+      const words=[...new Set(Object.keys(CONNECT_WORDS).filter(c=>p.capabilities.includes(c)).map(c=>CONNECT_WORDS[c][i]))]
+      const [state,tone,hint]={
+        connected:[t('Verbunden','Connected'),'ok',''],
+        permission_required:[t('Teilt noch nichts','Shares nothing yet'),'warn',t(`Schalte in ${name} unter Captain Connect die Freigabe ein.`,`Switch on sharing under Captain Connect in ${name}.`)],
+        limited:[t('Teilweise verbunden','Partly connected'),'warn',p.issues?t('Ein Raum oder eine Etage ist in Home Assistant nicht bekannt. Prüfe die Raumzuordnung dort.','A room or floor is not known in Home Assistant. Check the room assignment there.'):p.error?'':t(`Diese Version von ${name} tauscht nicht alle Daten aus. Ein Update kann helfen.`,`This version of ${name} does not exchange all data. An update may help.`)],
+        incompatible:[t('Versionen passen nicht zusammen','Versions do not match'),'bad',t(`Bringe ${name} und Light Captain auf den neuesten Stand.`,`Update ${name} and Light Captain.`)],
+        error:[t('Antwortet nicht','Does not answer'),'bad',p.error?'':t(`Lade ${name} in Home Assistant neu.`,`Reload ${name} in Home Assistant.`)],
+        not_loaded:[t('Nicht eingerichtet','Not set up'),'off',''],not_installed:[t('Nicht installiert','Not installed'),'off','']}[p.status]||[esc(p.status),'warn','']
+      const head=text=>`${icon(glyph)}<span><strong>${name}</strong><small>${text}</small></span><b class="state ${tone}">${state}</b>`
+      if(!here(p))return `<div class="connectRow off">${head(t('Optional, Light Captain funktioniert auch ohne.','Optional, Light Captain works without it.'))}</div>`
+      const count=n=>n+(n===1?t(' Raum',' room'):t(' Räume',' rooms'))
+      const rooms=p.rooms.map(r=>esc(this.h.areas?.[r.area_id]?.name||r.area_id)+(r.missing?` (${r.missing===1?t('1 Wert fehlt','1 value missing'):r.missing+t(' Werte fehlen',' values missing')})`:'')+(r.conflicts?` (${r.conflicts===1?t('1 Gerät aus einem anderen Raum','1 device from another room'):r.conflicts+t(' Geräte aus einem anderen Raum',' devices from another room')})`:''))
+      const why=[reasons[p.error],hint].filter(Boolean).join(' ')
+      const short=words.slice(0,3).join(', ')+(words.length>3?t(' und mehr',' and more'):'')
+      return `<details class="connectItem"><summary class="connectRow">${head(why||[short?t('Liefert ','Delivers ')+short:'',p.rooms.length?count(p.rooms.length):''].filter(Boolean).join(' · ')||t('Zeigt die Daten von Light Captain an.','Shows the data of Light Captain.'))}</summary>
+        <dl>${words.length?`<dt>${t('Liefert','Delivers')}</dt><dd>${words.join(', ')}</dd>`:''}
+        ${rooms.length?`<dt>${t('Räume','Rooms')}</dt><dd>${rooms.join(', ')}</dd>`:''}
+        ${p.status!=='connected'?`<dt>${t('Letzter Kontakt','Last contact')}</dt><dd>${esc(p.last_seen?new Date(p.last_seen).toLocaleString(en?'en':'de'):t('noch keiner','none yet'))}</dd>`:''}
+        <dt>${t('Version','Version')}</dt><dd>${esc(p.plugin_version||'–')}, Captain Connect ${esc(p.connect_version||'–')}</dd></dl>
+        ${path?`<a href="${path}">${t(`${name} öffnen`,`Open ${name}`)}</a>`:''}</details>`
+    }
+    const headline=!found.length?['off',t('Noch kein anderer Captain gefunden','No other Captain found yet')]:trouble.length?['warn',trouble.length===1?t(`${esc(captainName(trouble[0].plugin_id))} braucht deine Aufmerksamkeit`,`${esc(captainName(trouble[0].plugin_id))} needs your attention`):t(`${trouble.length} Captains brauchen deine Aufmerksamkeit`,`${trouble.length} Captains need your attention`)]:
+      ['ok',found.length===1?t('1 Captain ist verbunden','1 Captain is connected'):t(`${found.length} Captains sind verbunden`,`${found.length} Captains are connected`)]
+    return `<p class="connectSum ${headline[0]}" role="status"><i></i>${headline[1]}</p>${others.map(row).join('')}`
   }
   async partners(){
     this.deviations()
     this.follow()
-    const box=this.root.querySelector('#partners'),en=this.language==='en'
-    const errors=en?{permission:'Access denied',timeout:'Timeout',stale:'Stale snapshot',invalid_response:'Invalid response',invalid_values:'Some values are invalid and were skipped'}:
-      {permission:'Zugriff verweigert',timeout:'Zeitüberschreitung',stale:'Veralteter Stand',invalid_response:'Ungültige Antwort',invalid_values:'Einzelne Werte sind ungültig und wurden übersprungen'}
-    const unknown=en?'Unknown area or floor':'Unbekannter Bereich oder Etage'
-    const labels=en?['Not installed','Not loaded','Connected','Sharing required','Limited compatibility','Incompatible','Communication error','Rooms','Devices','Last contact','Conflicts','Unavailable']:['Nicht installiert','Nicht geladen','Verbunden','Freigabe erforderlich','Eingeschränkt kompatibel','Inkompatibel','Kommunikationsfehler','Räume','Geräte','Letzter Kontakt','Konflikte','Nicht verfügbar']
+    const box=this.root.querySelector('#partners')
     try{
-      const data=await this.h.callWS({type:'light_captain/connect_v3',diagnostics:true})
-      box.innerHTML=data.map(p=>`<article><h2>${esc(p.plugin_id)} · ${esc(p.plugin_version||'–')}</h2>
-      API ${esc(p.connect_version||'–')} · ${labels[['not_installed','not_loaded','connected','permission_required','limited','incompatible','error'].indexOf(p.status)]}
-      <p>${p.capabilities.map(esc).join(' · ')}</p>${labels[7]} · ${p.rooms.map(r=>esc(this.h.areas?.[r.area_id]?.name||r.area_id)+' ('+labels[10]+' '+r.conflicts+', '+labels[11]+' '+r.missing+')').join(', ')||'–'}
-      <p>${labels[8]} · ${p.devices} · ${labels[9]} · ${esc(p.last_seen?new Date(p.last_seen).toLocaleString(en?'en':'de'):'–')}</p>
-      ${p.issues?unknown:''} ${esc(errors[p.error]||'')}</article>`).join('')
-    }catch{box.textContent=labels[6]}
+      const rows=await this.h.callWS({type:'light_captain/connect_v3',diagnostics:true})
+      if(box.isConnected)this.connectFill(box,this.partnersView(rows))
+    }catch{
+      if(box.isConnected)this.connectFill(box,`<p role="alert">${this.language==='en'?'The connections could not be loaded. Please reload.':'Die Verbindungen konnten nicht geladen werden. Bitte neu laden.'}</p>`)
+    }
+  }
+  /** Settings → Captain Connect: who is connected, the house mode, and what Light Captain shares. */
+  connectPage(){
+    const en=this.language==='en',t=(de,english)=>en?english:de,{zones,captains}=this.data
+    const helpers=[...new Set(zones.filter(z=>z.mode?.startsWith('input_select.')).map(z=>z.mode))]
+    const known=['Normal','Abwesend','Nacht','Urlaub','Filmabend','Gäste','Homeoffice','Reinigung','Manuell']
+    const modes=helpers.map(id=>`<div class="connectMode"><p>${t('Deine Lichtzonen stehen gerade auf','Your light zones are currently set to')} <b data-state="${esc(id)}"></b>${helpers.length>1?` <small>${this.name(id)}</small>`:''}</p>
+      <div class="chips" role="group" aria-label="${t('Modus der Lichtzonen','Mode of the light zones')}${helpers.length>1?' · '+this.name(id):''}">${(this.h.states[id]?.attributes.options||[]).filter(m=>known.includes(m)).map(m=>`<button class="pill" data-mode="${m}" data-source="${esc(id)}" aria-pressed="${this.h.states[id].state===m}">${m}</button>`).join('')}</div></div>`).join('')
+    const threeD=captains.includes('fab3d')
+    const toggle=(z,n,key,title,text)=>`<div class="connectSwitch"><span id="cs${n}${key}"><strong>${title}</strong><small>${text}</small></span><button role="switch" aria-checked="${!!z[key]}" aria-labelledby="cs${n}${key}" data-connect="${n}|${key}"><i></i></button></div>`
+    const reading=id=>{
+      const state=this.h.states[id],a=state?.attributes||{}
+      if(!state)return t('fehlt','missing')
+      if(['unknown','unavailable'].includes(state.state))return t('nicht erreichbar','unavailable')
+      if(a.current_position!=null)return Math.round(a.current_position)+t(' % offen',' % open')
+      if(a.current_temperature!=null)return Number(a.current_temperature).toLocaleString(en?'en':'de')+' °C'
+      return esc({on:t('An','On'),off:t('Aus','Off'),open:t('offen','open'),closed:t('geschlossen','closed')}[state.state]||state.state)
+    }
+    const zone=(z,n)=>{
+      const area=this.zoneArea(z),room=area?esc(this.h.areas?.[area]?.name||area):''
+      const facts=[z.shareV3?t('Mit allen Captains geteilt','Shared with all Captains'):'',z.share?t('in 3D Captain sichtbar','visible in 3D Captain'):'',z.share&&z.control?t('Szenen dort startbar','scenes can be started there'):''].filter(Boolean).join(', ')
+      const linked=[[t('Rollladen','Shutter'),z.cover],[t('Thermostat','Thermostat'),z.climate],[t('Abwesenheit','Absence'),z.away],[t('Beschattung','Shading'),z.shade],[t('Heizung','Heating'),z.heating]].filter(x=>x[1])
+      return `<details class="connectItem" data-keep="${esc(z.name)}"><summary class="connectRow">${icon('layers-outline')}<span><strong>${esc(z.name)}</strong><small>${facts?facts[0].toUpperCase()+facts.slice(1):t('Bleibt in Light Captain','Stays in Light Captain')}</small></span></summary>
+        ${toggle(z,n,'shareV3',t('Mit allen Captains teilen','Share with all Captains'),t('Licht, Anwesenheit, Helligkeit, Verbrauch, Hausmodus und Raum dieser Zone.','Light, occupancy, brightness, energy use, house mode and room of this zone.'))}
+        ${z.shareV3&&!room?`<p class="connectHint">${t('Die Leuchten liegen nicht alle im selben Raum. Wähle unter „Zone bearbeiten“ einen Bereich, sonst kommt bei den anderen nichts an.','The lights are not all in the same room. Choose an area under “Edit zone”, otherwise the others receive nothing.')}</p>`:''}
+        ${threeD||z.share?toggle(z,n,'share',t('In 3D Captain zeigen','Show in 3D Captain'),t('3D Captain bietet die Zone bei der Raumzuordnung an und zeigt ihren Zustand.','3D Captain offers the zone for its rooms and shows its state.')):''}
+        ${z.share?toggle(z,n,'control',t('Szenen in 3D Captain starten','Start scenes in 3D Captain'),t('Startet auch Heizung und Rollladen, wenn die Szene sie enthält.','Also starts heating and shutters if the scene contains them.')):''}
+        ${room||linked.length?`<dl>${room?`<dt>${t('Raum','Room')}</dt><dd>${room}</dd>`:''}${linked.map(([k,id])=>`<dt>${k}</dt><dd>${this.name(id)} · ${reading(id)}</dd>`).join('')}</dl>`:''}
+        <button data-edit="${n}">${t('Zone bearbeiten','Edit zone')}</button></details>`
+    }
+    const rows=zones.map((z,n)=>[z,n]),shared=rows.filter(([z])=>z.shareV3||z.share),local=rows.filter(([z])=>!z.shareV3&&!z.share),list=x=>x.map(([z,n])=>zone(z,n)).join('')
+    return `<div class="roomBar"><button class="back" data-tab="9">${icon('arrow-left')}${t('Einstellungen','Settings')}</button></div>
+    <article><h2>${t('Verbindungen','Connections')}</h2><p>${t('Über Captain Connect tauschen deine Captains Werte aus, zum Beispiel Temperatur, Rollladenstellung und Licht.','Through Captain Connect your Captains exchange values, such as temperature, shutter position and light.')}</p>
+      <div id="partners"><p role="status">${t('Verbindungen werden geprüft …','Checking connections …')}</p></div>
+      <p id="connectAgree" class="connectAgree" hidden>${icon('check')}${t('Die Angaben der Captains stimmen überein.','The data of the Captains matches.')}</p></article>
+    <article id="deviations" hidden></article>
+    <article class="connectHouse"><h2>${t('Hausmodus','House mode')}</h2>
+      ${modes||`<p>${t('Noch keine Zone nutzt einen Hausmodus. Du wählst ihn beim Bearbeiten einer Zone unter Captain Connect.','No zone uses a house mode yet. You choose it under Captain Connect when you edit a zone.')}</p>`}
+      ${zones.some(z=>z.sync)?`<p>${t('Übertragung an Heizung und Rollläden','Transfer to heating and shutters')}: ${esc(this.say(this.data.sync_status))}</p>`:''}
+      <div id="follow"></div></article>
+    <article><h2>${t('Das teilt Light Captain','What Light Captain shares')}</h2>
+      <p>${zones.length?t(`${shared.length} von ${zones.length} Zonen sind geteilt. Tippe auf eine Zone, um das zu ändern.`,`${shared.length} of ${zones.length} zones are shared. Tap a zone to change that.`):t('Noch keine Zonen eingerichtet.','No zones set up yet.')}</p>
+      ${list(shared)}${local.length?`<details class="connectLocal"><summary>${t('Nur in Light Captain','Only in Light Captain')} (${local.length})</summary>${list(local)}</details>`:''}</article>`
   }
   draw(){
     const {zones,captains,status}=this.data
     const tabs=['Übersicht','Alle Leuchten','Captain Connect','Analyse','Protokoll','Diagnose',captains.includes('fab3d')?'Raumkarte':'Räume','Automationen','Zonen','Einstellungen',this.language==='en'?'Scenes & profiles':'Szenen & Profile']
     const titles=['Light Captain','Beleuchtung','Captain Connect','Energie & Laufzeiten','Entscheidungen','Diagnose',tabs[6],'Automationen','Lichtzonen','Einstellungen',tabs[10]]
-    const tags=['Intelligente Lichtsteuerung für dein Zuhause','Zustände und Helligkeit','Hausmodus und Freigaben','Leistung, Verbrauch und Kosten','Automatik und Simulation','Erreichbarkeit und Konflikte','Beleuchtung nach Bereichen','Prioritäten, Zeiten und Sensoren','Leuchten mit gemeinsamer Automatik','Übersicht, Verbindungen und Sicherung',this.language==='en'?'Scenes, daily curves and light areas':'Szenen, Tagesverläufe und Lichtbereiche']
+    const tags=['Intelligente Lichtsteuerung für dein Zuhause','Zustände und Helligkeit','Verbindungen, Hausmodus und Freigaben','Leistung, Verbrauch und Kosten','Automatik und Simulation','Erreichbarkeit und Konflikte','Beleuchtung nach Bereichen','Prioritäten, Zeiten und Sensoren','Leuchten mit gemeinsamer Automatik','Übersicht, Verbindungen und Sicherung',this.language==='en'?'Scenes, daily curves and light areas':'Szenen, Tagesverläufe und Lichtbereiche']
     const icons=['view-dashboard-outline','lightbulb-group-outline','link-variant','chart-line','history','heart-pulse','floor-plan','robot-outline','layers-outline','cog-outline','palette-outline']
     // The overview already lists every room. Without 3D Captain there is no floor plan to add to it.
     const pages=this.guest?[0,...(this.data.analysis?[3]:[])]:[0,1,...(captains.includes('fab3d')?[6]:[]),8,10,7,3,4,5,9],page=this.tab===2?9:this.tab
@@ -3789,6 +3896,8 @@ class LightCaptain extends HTMLElement {
     this.drawnView=this.view
     const expanded=this.drawnFocus===this.focusZone&&this.drawnArea===this.openArea&&!this.homeEdit&&this.drawnSection===this.sub&&this.drawnTab===this.tab&&this.drawnPage===this.page&&this.drawnStep===this.setup?.step?
       [...this.root.querySelectorAll('details')].map(e=>e.open):[]
+    const kept=this.tab===2&&this.drawnTab===2?['partners','deviations','follow','connectAgree'].map(id=>this.root.querySelector('#'+id)).filter(Boolean):[]
+    const rowsOpen=this.tab===2?new Set([...this.root.querySelectorAll('[data-keep][open]')].map(el=>el.dataset.keep)):null
     this.drawnTab=this.tab;this.drawnPage=this.page;this.drawnStep=this.setup?.step
     this.drawnFocus=this.focusZone;this.drawnSection=this.sub;this.drawnArea=this.openArea
     this.root.innerHTML=`<style>
@@ -3880,6 +3989,15 @@ class LightCaptain extends HTMLElement {
     .quiet{font-size:13px;margin:14px 0 0}.linkish{display:inline;padding:0;margin:0;border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:13px}.linkish:hover{background:none}
     .quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.quick button{flex-direction:column;justify-content:center;gap:9px;margin:0;min-height:88px;font-size:13px;white-space:normal;background:var(--tile)}.quick :is(ha-icon,.ic){--mdc-icon-size:26px;color:var(--accent)}
     .line{display:flex;justify-content:flex-start;gap:12px;width:100%;margin:0;padding:10px 6px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left}.line:hover{background:var(--btn)}.line>span{flex:1;min-width:0;display:grid}.line strong{font-weight:600}.line>:first-child{color:var(--accent)}.line>:last-child{color:var(--dim)}
+    .connectRow{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 4px}.connectRow>span{flex:1;min-width:0;display:grid;gap:2px}.connectRow strong{font-weight:600}.connectRow small{font-size:13px;line-height:1.4}.connectRow>:first-child{color:var(--accent)}.connectRow.off{border-top:1px solid var(--line);opacity:.7}
+    .connectItem{padding:0;border-top:1px solid var(--line)}.connectItem>summary{list-style:none;font-weight:400}.connectItem>summary::-webkit-details-marker{display:none}.connectItem>summary:after{content:'';width:8px;height:8px;flex:none;margin:0 6px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.connectItem[open]>summary:after{transform:rotate(225deg) translate(-2px,-2px)}
+    .connectItem>:not(summary){margin-left:36px}.connectItem>:last-child{margin-bottom:14px}.connectItem dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin-top:4px;margin-bottom:12px;font-size:14px}.connectItem dt{color:var(--dim)}.connectItem dd{margin:0}.connectItem>a{display:inline-flex;align-items:center;min-height:40px}
+    .state{flex:none;max-width:45%;padding:4px 11px;border-radius:999px;background:var(--soft);font-size:12.5px;font-weight:600;color:var(--dim)}.state.ok{background:#22c55e26;color:color-mix(in srgb,#16a34a 62%,var(--text))}.state.warn{background:#f59e0b26;color:color-mix(in srgb,#d97706 58%,var(--text))}.state.bad{background:#ef444426;color:color-mix(in srgb,#dc2626 62%,var(--text))}
+    .connectSum{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--text);font-weight:600}.connectSum i{width:10px;height:10px;flex:none;border-radius:50%;background:var(--muted)}.connectSum.ok i{background:#22c55e;box-shadow:0 0 0 3px #22c55e40}.connectSum.warn i{background:#f59e0b;box-shadow:0 0 0 3px #f59e0b40}
+    .connectAgree{display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--line)}.connectAgree[hidden]{display:none}.connectAgree :is(ha-icon,.ic){color:#22a551}.connectMode p b{color:var(--accent)}.connectMode .chips{margin:10px 0 16px}.connectMode .pill{min-height:40px}
+    .connectSwitch{display:flex;align-items:center;gap:14px;padding:8px 0}.connectSwitch>span{flex:1;min-width:0;display:grid;gap:2px}.connectSwitch strong{font-weight:600;font-size:14px}.connectSwitch small{font-size:13px;line-height:1.4}.connectSwitch button{position:relative;flex:none;width:52px;height:44px;margin:0;padding:0;border:0;background:none}.connectSwitch button:before{content:'';position:absolute;inset:8px 0;border-radius:999px;background:var(--btnhover);border:1px solid var(--edge)}.connectSwitch i{position:absolute;left:4px;top:12px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}.connectSwitch [aria-checked=true]:before{background:var(--brand);border-color:transparent}.connectSwitch [aria-checked=true] i{transform:translateX(24px)}
+    .connectHint{padding:9px 12px;border-radius:12px;background:var(--wash);color:var(--text);font-size:13px}.connectLocal{border-top:1px solid var(--line);padding:0}.connectLocal>summary{padding:16px 4px;color:var(--dim)}
+    @container(max-width:600px){.connectItem>:not(summary){margin-left:4px}.connectRow{flex-wrap:wrap}.connectRow>.state{order:3;margin-left:32px;max-width:none}.connectRow>span{flex:1 1 60%}.connectItem dl{grid-template-columns:minmax(0,1fr);gap:0}.connectItem dd{margin-bottom:8px}}
     .chead+.line{border-top:0}.firstZone{margin-top:var(--gap)}
     input[type=color]{width:54px;height:36px;padding:4px}
     .roomBar{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}.roomBar button{margin:0}
@@ -4140,7 +4258,7 @@ class LightCaptain extends HTMLElement {
 <g fill="none" stroke="#ffca63" stroke-width="20" stroke-linecap="round">
 <path d="M256 60v28M134 109l20 20M378 109l-20 20M85 232h26M427 232h-26M218 387h76M237 418h38"/>
 </g><path fill="#112336" d="M256 154l18 57 56 19-56 17-18 83-18-83-56-17 56-19z"/>
-<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.2.0</div>
+<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.2.1</div>
     <button class="plain" data-collapse="1" aria-expanded="${!this.collapsed}" aria-label="Navigation">${this.collapsed?'»':'«'}</button></div>
     <nav>${(pages.length>1?pages:[]).map(i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" data-tab="${i}" class="tab ${page===i?'active':''}" aria-current="${page===i?'page':'false'}">${icon(icons[i])}<span>${tabs[i]}</span></button>`).join('')}</nav>
     <div class="sidefoot"><div><i></i><b>System OK</b></div><div><small>${this.language==='en'?'Last update':'Letzte Aktualisierung'}:<br>${this.loadedAt?this.loadedAt.toLocaleTimeString(this.language):'–'}</small>
@@ -4167,17 +4285,15 @@ class LightCaptain extends HTMLElement {
         (this.language==='en'?'No favorites yet. Select a light icon under Devices and enable Favorite.':'Noch keine Favoriten. Öffne unter „Geräte“ das Leuchtensymbol und wähle „Favorit“.'):
         (this.language==='en'?'No matching lights.':'Keine passenden Leuchten.')}</small>
       ${this.visible.map(id=>this.row(id)).join('')}</article>`:
-    this.tab===9?this.settingsPage():`<div class="roomBar"><button class="back" data-tab="9">${icon('arrow-left')}${this.language==='en'?'Settings':'Einstellungen'}</button></div><article id="deviations" hidden></article><article id="follow"></article><div id="partners"></div><article><h2>Hausmodus</h2><p>${esc(this.data.sync_status)}</p>
-    ${[...new Set(zones.filter(z=>z.mode?.startsWith('input_select.')).map(z=>z.mode))].map(id=>this.row(id)+
-      (this.h.states[id]?.attributes.options||[]).filter(m=>['Normal','Abwesend','Nacht','Urlaub','Filmabend','Gäste','Homeoffice','Reinigung','Manuell'].includes(m))
-      .map(m=>`<button data-mode="${m}" data-source="${esc(id)}">${m}</button>`).join('')).join('')||'In der Zone einrichten'}</article>
-    <article><h2>Erkannte Integrationen</h2>${captains.map(esc).join(' · ')||'Keine weiteren Captains geladen'}<p>Freigaben in der jeweiligen Zone bearbeiten. Die Zuordnung von Rollladen und Thermostat dient der Anzeige.</p></article>
-    ${zones.map((z,i)=>`<article><h2>${esc(z.name)}</h2>
-      ${[['Connect 1',z.share],['Captain Connect',z.shareV3]].map(([label,enabled])=>`<p>${label} · ${this.language==='en'?(enabled?'Shared':'Private'):(enabled?'Freigegeben':'Privat')}</p>`).join('')}
-      ${z.localArea?esc(this.h.areas?.[z.localArea]?.name||z.localArea):''}
-      <button data-edit="${i}">${this.language==='en'?'Edit sharing':'Freigabe bearbeiten'}</button>
-      ${[z.cover,z.climate,z.away,z.shade,z.heating,z.mode].filter(Boolean).map(x=>this.row(x)).join('')}</article>`).join('')}`}`}</section></div></main>`
+    this.tab===9?this.settingsPage():this.connectPage()}`}</section></div></main>`
+    for(const node of kept)this.root.querySelector('#'+node.id)?.replaceWith(node)
+    if(kept.some(node=>node.contains(focused)))focused.focus({preventScroll:true})
     this.root.querySelectorAll('details').forEach((el,i)=>el.open=expanded[i]??el.open)
+    // A zone changes its place in the list when it is shared. It stays open there.
+    if(rowsOpen)for(const el of this.root.querySelectorAll('[data-keep]')){
+      el.open=rowsOpen.has(el.dataset.keep)
+      if(el.open){const group=el.closest('.connectLocal');if(group)group.open=true}
+    }
     for(const [key,i,value] of toggles){
       const button=this.root.querySelector('[data-'+key+'="'+i+'"]')
       if(!button)continue
@@ -4240,8 +4356,17 @@ class LightCaptain extends HTMLElement {
           if(z.protectionMode==='live')this.refreshInputs()
           return
         }
+        if(d.connect){
+          const [n,key]=d.connect.split('|'),next=structuredClone(this.data.zones)
+          next[+n][key]=!next[+n][key]
+          e.target.disabled=true
+          try{await this.h.callWS({type:'light_captain/save',revision:this.data.revision,zones:next})}finally{e.target.disabled=false}
+          await this.load()
+          this.root.querySelector(`[data-connect="${d.connect}"]`)?.focus({preventScroll:true})
+          return
+        }
         if(d.deviation){await this.deviations({signature:d.deviation,accepted:d.accept==='true'});return}
-        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.2.0');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
+        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.2.1');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
         if(d.virtual){this.virtualManager();return}
         if(d.handover){this.handover.act(d.handover);return}
         if(d.fixture){this.editFixture(d.fixture);return}

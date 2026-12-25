@@ -1,4 +1,4 @@
-# Light Captain 1.2.0
+# Light Captain 1.2.1
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -242,7 +242,7 @@ Das optionale Lernen berücksichtigt direkt einem Benutzer zugeordnete Helligkei
 
 ## Captain Connect
 
-- Mit freigegebenen Zonen vergleicht Light Captain Raum, Etage, Fensterausrichtung, Thermostat, Fensterkontakt, Urlaub und Raumtemperatur mit den anderen Captains und Home Assistant. Unterschiede stehen unter Einstellungen → Captain Connect → Abweichungen und als Hinweis in den Home-Assistant-Reparaturen. „Ist so gewollt“ gilt für alle Plugins.
+- Mit freigegebenen Zonen vergleicht Light Captain Raum, Etage, Fensterausrichtung, Thermostat, Fensterkontakt, Urlaub und Raumtemperatur mit den anderen Captains und Home Assistant. Unterschiede stehen unter Einstellungen → Captain Connect und als Hinweis in den Home-Assistant-Reparaturen. „Ist so gewollt“ gilt für alle Plugins.
 - Weicht der Raum oder die Ausrichtung des zugeordneten Rollladens ab, pausieren nur die Tageslichtanfrage und die zweite Luxgrenze dieser Zone. Licht, Regeln, Präsenz und Szenen laufen weiter.
 - Shutter Captain liefert über den zugeordneten Statussensor sun_protect oder heat_protect. Dann gilt die zweite Luxgrenze, sofern sie über null liegt. Ohne Luxsensor erfolgt keine beschattungsabhängige Messung.
 - Heating Captain liefert über den Präsenzschalter das Attribut away. Fehlt bei konfiguriertem Schalter die aktive Anwesenheitserkennung oder ist away nicht ausdrücklich falsch, wird der normale automatische Lichtstart gesperrt. Den Präsenzschalter nicht zusätzlich als allgemeinen Abwesenheitsschalter verwenden.

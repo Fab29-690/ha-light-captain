@@ -1,3 +1,14 @@
+# 1.2.1 · Captain Connect übersichtlich
+
+- Die Seite Einstellungen → Captain Connect ist neu aufgebaut. Oben steht, ob alles verbunden ist, darunter je Captain eine Zeile mit Status, gelieferten Werten und Räumen. Version und weitere Angaben erscheinen erst nach einem Klick.
+- **Behoben:** Dort standen die technischen Kennungen, zum Beispiel „fab3d“. Jetzt stehen überall die Namen 3D Captain, Heating Captain und Shutter Captain.
+- Fehlt etwas, nennt die Zeile den nächsten Schritt, zum Beispiel die Freigabe im anderen Captain.
+- **Neu:** Was Light Captain teilt, schaltest du je Zone direkt auf der Seite um. Das lange Zonenformular ist dafür nicht mehr nötig. Zonen, die nur in Light Captain bleiben, sind zusammengeklappt.
+- Der Hausmodus steht an einer Stelle: der aktuelle Modus deiner Lichtzonen und darunter die Übernahme aus 3D Captain.
+- **Behoben:** Noch nicht gespeicherte Eingaben beim Hausmodus gingen nach höchstens 15 Sekunden verloren, weil sich die Seite selbst aktualisiert.
+- „Angezeigte Räume an“ und „Angezeigte Räume aus“ im Schnellzugriff schalten sofort, ohne Rückfrage.
+- **Captain Connect:** keine neuen oder geänderten Felder. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.2.0 · Auslöser für Einschlaflicht und Reinigungslicht
 
 - **Neu:** Einschlaflicht und Reinigungslicht haben ein Feld „Auslöser“. Wähle zum Beispiel einen Schalter, Taster, Melder oder eine Auswahlliste aus Home Assistant und den Zustand, bei dem es startet. Eine eigene Automation ist dafür nicht mehr nötig. Der Start von Hand und über `light_captain.start_function` bleibt.
