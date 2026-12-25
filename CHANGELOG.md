@@ -6,6 +6,7 @@
 - **Geändert:** Der Verlauf erzählt in kurzen Sätzen, wann das Licht an und aus ging und warum. „Mit Messwerten“ zeigt das bisherige Protokoll mit allen Werten und der CSV-Datei.
 - **Geändert:** Zonen, die nur Leuchten zusammenfassen und keine Automatik haben, sind in den Listen ausgeblendet. Ein Tipp zeigt sie, die Suche findet sie immer. Gelöscht oder geändert wird nichts.
 - Auf dem Handy passt das Menü ganz auf den Bildschirm.
+- **Behoben:** Im Schnellzugriff war der gerade aktive Hausmodus kaum lesbar.
 - **Captain Connect:** keine neuen oder geänderten Felder. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
 
 # 1.5.0 · Kürzeres Menü, Schnellzugriff ohne Rückfrage

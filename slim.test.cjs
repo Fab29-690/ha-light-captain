@@ -94,6 +94,8 @@ const root='custom_components/light_captain/',shots=process.env.SLIM_SHOTS
   const tops=await page.evaluate(()=>['captain-house-v1','.metric','.blockNote','.roomTile','.quick'].map(s=>panel.root.querySelector(s).getBoundingClientRect().top))
   assert.deepEqual(tops,[...tops].sort((a,b)=>a-b))
 
+  assert.notEqual(await page.evaluate(()=>getComputedStyle(panel.root.querySelector('.quick [aria-pressed=true]')).backgroundImage),await page.evaluate(()=>getComputedStyle(panel.root.querySelector('.quick [aria-pressed=false]')).backgroundImage),'the active mode stands out')
+
   // Both zones of the living room wait for the same rule, so there is one notice with the larger number
   assert.equal(await count('.blockNote'),1)
   const note=await text('.blockNote')
