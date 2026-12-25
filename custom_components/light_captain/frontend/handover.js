@@ -12,6 +12,9 @@ const WORDS={
     found:'Keine eingeschaltete Automation gefunden, die diese Leuchten schaltet.',only:'schaltet nur aus',isOff:'ist bereits aus',gone:'nicht verfügbar, wird nicht mehr beachtet',
     more:'macht noch mehr als Licht: ',blueprint:'aus einer Vorlage, der genaue Ablauf ist hier nicht sichtbar',other:'schaltet auch: ',many:n=>n+' weitere Zonen',
     zones:'Diese Zonen gleich mit umstellen',zonesNote:'Sie hängen an denselben Automationen. Ohne Haken schaltet dort danach nichts mehr automatisch.',unready:n=>'Ohne Bewegungsmelder oder Zeitprogramm in Light Captain. Dort schaltet danach nichts mehr automatisch: '+n,
+    result:'Das ändert sich',before:'Bisher',after:'Danach schaltet Light Captain so:',added:n=>n===1?'Dazu kommt 1 eigene Regel dieser Zone.':'Dazu kommen '+n+' eigene Regeln dieser Zone.',look:'So schaltet Light Captain danach',fresh:'Neu: Das Licht geht hier künftig auch von selbst an. Bisher haben die gefundenen Automationen es nur ausgeschaltet.',
+    does:(name,off)=>`„${name}“ schaltet dieses Licht${off?' nur aus':''}`,listed:name=>`„${name}“ ist in dieser Zone als blockierende Automation eingetragen`,nothing:'Es wurde keine Automation gefunden, die dieses Licht schaltet.',stays:'läuft weiter',
+    way:{light:()=>'',group:n=>`, über die Gruppe „${n}“`,scene:n=>`, über die Szene „${n}“`,area:n=>`, weil sie den ganzen Bereich „${n}“ schaltet`,floor:n=>`, weil sie die ganze Etage „${n}“ schaltet`,label:()=>', über ein Label',all:()=>', weil sie alle Leuchten schaltet'},
     failed:n=>n===1?'Eine Automation ließ sich nicht lesen. Sieh sie dir vor dem Umstellen an.':n+' Automationen ließen sich nicht lesen. Sieh sie dir vor dem Umstellen an.',
     hidden:'Node-RED, Skripte und Regeln in der Hue Bridge oder in Hersteller-Apps erkennt die Suche nicht.',
     go:n=>n>1?n+' Zonen umstellen':'Umstellen',cancel:'Abbrechen',working:'Wird umgestellt …',
@@ -28,6 +31,9 @@ const WORDS={
     found:'No active automation found that switches these lights.',only:'only turns off',isOff:'is already off',gone:'not available, will be ignored from now on',
     more:'does more than lighting: ',blueprint:'from a blueprint, its exact steps are not visible here',other:'also switches: ',many:n=>n+' more zones',
     zones:'Move these zones as well',zonesNote:'They depend on the same automations. Without a check mark nothing switches there automatically afterwards.',unready:n=>'Without a motion sensor or schedule in Light Captain. Nothing switches there automatically afterwards: '+n,
+    result:'What changes',before:'So far',after:'Afterwards Light Captain switches like this:',added:n=>n===1?'1 additional rule of this zone applies as well.':n+' additional rules of this zone apply as well.',look:'How Light Captain switches afterwards',fresh:'New: from now on the light also turns on here by itself. So far the automations found only turned it off.',
+    does:(name,off)=>`“${name}” ${off?'only turns this light off':'switches this light'}`,listed:name=>`“${name}” is entered in this zone as a blocking automation`,nothing:'No automation was found that switches this light.',stays:'keeps running',
+    way:{light:()=>'',group:n=>`, through the group “${n}”`,scene:n=>`, through the scene “${n}”`,area:n=>`, because it switches the whole area “${n}”`,floor:n=>`, because it switches the whole floor “${n}”`,label:()=>', through a label',all:()=>', because it switches all lights'},
     failed:n=>n===1?'One automation could not be read. Have a look at it before you move.':n+' automations could not be read. Have a look at them before you move.',
     hidden:'Node-RED, scripts and rules inside the Hue Bridge or manufacturer apps are not detected.',
     go:n=>n>1?'Move '+n+' zones':'Move',cancel:'Cancel',working:'Moving …',
@@ -99,8 +105,8 @@ export class Handover {
     const scan=await p.scanAutomations(known)
     if(!box.open)return
     // Per zone everything that switches its lamps, and what the zone already waits for.
-    const touch=zones.map(z=>new Map([...z.guard.map(id=>[id,{off:false,guard:true}]),...p.automationsFor(scan.list,z.lights).map(a=>[a.id,{off:a.off,guard:z.guard.includes(a.id)}])]))
-    const picked=new Map(),chosen=new Map([[index,true]]),usable=id=>['on','off'].includes(states[id]?.state)
+    const touch=zones.map(z=>new Map([...z.guard.map(id=>[id,{off:false,guard:true}]),...p.automationsFor(scan.list,z.lights).map(a=>[a.id,{off:a.off,way:a.way,found:true,guard:z.guard.includes(a.id)}])]))
+    const looked=new Set(),picked=new Map(),chosen=new Map([[index,true]]),usable=id=>['on','off'].includes(states[id]?.state)
     const work=()=>{
       // Another zone can bring its own automations, and those again other zones.
       for(;;){
@@ -120,18 +126,30 @@ export class Handover {
       for(const i of chosen.keys())if(i!==index&&!near.includes(i))chosen.delete(i)
       const label=id=>{
         const s=scan.list.find(a=>a.id===id),uses=touch.map(t=>t.get(id)).filter(Boolean)
-        const others=touch.flatMap((t,i)=>i!==index&&t.has(id)?[zones[i].name]:[])
+        const others=touch.flatMap((t,i)=>i!==index&&t.get(id)?.found?[zones[i].name]:[])
         const notes=[!usable(id)?w.gone:states[id].state==='off'?w.isOff:'',s&&uses.every(u=>u.off)?w.only:'',s?.others?.length?w.more+s.others.join(', '):'',s?.blueprint?w.blueprint:'',others.length?w.other+(others.length>3?w.many(others.length):others.join(', ')):''].filter(Boolean)
         const fixed=!usable(id)||states[id].state==='off'
         return `<label><input type="checkbox" data-automation="${esc(id)}" ${picked.get(id)?'checked':''} ${fixed?'disabled':''}><span>${p.name(id)}${notes.length?`<small>${notes.map(esc).join(' · ')}</small>`:''}</span></label>`
       }
+      const wayName=({kind,id})=>esc(kind==='area'?p.h.areas?.[id]?.name||id:kind==='floor'?p.h.floors?.[id]?.name||id:'')||p.name(id)
+      // Per zone: what switched it so far, and what Light Captain does there afterwards.
+      const change=i=>{
+        const known=[...touch[i]].filter(([id])=>usable(id)&&states[id].state==='on'),found=known.filter(([,u])=>u.found)
+        const before=known.map(([id,u])=>`<li>${u.found?w.does(p.name(id),u.off)+(u.way?w.way[u.way.kind](wayName(u.way)):''):w.listed(p.name(id))}${picked.get(id)?'':' · '+w.stays}</li>`)
+        const fresh=found.length&&found.every(([,u])=>u.off)&&!found.some(([id])=>scan.list.find(a=>a.id===id)?.blueprint)
+        const rules=(zones[i].rules||[]).filter(r=>!r.disabled).length,note=fresh?`<p class="fresh">${w.fresh}</p>`:''
+        const old=before.length?`<p>${w.before}:</p><ul>${before.join('')}</ul>`:`<p>${w.nothing}</p>`,next=p.baseWords(zones[i])+(rules?`<p>${w.added(rules)}</p>`:'')
+        return i===index?`<div class="change first">${old}${note}<p>${w.after}</p>${next}</div>`:`<div class="change">${old}${note}<details data-look="${i}" ${looked.has(i)?'open':''}><summary>${w.look}</summary>${next}</details></div>`
+      }
       const n=1+able.filter(i=>chosen.get(i)).length
-      body.innerHTML=`${rows.length?`<h3>${w.which}</h3><small>${w.whichNote}</small>${rows.map(label).join('')}`:`<p>${w.found}</p>`}
-        ${able.length?`<h3>${w.zones}</h3><small>${w.zonesNote}</small>${able.map(i=>`<label><input type="checkbox" data-zone="${i}" ${chosen.get(i)?'checked':''}><span>${esc(zones[i].name)}</span></label>`).join('')}`:''}
+      body.innerHTML=`<h3>${w.result}</h3>${change(index)}
+        ${rows.length?`<h3>${w.which}</h3><small>${w.whichNote}</small>${rows.map(label).join('')}`:`<p>${w.found}</p>`}
+        ${able.length?`<h3>${w.zones}</h3><small>${w.zonesNote}</small>${able.map(i=>`<label><input type="checkbox" data-zone="${i}" ${chosen.get(i)?'checked':''}><span>${esc(zones[i].name)}</span></label>${change(i)}`).join('')}`:''}
         ${unable.length?`<p>${w.unready(unable.map(i=>esc(zones[i].name)).join(', '))}</p>`:''}
         ${scan.failed?`<p>${w.failed(scan.failed)}</p>`:''}<p><small>${w.hidden}</small></p>`
       ends.innerHTML=`<button class="active" data-go>${w.go(n)}</button><button data-close>${w.cancel}</button>`
     }
+    box.addEventListener('toggle',e=>{const i=e.target.dataset?.look;if(i)e.target.open?looked.add(+i):looked.delete(+i)},true)
     box.addEventListener('change',e=>{
       const {automation,zone}=e.target.dataset
       if(automation)picked.set(automation,e.target.checked)

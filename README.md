@@ -1,4 +1,4 @@
-# Light Captain 1.3.0
+# Light Captain 1.4.0
 
 Light Captain controls the lights in Home Assistant by presence, daylight and time of day. You set everything up in its own panel in the sidebar.
 
@@ -39,7 +39,7 @@ The panel is available in English and German. Switch the language at the top rig
 |---|---|
 | [![Moving a zone to Light Captain](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move-en.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move-en.png) | [![Eine Zone auf Light Captain umstellen](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move.png) |
 
-- You find **Move to Light Captain** under **Automations** and in every zone. It first shows which automations switch the same lights, what else they do and which zones depend on them. Nothing is switched until you press the last button.
+- You find **Move to Light Captain** under **Automations** and in every zone. It first shows which automations switch the same lights, what else they do and which zones depend on them. For each zone it says what has switched it so far, why it is suggested, and how Light Captain switches it afterwards. If a light will newly turn on by itself, this is highlighted. Nothing is switched until you press the last button.
 - **Back to the old automation** only turns the automations back on that were turned off for the move. Zones that share an automation go back together.
 - If someone turns the old automation back on, Light Captain waits instead of working against it.
 - The search does not detect Node-RED, scripts, or rules in the Hue Bridge or in manufacturer apps.
@@ -180,15 +180,17 @@ After a trial run, “Turn on automation” on the overview switches the rooms o
 
 **Keep private** the full backup from Connect, the decision log and its CSV export. They can contain personal names, entity IDs and occupancy times. The CSV export contains the filtered entries currently available in the panel.
 
-## Graphical rule builder
+## Viewing and editing rules
 
-Under “Automations”, open the “Rule builder” of a zone. In an empty installation, first create a zone with lights. “Save rules” keeps the current operating mode of the zone. If automation is active, the light values can change immediately after you confirm.
+“Automations” says in full sentences what switches the light in each zone: first the **basic rule** made of sensor, brightness and off delay, then your own rules with **When**, **And when**, **Except when** and **Then**. Next to each condition you see how it is right now, and “In effect now” marks the rule that currently decides. The upper matching rule wins.
+
+Open “Edit rules” to change them. The sentence above the fields changes while you edit. In an empty installation, first create a zone with lights. “Save rules” keeps the current operating mode of the zone. If automation is active, the light values can change immediately after you confirm.
 
 1. Start by adding a rule or choose a template for working days, night light, sunset, motion or low light. Templates and copies start inactive. Select the required source for your home.
-2. Define the **trigger**. Identical times apply all day. For a window across midnight, the weekday on which it begins counts. Optionally add a device state, for example a motion sensor or an illuminance below 100 lx. The state applies in the chosen time window for as long as the comparison is true.
-3. Combine **conditions** with AND or OR. Adding a group allows, for example, “motion AND (dark OR guest mode)”. Without an attribute, the state of the entity counts.
-4. Choose the **action**. Switching rules block the start, end the zone's own lighting, use the profile or set a light value. Rules for individual values only change brightness or colour temperature if switching on is already allowed.
-5. Under **exceptions**, add for example a pause switch with the value `on`. If an exception applies, this rule is skipped. Other rules remain possible.
+2. Under **When**, choose the trigger and the time window. Identical times apply all day. For a window across midnight, the weekday on which it begins counts. Optionally add a device state, for example a motion sensor or an illuminance below 100 lx. The state applies in the chosen time window for as long as the comparison is true.
+3. Under **And when**, add further conditions and choose whether all of them must apply or one is enough. Adding a group allows, for example, “motion AND (dark OR guest mode)”. The state of the entity counts, or an attribute if you choose one.
+4. Under **Then**, choose what happens: do not turn the light on, turn it off, turn it on as usual or with fixed values. “Only change the brightness” and “Only change the light colour” do not turn anything on.
+5. Under **Except when**, add for example a pause switch with the state “on”. If an exception applies, this rule is skipped. Other rules remain possible.
 6. Set the weekday and time in the test section. If needed, assume a state in the test values, for example 20 for an illuminance sensor. Empty fields use the real state. Values also apply while the test section is closed, until you reset them or leave the editor. “Run test” does not send any device commands and does not save anything.
 
 **Example:** two light value rules that match at the same time have priority 50. “Evening light” asks for 30 %, “Reading light” for 75 %. The rule that comes first in the list wins. You can change the order with the arrows. With different priorities, the higher value wins. The test distinguishes possible time overlaps from two rules that match at the same time in the test. Device protection and zone releases still apply.
@@ -196,7 +198,7 @@ Under “Automations”, open the “Rule builder” of a zone. In an empty inst
 ### Events, timeline and additional target zones
 
 1. As a trigger, choose a Home Assistant scene, a local light scene, a custom Home Assistant event type or a change through Captain Connect. For external events, specify a data field and the expected value if possible. Without a filter, every event of the chosen type counts. Only use trustworthy sources.
-2. Under the action, set the delay, duration, cycles and gaps. For example, a rule starts after 10 seconds, is active three times for 60 seconds each and pauses for 20 seconds in between. The sequence ends after 230 seconds. A new matching event starts it from the beginning.
+2. Under “Then”, set the delay, duration, cycles and gaps. For example, a rule starts after 10 seconds, is active three times for 60 seconds each and pauses for 20 seconds in between. The sequence ends after 230 seconds. A new matching event starts it from the beginning.
 3. For a test, choose “Assume event” or tap a section of the timeline. The elapsed time in seconds determines the position in the sequence. The preview checks the conditions at the chosen time. It does not reconstruct earlier sensor values.
 4. Select other zones under “Additional zones” if needed. For a joint trial run, set both sides to simulation. For real switching, both sides must be in automatic mode. For each target, the test shows the decision, possible conflicts or an inactive link.
 

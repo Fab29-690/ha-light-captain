@@ -408,7 +408,7 @@ class LightCaptain extends HTMLElement {
   async guestLoad(){
     const request=this.request=1+(this.request||0),here=()=>request===this.request&&this.plain()
     let file
-    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.3.0'))}
+    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.4.0'))}
     catch{this.homeFile=null;if(here()&&!this.data)this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
     if(!here())return
     if(!this.guest)this.language=this.guestLanguage()
@@ -452,7 +452,7 @@ class LightCaptain extends HTMLElement {
   async household(){
     if(!this.house){
       // The element must exist before it gets its values.
-      try{await (this.homeFile??=import('/light_captain/household.js?v=1.3.0'))}
+      try{await (this.homeFile??=import('/light_captain/household.js?v=1.4.0'))}
       catch{this.homeFile=null;this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
       if(!this.plain())return
       if(!this.house){
@@ -501,8 +501,8 @@ class LightCaptain extends HTMLElement {
   }
   // Scenes, light profiles and special functions live in their own file. Without it the panel works as before.
   async studioLoad(){
-    this.studioFile??=import('/light_captain/studio.js?v=1.3.0').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
-    this.handoverFile??=import('/light_captain/handover.js?v=1.3.0').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
+    this.studioFile??=import('/light_captain/studio.js?v=1.4.0').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
+    this.handoverFile??=import('/light_captain/handover.js?v=1.4.0').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
     await Promise.all([this.studioFile,this.handoverFile])
     try{await this.studio?.load();return null}catch(err){return err}
   }
@@ -866,11 +866,17 @@ class LightCaptain extends HTMLElement {
     const plugs=own.flatMap(d=>{const found=ids.filter(id=>id.startsWith('switch.')&&entities[id]?.device_id===d);return found.length===1?[found[0],d]:[]})
     const labels=[...lights.map(id=>entities[id]),...own.map(d=>devices[d]),...rooms.map(a=>this.h.areas?.[a])].flatMap(x=>x?.labels||[])
     const words=['all',...lights,...own,...groups,...near,...rooms,...rooms.map(a=>this.h.areas?.[a]?.floor_id),...labels].filter(Boolean)
+    // The most direct way in which an automation reaches the lamps. It explains why it is listed.
+    const ways=[['light',[...lights,...own,...plugs]],['group',groups.filter(id=>id.startsWith('light.')&&!lamps.has(id))],['scene',[...groups.filter(id=>id.startsWith('scene.')),...near]],['area',rooms],['floor',rooms.map(a=>this.h.areas?.[a]?.floor_id).filter(Boolean)],['label',labels],['all',['all']]]
+    const way=steps=>{
+      for(const [kind,list] of ways){const id=list.find(w=>steps.some(s=>s.words.has(w)));if(id)return {kind,id}}
+      return null
+    }
     return list.map(a=>{
       const steps=a.steps.filter(s=>(s.plug?plugs:words).some(w=>s.words.has(w)))
       // A scene whose room is unknown may be the one that lights these lamps.
       const unsure=a.steps.some(s=>s.scene&&!s.off&&![...s.words].some(w=>w.startsWith('scene.')&&(states[w]?.attributes?.entity_id||this.location(w))))
-      return steps.length?{id:a.id,off:steps.every(s=>s.off)&&!unsure}:null
+      return steps.length?{id:a.id,off:steps.every(s=>s.off)&&!unsure,way:way(steps)}:null
     }).filter(Boolean)
   }
   async setupCheck(){
@@ -1590,9 +1596,145 @@ class LightCaptain extends HTMLElement {
     render()
     return ()=>points
   }
+  // Rules in plain words: when, and when, then. These texts only read. The decisions stay in engine.py and builder.py.
+  span(seconds){return seconds>=60&&seconds%60===0?seconds/60+' min':seconds+' s'}
+  stateWords(id){
+    // What on and off mean for this source: a sentence for each and a short reading.
+    const t=(de,en)=>this.language==='en'?en:de,kind=this.h.states[id]?.attributes?.device_class,domain=id.split('.')[0]
+    if(domain==='binary_sensor'&&['motion','moving'].includes(kind))return [t('meldet Bewegung','reports motion'),t('meldet keine Bewegung','reports no motion'),t('Bewegung','motion'),t('keine Bewegung','no motion')]
+    if(domain==='binary_sensor'&&['presence','occupancy'].includes(kind))return [t('meldet Anwesenheit','reports presence'),t('meldet niemanden','reports nobody'),t('jemand da','somebody there'),t('niemand da','nobody there')]
+    if(domain==='binary_sensor'&&['door','window','opening','garage_door'].includes(kind))return [t('ist offen','is open'),t('ist geschlossen','is closed'),t('offen','open'),t('geschlossen','closed')]
+    return [t('ist an','is on'),t('ist aus','is off'),t('an','on'),t('aus','off')]
+  }
+  valueWord(id,value){
+    const t=(de,en)=>this.language==='en'?en:de,words=this.stateWords(id)
+    return {on:words[2],off:words[3],home:t('zu Hause','at home'),not_home:t('abwesend','away'),above_horizon:t('aufgegangen','up'),below_horizon:t('untergegangen','down')}[value]??String(value)
+  }
+  conditionNow(c,optional=''){
+    // The same comparison as in engine.py. Without a usable value there is no answer.
+    const s=this.h.states[c.entity]
+    if(optional&&c.entity===optional&&!c.attr&&c.op==='='&&c.value==='on'&&s?.state==='unavailable')return false
+    const value=!s||s.attributes?.restored||['unknown','unavailable'].includes(s.state)?null:c.attr?s.attributes?.[c.attr]:s.state
+    if(value==null)return null
+    if(['=','!='].includes(c.op))return (String(value).toLowerCase()===String(c.value).toLowerCase())===(c.op==='=')
+    const a=Number(value),b=Number(c.value)
+    if(String(value).trim()===''||String(c.value).trim()===''||!Number.isFinite(a)||!Number.isFinite(b))return null
+    return {'<':a<b,'>':a>b,'<=':a<=b,'>=':a>=b}[c.op]
+  }
+  conditionText(c,{now=true,optional=''}={}){
+    const t=(de,en)=>this.language==='en'?en:de
+    if(!c?.entity)return '…'
+    const id=c.entity,s=this.h.states[id],domain=id.split('.')[0],value=String(c.value??''),is=c.op==='=',not=c.op==='!='
+    const unit=!c.attr&&s?.attributes?.unit_of_measurement?' '+esc(s.attributes.unit_of_measurement):'',who=this.name(id)+(c.attr?' ('+esc(c.attr)+')':'')
+    let text
+    if(!c.attr&&id==='zone.home'&&c.op==='>'&&value==='0')text=t('Jemand ist zu Hause','Somebody is at home')
+    else if(!c.attr&&domain==='sun'&&(is||not)&&['above_horizon','below_horizon'].includes(value))
+      text=(value==='above_horizon')===is?t('Die Sonne ist aufgegangen','The sun is up'):t('Die Sonne ist untergegangen','The sun is down')
+    // These sources only know on and off. So "not on" simply means off.
+    else if(!c.attr&&['on','off'].includes(value)&&(is||not&&['binary_sensor','input_boolean','switch','light'].includes(domain)))
+      text=who+' '+this.stateWords(id)[(value==='on')===is?0:1]
+    else if(!c.attr&&value==='home'&&(is||not))text=who+' '+(is?t('ist zu Hause','is at home'):t('ist nicht zu Hause','is not at home'))
+    else if(is||not)text=who+' '+(is?t('ist','is'):t('ist nicht','is not'))+' '+(value?`„${esc(this.valueWord(id,value))}“`:'…')
+    else text=who+' '+({'<':t('ist unter','is below'),'>':t('ist über','is above'),'<=':t('ist höchstens','is at most'),'>=':t('ist mindestens','is at least')}[c.op]||esc(c.op))+' '+(value?esc(value)+unit:'…')
+    if(!now)return text
+    const met=this.conditionNow(c,optional),raw=c.attr?s?.attributes?.[c.attr]:s?.state,gone=!s||s.attributes?.restored||raw==null||['unknown','unavailable'].includes(raw)
+    const reading=gone?t('nicht erreichbar','unavailable')+(met===false?t(', zählt als aus',', counts as off'):''):esc(c.attr?raw:this.valueWord(id,raw)).slice(0,60)+unit
+    return `${text} <small class="${met==null?'unsure':met?'met':'open'}">${met?'✓ ':''}${t('gerade','now')} ${reading}</small>`
+  }
+  conditionList(nodes,options){
+    const t=(de,en)=>this.language==='en'?en:de
+    return nodes.map(n=>n.conditions?`<li>${n.join==='any'?t('Mindestens eins davon:','At least one of these:'):t('Alles davon:','All of these:')}<ul>${this.conditionList(n.conditions,options)}</ul></li>`:`<li>${this.conditionText(n,options)}</li>`).join('')
+  }
+  lightText(z,level,kelvin){
+    const en=this.language==='en'
+    return (level?(en?' at ':' mit ')+esc(level)+'\u00a0%':'')+(kelvin?(level?(en?' and ':' und '):en?' at ':' mit ')+esc(kelvin)+'\u00a0K':'')
+  }
+  baseRule(z){
+    // What a zone does without additional rules. Null: nothing starts the light by itself.
+    const t=(de,en)=>this.language==='en'?en:de,own=this.studio?.data?.config?.zones?.[z.name]||{}
+    if(z.schedule||!z.presence)return null
+    const sensors=[z.presence,...(z.extra||[])].map(id=>this.name(id)+' '+this.stateWords(id)[0])
+    const and=[]
+    if(own.lux?.active)and.push(t('Es ist dunkler als in der Tageslichtregelung eingestellt','It is darker than set in the daylight control'))
+    else if(z.lux)and.push(t(`Es ist dunkler als ${esc(z.threshold)} lx`,`It is darker than ${esc(z.threshold)} lx`)+` (${this.name(z.lux)})`)
+    // The switch of Heating Captain replaces the own absence switch.
+    if(z.heating)and.push(t('Heating Captain meldet keine Abwesenheit','Heating Captain reports no absence')+` (${this.name(z.heating)})`)
+    else if(z.away)and.push(this.name(z.away)+' '+t('ist aus','is off'))
+    const notes=[z.offLux?t(`Das Licht geht auch aus, wenn es heller als ${esc(z.offLux)} lx wird.`,`The light also turns off when it gets brighter than ${esc(z.offLux)} lx.`):'',
+      z.alternateSwitch?t(`Ist „${this.name(z.alternateSwitch)}“ an, gilt der zweite Sensorsatz.`,`If “${this.name(z.alternateSwitch)}” is on, the second sensor set applies.`):'',
+      z.mode?t('Der Hausmodus kann das ändern, zum Beispiel „Nacht“ oder „Abwesend“.','The home mode can change this, for example “Nacht” (night) or “Abwesend” (away).'):''].filter(Boolean)
+    let light=t('Licht geht an','The light turns on')
+    if(z.adaptive)light+=t(', Helligkeit und Lichtfarbe nach Tagesprofil',', brightness and colour follow the daily profile')
+    else light+=this.lightText(z,z.level)
+    if(z.night)light+=t(`, von 22 bis 6 Uhr mit ${esc(z.low)}\u00a0%`,`, at ${esc(z.low)}\u00a0% from 10 pm to 6 am`)
+    if(z.targetLux&&!own.lux?.active)light+=t(`. Danach regelt es auf ${esc(z.targetLux)} lx`,`. Then it is kept at ${esc(z.targetLux)} lx`)
+    if(z.onDelay)light+=t(`, aber erst nach ${this.span(z.onDelay)}`,`, but only after ${this.span(z.onDelay)}`)
+    const off=own.presence?.active?t('Licht geht aus, wenn die erweiterte Anwesenheit den Raum als leer meldet','The light turns off when the advanced presence reports the room as empty')
+      :z.delay?t(`Licht geht ${this.span(z.delay)} später aus`,`The light turns off ${this.span(z.delay)} later`):t('Licht geht sofort aus','The light turns off at once')
+    return {all:!!z.requireAll&&sensors.length>1,when:sensors,and,then:light,off,notes}
+  }
+  ruleWords(r,z,now=true){
+    const t=(de,en)=>this.language==='en'?en:de,options={now,optional:r.action==='block'?z.trialOptional||'':''}
+    const days=t(['Mo','Di','Mi','Do','Fr','Sa','So'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun']),blocks=[]
+    const li=text=>`<li>${text}</li>`,event=r.event
+    if(event){
+      const names={fab3d:'3D Captain',shutter_captain:'Shutter Captain',heating_captain:'Heating Captain'},area=this.h.areas?.[event.area]?.name
+      blocks.push(li({scene:()=>t('Szene wird gestartet: ','Scene is started: ')+(event.entity?this.name(event.entity):'…'),
+        preset:()=>t('Lichtszene wird gestartet: ','Light scene is started: ')+(event.preset?esc(event.zone+' · '+event.preset):'…'),
+        connect:()=>t('Captain Connect meldet eine Änderung: ','Captain Connect reports a change: ')+(esc([names[event.source]||event.source,event.capability,area].filter(Boolean).join(' · '))||'…'),
+        external:()=>t('Ereignis in Home Assistant: ','Event in Home Assistant: ')+(esc(event.type)||'…')+(event.key?` (${esc(event.key)} = ${esc(event.value)})`:'')}[event.kind]?.()||'…'))
+    }
+    if(r.when)blocks.push(li(this.conditionText(r.when,options)))
+    const clock=(r.start||'00:00')!==(r.end||'00:00'),picked=[...(r.days||[])].sort((a,b)=>a-b)
+    const run=picked.length>2&&picked.every((d,i)=>!i||d===picked[i-1]+1)
+    const day=run?days[picked[0]]+t(' bis ',' to ')+days[picked.at(-1)]:picked.map(d=>days[d]).join(', ')
+    if(clock||picked.length&&picked.length<7)blocks.push(li([picked.length&&picked.length<7?day:'',clock?t(`${r.start} bis ${r.end} Uhr`,`${r.start} to ${r.end}`):''].filter(Boolean).join(', ')))
+    const nodes=r.conditions||[]
+    if(nodes.length)blocks.push(nodes.length>1&&r.join==='any'?`<li>${t('Mindestens eins davon:','At least one of these:')}<ul>${this.conditionList(nodes,options)}</ul></li>`:this.conditionList(nodes,options))
+    if(!blocks.length)blocks.push(li(t('Immer','Always')))
+    const at=z.schedule?'':t(' bei Bewegung',' on motion'),after=z.schedule?t(`. Nach dem Ende der Regel geht es ${z.delay?this.span(z.delay)+' später':'sofort'} aus`,`. It turns off ${z.delay?this.span(z.delay)+' after':'when'} the rule ends`):''
+    const base=z.schedule?t('den Werten der Zone','the values of the zone'):t('den Werten der Grundregel','the values of the basic rule')
+    const [then,hint]={
+      block:[t('Licht geht nicht automatisch an','The light does not turn on automatically'),z.schedule?t('Hat Light Captain es vorher eingeschaltet, geht es nach der Nachlaufzeit aus.','If Light Captain turned it on before, it turns off after the off delay.'):t('Licht, das schon an ist, bleibt an, bis niemand mehr da ist.','A light that is already on stays on until nobody is there.')],
+      release:[t('Licht geht aus und bleibt aus','The light turns off and stays off'),t('Das gilt nur für Licht, das Light Captain eingeschaltet hat.','Only for lights that Light Captain turned on.')],
+      allow:[t(`Licht geht${at} mit ${base} an`,`The light turns on${at} with ${base}`)+after,t('Regeln weiter unten zählen dann nicht.','Rules further down do not count then.')],
+      level:[t(`Licht geht${at}${this.lightText(z,r.level,r.kelvin)} an`,`The light turns on${at}${this.lightText(z,r.level,r.kelvin)}`)+after,!z.schedule&&z.lux?t('Aber nur, wenn es dunkel genug ist, wie in der Grundregel.','But only if it is dark enough, as in the basic rule.'):''],
+      brightness:[t(`Helligkeit wird ${esc(r.level)} %`,`Brightness becomes ${esc(r.level)} %`),t('Diese Regel schaltet das Licht nicht ein.','This rule does not turn the light on.')],
+      temperature:[t(`Lichtfarbe wird ${esc(r.kelvin)} K`,`Light colour becomes ${esc(r.kelvin)} K`),t('Diese Regel schaltet das Licht nicht ein.','This rule does not turn the light on.')]
+    }[r.action]||['…','']
+    const extra=[],time=r.timing
+    if(time){
+      if(time.wait)extra.push(t(`Wirkt erst nach ${this.span(time.wait)}`,`Takes effect after ${this.span(time.wait)}`))
+      if(time.duration)extra.push(time.cycles>1?t(`${time.cycles} Mal für ${this.span(time.duration)}, mit ${this.span(time.gap)} Pause`,`${time.cycles} times for ${this.span(time.duration)}, with a gap of ${this.span(time.gap)}`):t(`Gilt für ${this.span(time.duration)}`,`Lasts ${this.span(time.duration)}`))
+    }
+    if(r.targets?.length)extra.push(t('Gilt auch für: ','Also applies to: ')+r.targets.map(esc).join(', '))
+    const row=(label,body)=>`<div><dt>${label}</dt><dd>${body}</dd></div>`
+    return `<dl class="plainRule">${row(t('Wenn','When'),`<ul>${blocks[0]}</ul>`)}
+      ${blocks.length>1?row(t('Und wenn','And when'),`<ul>${blocks.slice(1).join('')}</ul>`):''}
+      ${r.except?.length?row(t('Außer wenn','Except when'),`<ul>${this.conditionList(r.except,options)}</ul>`):''}
+      ${row(t('Dann','Then'),`<strong>${then}</strong>${[hint,...extra].filter(Boolean).map(x=>`<small>${x}</small>`).join('')}`)}</dl>`
+  }
+  baseWords(z){
+    const t=(de,en)=>this.language==='en'?en:de,b=this.baseRule(z),row=(label,body)=>`<div><dt>${label}</dt><dd>${body}</dd></div>`
+    const special=z.residents?.length||z.guideSensors?.length
+    if(!b)return `<p>${z.schedule?t('Diese Zone hat keinen Bewegungsmelder. Nur die Regeln darunter schalten das Licht.','This zone has no motion sensor. Only the rules below switch the light.'):
+      special?t('Diese Zone schaltet nur bei Heimkehr oder als Orientierungslicht.','This zone only switches on arrival or as a path light.'):t('Hier schaltet nichts von selbst. Wähle dafür in der Zone einen Bewegungsmelder.','Nothing switches here by itself. Choose a motion sensor in the zone for that.')}</p>`
+    return `<dl class="plainRule">${row(t('Wenn','When'),`<ul>${b.when.length>1?`<li>${b.all?t('Alles davon:','All of these:'):t('Mindestens eins davon:','At least one of these:')}<ul>${b.when.map(x=>`<li>${x}</li>`).join('')}</ul></li>`:`<li>${b.when[0]}</li>`}</ul>`)}
+      ${b.and.length?row(t('Und wenn','And when'),`<ul>${b.and.map(x=>`<li>${x}</li>`).join('')}</ul>`):''}
+      ${row(t('Dann','Then'),`<strong>${b.then}</strong>`)}
+      ${row(t('Danach','Afterwards'),`${t('Wenn niemand mehr da ist: ','When nobody is there any more: ')}${b.off}`+b.notes.map(x=>`<small>${x}</small>`).join(''))}</dl>`
+  }
+  ruleOverview(z,d={},status=''){
+    // The basic rule of the zone and its additional rules, in the order in which they win.
+    const t=(de,en)=>this.language==='en'?en:de,rules=[...(z.rules||[])].sort((a,b)=>b.priority-a.priority)
+    const acting=name=>(z.auto||z.trial)&&['Regel','Zeitprogramm'].includes(d.priority)&&(' · '+status+' · ').includes(' · '+name+' · ')
+    return `<h3>${t('Grundregel','Basic rule')}</h3>${this.baseWords(z)}
+      ${rules.length?`<h3>${t('Eigene Regeln','Additional rules')}</h3><small>${z.schedule?t('Passen mehrere, gewinnt die obere.','If several match, the upper one wins.'):t('Sie gehen der Grundregel vor. Passen mehrere, gewinnt die obere.','They come before the basic rule. If several match, the upper one wins.')}</small>`:''}
+      ${rules.map(r=>`<div class="ruleline${r.disabled?' inactive':''}"><b>${esc(r.name)}</b>${r.disabled?`<span class="pill">${t('Ausgeschaltet','Turned off')}</span>`:acting(r.name)?`<span class="pill on">${t('Wirkt gerade','In effect now')}</span>`:''}${this.ruleWords(r,z)}</div>`).join('')||`<p>${t('Keine weiteren Regeln.','No additional rules.')}</p>`}`
+  }
   ruleActions(){
-    return this.language==='en'?{block:'Block start',release:'Turn off owned lights',allow:'Use profile',level:'Set light level',brightness:'Brightness only',temperature:'Colour temperature only'}:
-      {block:'Start sperren',release:'Eigenes Licht ausschalten',allow:'Profil verwenden',level:'Lichtwert setzen',brightness:'Nur Helligkeit',temperature:'Nur Farbtemperatur'}
+    return this.language==='en'?{block:'Do not turn the light on',release:'Turn the light off',allow:'Turn the light on as usual',level:'Turn the light on with these values',brightness:'Only change the brightness',temperature:'Only change the light colour'}:
+      {block:'Licht nicht einschalten',release:'Licht ausschalten',allow:'Licht wie gewohnt einschalten',level:'Licht mit diesen Werten einschalten',brightness:'Nur die Helligkeit ändern',temperature:'Nur die Lichtfarbe ändern'}
   }
   ruleReport(form,rules,result){
     const target=form.querySelector('#ruleReport'),en=this.language==='en'
@@ -1632,8 +1774,9 @@ class LightCaptain extends HTMLElement {
       <article class="builderHeading"><div><h2>${esc(z.name)}</h2><small>${z.trial?'Simulation':z.auto?(en?'Automatic':'Automatik'):(en?'Manual':'Manuell')} · ${z.schedule?(en?'Schedule':'Zeitprogramm'):(en?'Zone inputs':'Zonenauslöser')} · ${en?'Start delay':'Einschaltverzögerung'} ${z.onDelay||0} s</small></div>
       <div><button type="button" id="cancelBuilder">${en?'Cancel':'Abbrechen'}</button>
       <button class="active" type="submit">${en?'Save rules':'Regeln speichern'}</button></div></article>
-      <div class="builderBody"><article><div class="builderHeading"><h2>${en?'Rule sequence':'Regelablauf'}</h2><div><button type="button" id="addRule">${en?'＋ Rule':'＋ Regel'}</button></div></div>
-      <p>${en?'Higher priority wins. Ties follow the order below. States and events apply within the selected time window.':'Die höhere Priorität gewinnt. Bei Gleichstand zählt die Reihenfolge. Zustände und Ereignisse gelten im gewählten Zeitfenster.'}</p>
+      <div class="builderBody"><article><details class="baseRule" open><summary>${en?'Basic rule of this zone':'Grundregel dieser Zone'}</summary>${this.baseWords(z)}<small>${en?'You change it under “Edit basic rule and zone”.':'Du änderst sie unter „Grundregel und Zone bearbeiten“.'}</small></details>
+      <div class="builderHeading"><h2>${en?'Additional rules':'Eigene Regeln'}</h2><div><button type="button" id="addRule">${en?'＋ Rule':'＋ Regel'}</button></div></div>
+      <p>${en?'If several rules match, the one with the higher priority wins. With the same priority, the upper one wins.':'Passen mehrere Regeln, gewinnt die mit der höheren Priorität. Bei gleicher Priorität gewinnt die obere.'}</p>
       <datalist id="entities">${Object.keys(this.h.states).map(id=>`<option value="${esc(id)}">${this.name(id)}</option>`).join('')}</datalist>
       <div id="rules"></div></article>
       <article class="testBench"><h2>${en?'Test draft':'Entwurf prüfen'}</h2>
@@ -1959,7 +2102,7 @@ class LightCaptain extends HTMLElement {
     list.before(foldAll)
     let serial=0
     const select=(items,value)=>items.map(([id,text])=>`<option value="${esc(id)}" ${id===value?'selected':''}>${esc(text)}</option>`).join('')
-    const join=[['all',t('Alle · UND','All · AND')],['any',t('Mindestens eine · ODER','Any · OR')]]
+    const join=[['all',t('Alles muss zutreffen','Everything must apply')],['any',t('Eins davon genügt','One of them is enough')]]
     const days=en?['Mo','Tu','We','Th','Fr','Sa','Su']:['Mo','Di','Mi','Do','Fr','Sa','So']
     const actions=Object.entries(this.ruleActions())
     const button=(cls,label,title=label)=>`<button class="${cls}" type="button" aria-label="${title}" title="${title}">${label}</button>`
@@ -1972,6 +2115,7 @@ class LightCaptain extends HTMLElement {
     ]
     const changed=()=>list.dispatchEvent(new Event('input',{bubbles:true}))
     const removeNode=node=>{
+      const rule=node.closest('.flowRule')
       let box=node.parentElement
       node.remove()
       while(!box.childElementCount&&box.parentElement.classList.contains('logicGroup')){
@@ -1979,6 +2123,7 @@ class LightCaptain extends HTMLElement {
         box=group.parentElement
         group.remove()
       }
+      rule.dispatchEvent(new Event('input'))
       changed()
     }
     const mark=()=>{
@@ -2002,11 +2147,16 @@ class LightCaptain extends HTMLElement {
       const values='conditionValues'+serial++,attrs='conditionAttrs'+serial++
       row.innerHTML=`<input list="entities" class="entity" placeholder="${text}" aria-label="${text}" required value="${esc(c.entity)}">
         <input class="attr" list="${attrs}" placeholder="${attr}" aria-label="${attr}" value="${esc(c.attr)}" pattern="[a-z0-9_]*">
-        <select class="op" aria-label="${t('Vergleich','Compare')}">${select(['=','!=','<','>','<=','>='].map(x=>[x,x]),c.op)}</select>
+        <select class="op" aria-label="${t('Vergleich','Compare')}">${select([['=',t('ist','is')],['!=',t('ist nicht','is not')],['<',t('unter','below')],['>',t('über','above')],['<=',t('höchstens','at most')],['>=',t('mindestens','at least')]],c.op)}</select>
         <input class="expected" list="${values}" placeholder="${value}" aria-label="${value}" maxlength="120" ${c.value===''?'':'required'} value="${esc(c.value)}">
+        <select class="expectedPick" aria-label="${value}" hidden></select>
         ${trigger?'':button('dropNode','×',t('Bedingung löschen','Remove condition'))}
-        <datalist id="${values}"></datalist><datalist id="${attrs}"></datalist><small class="reading"></small>`
+        <datalist id="${values}"></datalist><datalist id="${attrs}"></datalist><small class="reading"></small>
+        <button type="button" class="addAttr" ${c.attr?'hidden':''}>${t('Attribut statt Zustand prüfen','Check an attribute instead of the state')}</button>`
       const q=sel=>row.querySelector(sel)
+      q('.attr').hidden=!c.attr
+      q('.addAttr').onclick=()=>{q('.attr').hidden=false;q('.addAttr').hidden=true;q('.attr').focus()}
+      q('.expectedPick').oninput=()=>{q('.expected').value=q('.expectedPick').value}
       const show=()=>{
         const id=q('.entity').value.trim(),key=q('.attr').value.trim(),state=this.h.states[id]
         const current=key?state?.attributes?.[key]:state?.state
@@ -2014,19 +2164,28 @@ class LightCaptain extends HTMLElement {
         const choices=Array.isArray(options)&&!key?options:
           ['on','off'].includes(current)?['on','off']:['home','not_home'].includes(current)?['home','not_home']:
           ['above_horizon','below_horizon'].includes(current)?['above_horizon','below_horizon']:[current]
-        const fill=(id,items)=>{q('#'+id).innerHTML=items.filter(v=>['string','number','boolean'].includes(typeof v))
-          .slice(0,120).map(v=>`<option value="${esc(v)}"></option>`).join('')}
-        fill(values,choices)
+        const fill=(id,items,words=false)=>{q('#'+id).innerHTML=items.filter(v=>['string','number','boolean'].includes(typeof v))
+          .slice(0,120).map(v=>`<option value="${esc(v)}">${words&&this.valueWord(q('.entity').value.trim(),v)!==String(v)?esc(this.valueWord(q('.entity').value.trim(),v)):''}</option>`).join('')}
+        fill(values,choices,!key)
         fill(attrs,Object.keys(state?.attributes||{}).filter(k=>['string','number','boolean'].includes(typeof state.attributes[k])))
+        // Known states are chosen from a list in plain words. The stored value stays the same.
+        const listed=!key&&['=','!='].includes(q('.op').value)&&choices.length>1,pick=q('.expectedPick'),chosen=q('.expected').value
+        q('.expected').hidden=listed;pick.hidden=pick.disabled=!listed
+        if(listed){
+          const all=chosen&&!choices.includes(chosen)?[...choices,chosen]:choices
+          pick.innerHTML=(chosen?'':`<option value="">${t('Auswählen','Select')}</option>`)+all.slice(0,120).map(v=>`<option value="${esc(v)}">${esc(this.valueWord(id,v))}</option>`).join('')
+          pick.value=chosen
+        }
+        pick.required=listed&&q('.expected').required
         const friendly=state?.attributes?.friendly_name||id
         q('.reading').textContent=!id?'':!state?t('Entität nicht verfügbar','Entity unavailable'):
-          friendly+' · '+t('Gelesen ','Reading ')+(current==null?'–':String(current).slice(0,100))+
+          friendly+' · '+t('gerade ','now ')+(current==null?'–':key?String(current).slice(0,100):this.valueWord(id,current).slice(0,100)+(this.valueWord(id,current)===String(current)?'':' ('+current+')')).replace(/^(unavailable|unknown)$/,t('nicht erreichbar','unavailable'))+
           (!key&&state.attributes?.unit_of_measurement?' '+state.attributes.unit_of_measurement:'')
         const numeric=!['=','!='].includes(q('.op').value)
         q('.expected').setCustomValidity(numeric&&(!q('.expected').value.trim()||!Number.isFinite(Number(q('.expected').value)))?t('Zahl eingeben','Enter a number'):'')
       }
       row.oninput=show
-      if(!trigger)q('button').onclick=()=>removeNode(row)
+      if(!trigger)q('.dropNode').onclick=()=>removeNode(row)
       row.read=()=>({entity:q('.entity').value.trim(),attr:q('.attr').value.trim(),op:q('.op').value,value:q('.expected').value})
       target.append(row)
       show()
@@ -2050,10 +2209,10 @@ class LightCaptain extends HTMLElement {
         nested.read=()=>({join:nested.querySelector('select').value,conditions:readNodes(children)})
       }
       nodes.forEach(c=>c.conditions?addGroup(c):addLeaf(box,c))
-      controls.querySelector('.more').onclick=()=>{addLeaf(box);changed();box.lastElementChild.querySelector('input').focus()}
-      if(depth<3)controls.querySelector('.moreGroup').onclick=()=>{addGroup();changed()}
+      controls.querySelector('.more').onclick=()=>{addLeaf(box);box.dispatchEvent(new Event('input',{bubbles:true}));box.lastElementChild.querySelector('input').focus()}
+      if(depth<3)controls.querySelector('.moreGroup').onclick=()=>{addGroup();box.dispatchEvent(new Event('input',{bubbles:true}))}
     }
-    const kinds=[['time',t('Zeitfenster','Time window')],['motion',t('Bewegung','Motion')],['presence',t('Anwesenheit','Presence')],
+    const kinds=[['time',t('Nur ein Zeitraum','Only a time window')],['motion',t('Bewegung','Motion')],['presence',t('Anwesenheit','Presence')],
       ['sun',t('Sonnenstand','Sun')],['lux',t('Beleuchtungsstärke','Illuminance')],['mode',t('Gebäudemodus','Building mode')],['state',t('Gerätezustand','Device state')],
       ['scene',t('HA-Szene','HA scene')],['preset',t('Light-Captain-Szene','Light Captain scene')],['connect','Captain Connect'],['external',t('HA-Ereignis','HA event')]]
     const kindOf=id=>{
@@ -2072,27 +2231,28 @@ class LightCaptain extends HTMLElement {
       const step=(index,title)=>`<h3><span>0${index}</span>${title}</h3>`
       row.innerHTML=`<legend></legend><div class="ruleTop">
         <label>${t('Name','Name')}<input class="title" value="${esc(r.name)}" required maxlength="80"></label>
-        <label>${t('Priorität','Priority')}<input class="rank" type="number" min="0" max="999" value="${r.priority??50}" required></label>
+        <label>${t('Priorität','Priority')}<input class="rank" title="${t('Die höhere Zahl gewinnt','The higher number wins')}" type="number" min="0" max="999" value="${r.priority??50}" required></label>
         <label class="enableRule"><input type="checkbox" class="enabled" ${r.disabled?'':'checked'}>${t('Aktiv','Enabled')}</label>
         <div class="nodeTools">${button('earlier','↑',t('Nach oben','Move up'))}${button('later','↓',t('Nach unten','Move down'))}
         ${button('cloneRule',t('Kopieren','Copy'))}${button('delete','×',t('Regel löschen','Delete rule'))}</div></div>
+        <div class="ruleWords"></div>
         <button type="button" class="foldRule" aria-expanded="true"></button>
         <div class="flowSteps">
-        <div class="flowStep">${step(1,t('Auslöser','Trigger'))}
+        <div class="flowStep">${step(1,t('Wenn','When'))}
+        <div class="times"><label>${t('Das passiert oder gilt','This happens or applies')}<select class="kind">${select(kinds,r.event?.kind||r.kind||(r.when?kindOf(r.when.entity):'time'))}</select></label></div><div class="when"></div>
         <div class="times"><label>${t('Von','From')}<input class="start" type="time" required value="${esc(r.start||'00:00')}"></label>
-        <label>${t('Bis','To')}<input class="end" type="time" required value="${esc(r.end||'00:00')}"></label>
-        <label>${t('Auslöser','Trigger')}<select class="kind">${select(kinds,r.event?.kind||r.kind||(r.when?kindOf(r.when.entity):'time'))}</select></label></div>
+        <label>${t('Bis','To')}<input class="end" type="time" required value="${esc(r.end||'00:00')}"></label></div>
         <div class="days">${days.map((d,i)=>`<label><input type="checkbox" value="${i}" ${r.days?.includes(i)?'checked':''}>${d}</label>`).join('')}</div>
-        <small class="windowText"></small><div class="when"></div></div>
-        <div class="flowStep">${step(2,t('Bedingungen','Conditions'))}
+        <small class="windowText"></small></div>
+        <div class="flowStep">${step(2,t('Und wenn','And when'))}<small>${t('Zusätzliche Bedingungen. Ohne Eintrag gilt die Regel immer, wenn Schritt 1 zutrifft.','Additional conditions. Without an entry the rule applies whenever step 1 does.')}</small>
         <select class="join" aria-label="${t('Verknüpfung','Condition logic')}">${select(join,r.join)}</select><div class="conditions nodes"></div></div>
-        <div class="flowStep">${step(3,t('Aktion','Action'))}<div class="actionFields">
+        <div class="flowStep">${step(3,t('Dann','Then'))}<div class="actionFields">
         <select class="action" aria-label="${t('Aktion','Action')}">${select(actions,r.action||'block')}</select>
         <label>${t('Helligkeit (%)','Brightness (%)')}<input class="level" type="number" required min="1" max="100" value="${r.level||60}"></label>
         <label>Kelvin<input class="kelvin" type="number" required min="0" max="10000" value="${r.kelvin??0}"></label></div>
         <small class="actionHint"></small><div class="ruleOptions"></div></div>
-        <div class="flowStep">${step(4,t('Ausnahmen','Exceptions'))}
-        <small>${t('Sobald eine Ausnahme zutrifft, entfällt diese Regel.','Any matching exception skips this rule.')}</small>
+        <div class="flowStep">${step(4,t('Außer wenn','Except when'))}
+        <small>${t('Trifft davon etwas zu, gilt diese Regel nicht.','If any of this applies, the rule does not count.')}</small>
         <div class="exceptions nodes"></div></div></div>`
       const trigger=(leaf=null)=>{
         const kind=q('.kind').value,box=q('.when')
@@ -2103,7 +2263,7 @@ class LightCaptain extends HTMLElement {
         const initial={sun:'below_horizon',motion:'on',presence:'on',lux:'100',mode:'',state:''}
         const op=kind==='lux'?'<':'='
         addLeaf(box,leaf||{op,value:initial[kind]},true)
-        if(kind==='state'){q('.when .expected').required=true;return}
+        if(kind==='state'){q('.when .expected').required=true;q('.when .entity').dispatchEvent(new Event('input'));return}
         const ids=Object.keys(this.h.states).filter(id=>kindOf(id)===kind).sort()
         const pick=document.createElement('select')
         pick.className='sourcePicker'
@@ -2127,11 +2287,15 @@ class LightCaptain extends HTMLElement {
       q('.kind').onchange=()=>trigger()
       row.fold=folded=>{
         q('.flowSteps').hidden=folded
+        q('.foldRule').textContent=folded?t('Diese Regel ändern','Change this rule'):t('Einklappen','Collapse')
         q('.foldRule').setAttribute('aria-expanded',String(!folded))
       }
       q('.foldRule').onclick=()=>{row.fold(!q('.flowSteps').hidden);syncFold()}
       row.addEventListener('invalid',()=>row.fold(false),true)
+      row.fold(false)
       const action=q('.action'),temp=q('.kelvin'),level=q('.level')
+      // The rule as a sentence, always as it stands in the form.
+      const words=()=>{q('.ruleWords').innerHTML=this.ruleWords(row.read(),z)}
       const sync=()=>{
         options.sync()
         const fixed=action.value==='level',temperature=action.value==='temperature',brightness=action.value==='brightness'
@@ -2143,15 +2307,14 @@ class LightCaptain extends HTMLElement {
           fixed?t('0 K behält den Weißton bei.','0 K preserves the white tone.'):''
         row.classList.toggle('inactive',!q('.enabled').checked)
         const a=q('.start').value,b=q('.end').value
-        q('.foldRule').textContent=(a===b?t('Ganztägig','All day'):a+' – '+b)+' → '+action.selectedOptions[0].textContent+
-          (fixed||brightness?' · '+level.value+' %':'')+((temperature||fixed)&&+temp.value?' · '+temp.value+' K':'')
+        words()
         q('.windowText').textContent=(row.querySelector('.days :checked')?'':t('Täglich · ','Every day · '))+
           (a===b?t('Ganztägig','All day'):a+' – '+b+(b<a?t(' am Folgetag',' next day'):''))
       }
       build(q('.conditions'),r.conditions)
       build(q('.exceptions'),r.except,0,true)
       row.onchange=sync
-      sync()
+      row.addEventListener('input',()=>words())
       row.read=()=>{
         const v=k=>q('.'+k).value
         const except=readNodes(q('.exceptions'))
@@ -2160,6 +2323,7 @@ class LightCaptain extends HTMLElement {
           conditions:readNodes(q('.conditions')),...(q('.when .condition')?{when:q('.when .condition').read()}:{}),
           ...(except.length?{except}:{}),...(!q('.enabled').checked?{disabled:true}:{})}
       }
+      sync()
       q('.earlier').onclick=()=>{row.previousElementSibling.before(row);mark();row.scrollIntoView({block:'nearest'})}
       q('.later').onclick=()=>{row.nextElementSibling.after(row);mark();row.scrollIntoView({block:'nearest'})}
       q('.cloneRule').onclick=()=>{
@@ -2182,7 +2346,7 @@ class LightCaptain extends HTMLElement {
       const row=addRule({...r,name,disabled:true})
       menu.value='';mark();row.querySelector('.title').focus()
     }
-    z.rules?.forEach((r,i)=>addRule(r).fold(i>0&&z.rules.length>3))
+    z.rules?.forEach(r=>addRule(r).fold(z.rules.length>1))
     bar.onclick=()=>{const row=addRule();mark();row.querySelector('.title').focus()}
     mark()
     return ()=>[...list.children].map(row=>row.read())
@@ -2814,19 +2978,19 @@ class LightCaptain extends HTMLElement {
       ${a.last_loss.signal?' · Signal davor '+esc(a.last_loss.signal):''}</p>`:''}`
   }
   automationList(){
-    if(!this.data.zones.length)return `<article><h2>${this.language==='en'?'Rule builder':'Regel-Builder'}</h2>
+    if(!this.data.zones.length)return `<article><h2>${this.language==='en'?'Rules':'Regeln'}</h2>
       <p>${this.language==='en'?'Create a zone and choose its lights before adding rules.':'Lege zuerst eine Zone an und wähle ihre Leuchten aus. Anschließend kannst du Regeln erstellen.'}</p>
       <button data-edit="-1">${this.language==='en'?'Create zone':'Zone anlegen'}</button></article>`
     return `${this.handover?.left()||''}<div class="grid">${this.visible.map(i=>{
       const z=this.data.zones[i],d=this.data.details[i]||{}
       return `<article><h2>${esc(z.name)}</h2>
-      <p>${esc(this.decisionText(d.priority,d.priority))} · ${esc(this.decisionText(this.data.status[i],d.priority))}</p>
-      <p>${z.adaptive?'Tagesprofil':'Festwert'} · ${z.level} % ${z.targetLux?' · Ziel '+z.targetLux+' ± '+z.band+' lx':''}</p>
-      ${(d.incoming||[]).map(n=>`<p>↳ ${esc(n)}</p>`).join('')}
+      <p>${z.trial?(this.language==='en'?'Trial, switches nothing':'Probelauf, schaltet nichts'):z.auto?(this.language==='en'?'Light Captain switches here':'Light Captain schaltet hier selbst'):(this.language==='en'?'By hand only. The rules rest.':'Nur von Hand. Die Regeln ruhen.')}
+        ${z.auto||z.trial?`<br><small>${this.language==='en'?'Right now':'Gerade'}: ${esc(this.decisionText(this.data.status[i],d.priority))}</small>`:''}</p>
       ${(d.ruleProgress||[]).map(p=>`<p class="sequence">${this.progressText(p,true)}</p>`).join('')}
-      ${[...z.rules].sort((a,b)=>b.priority-a.priority).map(r=>`<div class="ruleline"><b>${r.priority}</b> ${esc(r.name)}${r.disabled?(this.language==='en'?' · Disabled':' · Inaktiv'):''}<small>${this.ruleActions()[r.action]} · ${r.start===r.end?'Ganztägig':r.start+' – '+r.end} · ${r.event?esc(r.event.entity||r.event.preset||r.event.type||r.event.source):r.when?this.name(r.when.entity):r.join==='any'?(this.language==='en'?'OR':'ODER'):(this.language==='en'?'AND':'UND')} · ${r.conditions.length} ${this.language==='en'?'conditions':'Bedingungen'}</small></div>`).join('')||'<p>Keine Zusatzregeln</p>'}
+      ${this.ruleOverview(z,d,this.data.status[i])}
+      ${(d.incoming||[]).length?`<p>${this.language==='en'?'Also applies here, from other zones':'Gilt hier auch, aus anderen Zonen'}: ${d.incoming.map(esc).join(', ')}</p>`:''}
       ${this.handover?.strip(i)||''}
-      <button class="active" data-builder="${i}">${this.language==='en'?'Rule builder':'Regel-Builder'}</button><button data-edit="${i}">${this.language==='en'?'Zone settings':'Zone bearbeiten'}</button></article>`
+      <button class="active" data-builder="${i}">${this.language==='en'?'Edit rules':'Regeln bearbeiten'}</button><button data-edit="${i}">${this.language==='en'?'Edit basic rule and zone':'Grundregel und Zone bearbeiten'}</button></article>`
     }).join('')}</div>`
   }
   daylightChart(z,d){
@@ -2859,7 +3023,7 @@ class LightCaptain extends HTMLElement {
     let content=''
     switch(this.sub){
       case 2:content=`<p>${esc(this.decisionText(this.data.status[i],d.priority))} · ${esc(this.decisionText(d.priority,d.priority))}</p>`+
-        (z.rules||[]).map(r=>`<p>${esc(r.name)} · ${esc(r.start)} – ${esc(r.end)} · ${esc(r.priority)}</p>`).join('');break
+        this.ruleOverview(z,d,this.data.status[i])+`<button data-builder="${i}">${this.language==='en'?'Edit rules':'Regeln bearbeiten'}</button>`;break
       case 3:content=`<p>${z.requireAll?'UND':'ODER'} · ${value(z.delay,'s')}</p>`+list([z.presence,...z.extra||[],z.alternatePresence]);break
       case 4:content=`<p>${z.adaptive?'Tagesprofil':'Festwert'} · ${value(z.level,'%')} · ${value(d.kelvin||null,'K')}</p>`+
         (z.curve||[]).map(p=>`<p>${String(Math.floor(p.minute/60)).padStart(2,'0')}:${String(p.minute%60).padStart(2,'0')} · ${value(p.level,'%')} · ${value(p.kelvin,'K')}</p>`).join('');break
@@ -3724,7 +3888,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [items,{deviationsView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_deviations',...change}),
-        import('/light_captain/captain-deviations.js?v=1.3.0')])
+        import('/light_captain/captain-deviations.js?v=1.4.0')])
       if(!box.isConnected)return
       box.hidden=!items.length
       const agree=this.root.querySelector('#connectAgree')
@@ -3740,7 +3904,7 @@ class LightCaptain extends HTMLElement {
   houseMode(){
     const show=file=>file.placeHouse(this,this.root.querySelector('[data-house]'),this.h,{self:'light_captain',en:this.language==='en'})
     if(this.houseFile)show(this.houseFile)
-    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.3.0')
+    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.4.0')
       .then(file=>{show(this.houseFile=file)},()=>{this.houseLoad=null})
   }
   /** Whether Light Captain adopts the house mode of 3D Captain, and what each mode does here. */
@@ -3751,7 +3915,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [state,{followView,followValues,modeName}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_follow',...change}),
-        import('/light_captain/captain-deviations.js?v=1.3.0')])
+        import('/light_captain/captain-deviations.js?v=1.4.0')])
       if(!box.isConnected)return
       const values=()=>box.querySelector('.cc-follow')?JSON.stringify(followValues(box.querySelector('.cc-follow'))):''
       // Without 3D Captain there is nothing to adopt. Choices that are not saved yet outlive the regular refresh.
@@ -4072,7 +4236,13 @@ class LightCaptain extends HTMLElement {
     .pill.on{background:var(--wash);color:var(--accent)}.pill.alert,[role=alert]:not(:empty){color:var(--red)}
     .row{padding:10px 0;border-top:1px solid var(--line)}.row span{flex:1 1 110px}.row button{font-size:13px;margin:0}.row input[type=range]{width:100%;height:13px;padding:0}
     .ruleline,.event{padding:12px 0;border-bottom:1px solid var(--line)}.ruleline small{display:block}
-    .ruleline b{display:inline-block;color:var(--accent);margin-right:8px}.condition>*{min-width:0;flex:1 1 85px}.condition input:first-child{flex-basis:205px}
+    .ruleline b{display:inline-block;margin-right:8px}.ruleline.inactive .plainRule{opacity:.6}.ruleline .pill{display:inline-block}
+    .plainRule{margin:8px 0;display:grid;gap:6px}.plainRule>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px}
+    .plainRule dt{color:var(--accent);font-weight:650;font-size:13px;line-height:1.5}.plainRule dd{margin:0;overflow-wrap:anywhere}
+    .plainRule ul{margin:0;padding:0;list-style:none}.plainRule ul ul{padding-left:16px;list-style:disc}.plainRule li+li{margin-top:2px}
+    .plainRule dd>small{display:block}.plainRule .met{color:var(--green)}.plainRule .unsure{color:var(--accent)}
+    .ruleWords{border-bottom:1px solid var(--line);margin-bottom:4px}.baseRule{border-bottom:1px solid var(--line);margin-bottom:14px}
+    .condition>*{min-width:0;flex:1 1 85px}.condition input:first-child{flex-basis:205px}
     details{padding:8px 0}summary{cursor:pointer;font-weight:600}label{margin:12px 0}label span{flex:1 1 180px}label select{flex:1 1 300px}select[multiple]{width:100%;height:148px}
     fieldset{border:1px solid var(--line);border-radius:14px;min-width:0;margin:12px 0;padding:16px}
     #comfort legend{color:var(--accent);font-weight:650;padding-inline:6px}
@@ -4122,12 +4292,15 @@ class LightCaptain extends HTMLElement {
     #rules .days input{margin:0}#rules .days label:has(:checked){background:var(--wash);color:var(--accent);border-color:var(--brand)}
     #rules .times label:last-child{flex:2 1 168px}#rules .action{flex:2 1 165px;align-self:end}
     #rules .nodes+.nodeTools,.sourcePicker,.testBench #checkDraft{margin-top:10px}
-    #rules .condition{display:grid;grid-template-columns:minmax(110px,2fr) minmax(90px,1.3fr) 68px minmax(72px,1fr) auto;gap:6px;margin-top:8px}
-    #rules .condition:has(.entity[hidden]){grid-template-columns:1fr 68px 1fr}
+    #rules .condition{display:grid;grid-template-columns:minmax(110px,2fr) minmax(90px,1.3fr) 104px minmax(72px,1fr) auto;gap:6px;margin-top:8px}
+    #rules .condition:has(.entity[hidden]){grid-template-columns:1fr 104px 1fr}
+    #rules .condition:has(.attr[hidden]){grid-template-columns:minmax(110px,2fr) 104px minmax(96px,1.2fr) auto}
+    #rules .condition:has(.entity[hidden]):has(.attr[hidden]){grid-template-columns:104px minmax(0,1fr)}
+    #rules .addAttr{grid-column:1/-1;justify-self:start;min-height:0;padding:0;border:none;background:none;color:var(--dim);font-size:12px;text-decoration:underline}
     #rules .reading{grid-column:1/-1;overflow-wrap:anywhere}#rules .reading:empty{display:none}
     #rules [hidden]{display:none!important}#rules .logicGroup{padding:10px;border:1px solid var(--line);border-left:2px solid var(--brand);border-radius:10px;margin-top:10px;container:logic / inline-size}
-    @container rules (max-width:630px){#rules .condition,#rules .condition:has(.entity[hidden]){grid-template-columns:66px minmax(0,1fr) auto}#rules .condition :is(.entity,.attr){grid-column:1/-1}}
-    @container logic (max-width:545px){#rules .condition{grid-template-columns:64px minmax(0,1fr) auto}#rules .condition :is(.entity,.attr){grid-column:1/-1}}
+    @container rules (max-width:630px){#rules .condition,#rules .condition:has([hidden]),#rules .condition:has(.entity[hidden]):has(.attr[hidden]){grid-template-columns:104px minmax(0,1fr) 40px}#rules .condition :is(.entity,.attr){grid-column:1/-1}}
+    @container logic (max-width:545px){#rules .condition,#rules .condition:has(.attr[hidden]){grid-template-columns:104px minmax(0,1fr) 40px}#rules .condition :is(.entity,.attr){grid-column:1/-1}}
     @container rules (max-width:420px){#rules .flowRule{padding:9px}#rules .flowStep{padding-left:0}#rules .flowStep:before{display:none}#rules .flowStep h3{margin-left:0}#rules .logicGroup{padding:7px 3px 7px 6px}#rules .days label{padding:7px}#rules :is(button,input,select):not([type=checkbox]){min-height:40px;padding-inline:6px}}
     @container(max-width:980px){.builderBody{grid-template-columns:minmax(0,1fr)}.testBench{position:static;max-height:none}}
     #groupEditor .triggerList{max-height:42vh}
@@ -4142,6 +4315,7 @@ class LightCaptain extends HTMLElement {
     .groupCard h3{flex:1;min-width:0}
     .handover{padding:12px 14px;margin:12px 0;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:var(--radius);background:var(--soft)}.handover.warn{border-left-color:#f59e0b}.handover p{margin:4px 0 8px}
     .handoverDialog{max-height:88dvh;overflow:auto;width:min(94vw,620px)}.handoverDialog h2{margin:0 0 6px}.handoverDialog h3{margin:16px 0 4px}.handoverDialog label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px;align-items:start;min-height:44px;padding:9px 0;margin:0}
+    .handoverDialog .change{padding:0 0 10px 32px}.handoverDialog .change.first{padding:4px 0 0}.handoverDialog .change p{margin:4px 0}.handoverDialog .change summary{font-size:13px}.handoverDialog .plainRule ul{margin:0;padding:0}.handoverDialog .plainRule ul ul{padding-left:16px}.handoverDialog .plainRule li{margin:0}.handoverDialog .change+label{border-top:1px solid var(--line)}.handoverDialog .fresh{border-left:3px solid #f59e0b;padding-left:10px;font-weight:600}
     .handoverDialog label+label{border-top:1px solid var(--line)}.handoverDialog label input{width:20px;height:20px;margin:1px 0 0}.handoverDialog label small{display:block;margin-top:2px}.handoverDialog ul{margin:6px 0;padding-left:20px}.handoverDialog li{margin:4px 0}
     .handoverDialog .ends{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.handoverDialog .ends button{min-height:44px;margin:0}.handoverDialog [role=alert]{color:var(--red)}.handoverDialog [role=alert]:empty{display:none}
     .virtualManager{max-height:88dvh;overflow:auto}.virtualManager .virtualHeading{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -4282,7 +4456,7 @@ class LightCaptain extends HTMLElement {
 <g fill="none" stroke="#ffca63" stroke-width="20" stroke-linecap="round">
 <path d="M256 60v28M134 109l20 20M378 109l-20 20M85 232h26M427 232h-26M218 387h76M237 418h38"/>
 </g><path fill="#112336" d="M256 154l18 57 56 19-56 17-18 83-18-83-56-17 56-19z"/>
-<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.3.0</div>
+<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.4.0</div>
     <button class="plain" data-collapse="1" aria-expanded="${!this.collapsed}" aria-label="Navigation">${this.collapsed?'»':'«'}</button></div>
     <nav>${(pages.length>1?pages:[]).map(i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" data-tab="${i}" class="tab ${page===i?'active':''}" aria-current="${page===i?'page':'false'}">${icon(icons[i])}<span>${tabs[i]}</span></button>`).join('')}</nav>
     <div class="sidefoot"><div><i></i><b>System OK</b></div><div><small>${this.language==='en'?'Last update':'Letzte Aktualisierung'}:<br>${this.loadedAt?this.loadedAt.toLocaleTimeString(this.language):'–'}</small>
@@ -4390,7 +4564,7 @@ class LightCaptain extends HTMLElement {
           return
         }
         if(d.deviation){await this.deviations({signature:d.deviation,accepted:d.accept==='true'});return}
-        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.3.0');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
+        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.4.0');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
         if(d.virtual){this.virtualManager();return}
         if(d.handover){this.handover.act(d.handover);return}
         if(d.fixture){this.editFixture(d.fixture);return}

@@ -1,3 +1,11 @@
+# 1.4.0 · Regeln in ganzen Sätzen
+
+- **Neu:** Unter Automationen steht je Zone, was das Licht schaltet: die Grundregel der Zone und deine eigenen Regeln mit „Wenn“, „Und wenn“, „Außer wenn“ und „Dann“. Neben jeder Bedingung steht, wie es gerade ist. „Wirkt gerade“ markiert die Regel, die im Moment entscheidet.
+- **Neu:** „Regeln bearbeiten“ hat denselben Aufbau. Der Satz über den Feldern ändert sich beim Bearbeiten mit. Zustände wie „an“, „aus“ oder „zu Hause“ wählst du aus einer Liste, Vergleiche stehen in Worten da.
+- **Neu:** „Auf Light Captain umstellen“ nennt je Zone, welche Automation sie bisher schaltet und warum sie vorgeschlagen wird, zum Beispiel weil die Automation den ganzen Bereich schaltet. Dazu steht dort, wie Light Captain danach schaltet. Geht ein Licht dadurch neu auch von selbst an, ist das hervorgehoben.
+- Gespeicherte Regeln und ihr Verhalten bleiben gleich.
+- **Captain Connect:** keine neuen oder geänderten Felder. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.3.0 · Eigene Schnellzugriffe
 
 - **Neu:** Unter Einstellungen → Schnellzugriff legst du eigene Knöpfe mit Name und Symbol an und bestimmst, was sie bewirken: Leuchten oder Räume schalten, auf Wunsch mit Helligkeit und Lichtfarbe, eine Szene oder Sonderfunktion starten, einen Hauszustand ändern oder ein Skript, eine Szene oder einen Schalter aus Home Assistant auslösen.

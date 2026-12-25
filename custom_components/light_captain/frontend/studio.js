@@ -163,7 +163,7 @@ const FINDINGS={
   loop:[['Eine Leuchte löst sich selbst aus','A light triggers itself'],['Nimm sie aus den Auslösern oder den Zielen heraus.','Remove it from the triggers or the targets.']],
   empty_target:[['Keine Leuchten in der Auswahl','No lights in the selection'],['Prüfe Raum, Etage oder Zone.','Check room, floor or zone.']],
   scene_twice:[['Leuchte steht mehrfach in einem Schritt der Szene','Light appears several times in one step of the scene'],['Es gilt der letzte Eintrag.','The last entry counts.']],
-  rules_overlap:[['Zwei Regeln der Zone können sich widersprechen','Two rules of the zone can contradict each other'],['Im Regel-Builder siehst du, welche gewinnt.','The rule builder shows which one wins.']],
+  rules_overlap:[['Zwei Regeln der Zone können sich widersprechen','Two rules of the zone can contradict each other'],['Unter „Regeln bearbeiten“ siehst du, welche gewinnt.','“Edit rules” shows which one wins.']],
   lux_sensor_needed:[['Tageslichtregelung ohne Helligkeitssensor','Daylight control without a light sensor'],['Wähle einen Sensor oder schalte die Regelung aus.','Choose a sensor or switch the control off.']],
   lux_feedback:[['Ausschalten bei Tageslicht braucht eine Messung','Switching off with daylight needs a measurement'],['Miss den Anteil der Leuchten. Sonst hält der Sensor das eigene Licht für Tageslicht.','Measure the share of the lights. Otherwise the sensor takes its own light for daylight.']],
   lux_twice:[['Einfacher und erweiterter Zielwert sind eingestellt','Simple and advanced target are both set'],['Es gilt der erweiterte.','The advanced one counts.']],

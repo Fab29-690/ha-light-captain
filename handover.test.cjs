@@ -80,6 +80,11 @@ const assert=require('node:assert/strict')
   // The desk hangs on the same automation and moves along
   assert.equal(await zoned(1).isChecked(),true)
   assert.equal(await box.locator('[data-go]').innerText(),'2 Zonen umstellen')
+  // It says why a zone is there and what changes. A lamp that was only turned off so far now also turns on
+  const change=i=>box.locator('.change').nth(i)
+  assert.match(await change(0).innerText(),/Bisher:[\s\S]*„Bewegung <b>Wohnen<\/b>“ schaltet dieses Licht, über die Gruppe „Gruppe“[\s\S]*„Alles aus“ schaltet dieses Licht nur aus, weil sie alle Leuchten schaltet · läuft weiter[\s\S]*Danach schaltet Light Captain so:[\s\S]*Dann\s+Licht geht an mit 70\s%/)
+  assert.equal(await box.locator('.fresh').count(),0)
+  await box.locator('[data-look="1"] summary').click()
   await shot('take')
   await tick('Bewegung <b>Wohnen</b>').uncheck()
   assert.equal(await box.locator('[data-zone]').count(),0,'without the shared automation the desk stays out')
@@ -120,6 +125,12 @@ const assert=require('node:assert/strict')
   await box.locator('[data-close]').click()
   await box.waitFor({state:'detached'})
   assert.deepEqual(await calls(),[])
+
+  await page.evaluate(()=>{configs.shared.actions[1]={action:'light.turn_off',target:{area_id:'living'}}})
+  await start('Sofa')
+  assert.match(await box.locator('.change').nth(1).innerText(),/schaltet dieses Licht nur aus, weil sie den ganzen Bereich „Raum living“ schaltet[\s\S]*Neu: Das Licht geht hier künftig auch von selbst an/)
+  await box.locator('[data-close]').click()
+  await box.waitFor({state:'detached'})
 
   // A shared automation next to a zone that nobody would switch afterwards
   await reload("data.zones[1].presence='';data.zones[1].trial=false;data.handover.zones[1].ready=false")

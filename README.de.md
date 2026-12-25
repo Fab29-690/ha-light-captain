@@ -1,4 +1,4 @@
-# Light Captain 1.3.0
+# Light Captain 1.4.0
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -39,7 +39,7 @@ Das Panel gibt es auf Deutsch und Englisch. Oben rechts lässt sich die Sprache 
 |---|---|
 | [![Eine Zone auf Light Captain umstellen](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move.png) | [![Moving a zone to Light Captain](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move-en.png)](https://raw.githubusercontent.com/Fab29-690/ha-light-captain/main/docs/images/move-en.png) |
 
-- Unter **Automationen** und in jeder Zone steht **Auf Light Captain umstellen**. Vorher siehst du, welche Automationen dieselben Leuchten schalten, was sie sonst noch tun und welche Zonen daran hängen. Erst der letzte Knopf schaltet etwas.
+- Unter **Automationen** und in jeder Zone steht **Auf Light Captain umstellen**. Vorher siehst du, welche Automationen dieselben Leuchten schalten, was sie sonst noch tun und welche Zonen daran hängen. Zu jeder Zone steht dort, was sie bisher schaltet und warum sie vorgeschlagen wird, und wie Light Captain sie danach schaltet. Geht ein Licht dadurch neu auch von selbst an, ist das hervorgehoben. Erst der letzte Knopf schaltet etwas.
 - **Zurück zur alten Automation** schaltet nur die Automationen wieder ein, die für den Umstieg ausgeschaltet wurden. Zonen mit einer gemeinsamen Automation gehen gemeinsam zurück.
 - Schaltet jemand die alte Automation wieder ein, wartet Light Captain, statt dagegen zu arbeiten.
 - Node-RED, Skripte und Regeln in der Hue Bridge oder in Hersteller-Apps erkennt die Suche nicht.
@@ -180,15 +180,17 @@ Nach einem Probelauf schaltet „Automatik einschalten“ auf der Übersicht die
 
 **Privat halten** sollte man die vollständige Sicherung aus Connect, das Entscheidungsprotokoll und dessen CSV-Export. Darin können persönliche Namen, Entitätskennungen und Belegungszeiten stehen. Der CSV-Export enthält die aktuell im Panel verfügbaren, gefilterten Einträge.
 
-## Grafischer Regel-Builder
+## Regeln ansehen und bearbeiten
 
-Unter „Automationen“ bei einer Zone „Regel-Builder“ öffnen. Bei einer leeren Installation zuerst eine Zone mit Leuchten anlegen. „Regeln speichern“ behält die bestehende Betriebsart der Zone bei. Bei einer aktiven Automatik können sich die Lichtwerte nach dem Bestätigen sofort ändern.
+Unter „Automationen“ steht je Zone in ganzen Sätzen, was das Licht schaltet: oben die **Grundregel** aus Melder, Helligkeit und Nachlauf, darunter deine eigenen Regeln mit **Wenn**, **Und wenn**, **Außer wenn** und **Dann**. Neben jeder Bedingung steht, wie es gerade ist, und „Wirkt gerade“ markiert die Regel, die im Moment entscheidet. Die obere passende Regel gewinnt.
+
+Zum Ändern „Regeln bearbeiten“ öffnen. Der Satz über den Feldern ändert sich beim Bearbeiten mit. Bei einer leeren Installation zuerst eine Zone mit Leuchten anlegen. „Regeln speichern“ behält die bestehende Betriebsart der Zone bei. Bei einer aktiven Automatik können sich die Lichtwerte nach dem Bestätigen sofort ändern.
 
 1. Über „＋ Regel“ starten oder eine Vorlage für Arbeitstage, Nachtlicht, Sonnenuntergang, Bewegung oder wenig Licht wählen. Vorlagen und Kopien starten inaktiv. Eine benötigte Quelle vor Ort auswählen.
-2. **Auslöser** festlegen. Gleiche Uhrzeiten gelten ganztägig. Bei einem Fenster über Mitternacht zählt der Wochentag des Beginns. Optional einen Gerätezustand ergänzen, etwa einen Bewegungsmelder oder die Beleuchtungsstärke unter 100 lx. Der Zustand gilt im gewählten Zeitfenster, solange der Vergleich zutrifft.
-3. **Bedingungen** mit UND oder ODER verbinden. „＋ Gruppe“ erlaubt beispielsweise „Bewegung UND (dunkel ODER Gastmodus)“. Ohne Attribut zählt der Zustand der Entität.
-4. **Aktion** auswählen. Schaltregeln sperren den Start, beenden die eigene Beleuchtung, verwenden das Profil oder geben einen Lichtwert vor. Regeln für einzelne Werte ändern nur Helligkeit oder Farbtemperatur bei bestehender Einschaltfreigabe.
-5. Unter **Ausnahmen** etwa einen Pausenschalter mit dem Wert `on` ergänzen. Trifft eine Ausnahme zu, wird diese Regel übersprungen. Andere Regeln bleiben möglich.
+2. Unter **Wenn** den Auslöser und den Zeitraum festlegen. Gleiche Uhrzeiten gelten ganztägig. Bei einem Fenster über Mitternacht zählt der Wochentag des Beginns. Optional einen Gerätezustand ergänzen, etwa einen Bewegungsmelder oder die Beleuchtungsstärke unter 100 lx. Der Zustand gilt im gewählten Zeitfenster, solange der Vergleich zutrifft.
+3. Unter **Und wenn** weitere Bedingungen ergänzen und wählen, ob alle zutreffen müssen oder eine genügt. „＋ Gruppe“ erlaubt beispielsweise „Bewegung UND (dunkel ODER Gastmodus)“. Es zählt der Zustand der Entität, auf Wunsch stattdessen ein Attribut.
+4. Unter **Dann** auswählen, was geschieht: Licht nicht einschalten, ausschalten, wie gewohnt oder mit festen Werten einschalten. „Nur die Helligkeit ändern“ und „Nur die Lichtfarbe ändern“ schalten selbst nichts ein.
+5. Unter **Außer wenn** etwa einen Pausenschalter mit dem Zustand „an“ ergänzen. Trifft eine Ausnahme zu, wird diese Regel übersprungen. Andere Regeln bleiben möglich.
 6. Wochentag und Uhrzeit im Testbereich einstellen. Unter „Testwerte“ bei Bedarf einen Zustand annehmen, etwa 20 für einen Luxsensor. Leere Felder verwenden den echten Zustand. Werte gelten auch bei geschlossenem Testabschnitt bis zum Zurücksetzen oder Verlassen des Editors. „Test starten“ sendet keine Gerätebefehle und speichert nichts.
 
 **Beispiel** – Zwei zeitgleich passende Lichtwertregeln haben Priorität 50. „Abendlicht“ fordert 30 %, „Leselicht“ 75 %. Die frühere Regel in der Liste gewinnt. Mit den Pfeilen lässt sich die Reihenfolge ändern. Bei unterschiedlichen Prioritäten gewinnt der höhere Wert. Der Test unterscheidet mögliche Zeitüberschneidungen von zwei im Test gleichzeitig passenden Regeln. Geräteschutz und Zonenfreigaben gelten weiterhin.
@@ -196,7 +198,7 @@ Unter „Automationen“ bei einer Zone „Regel-Builder“ öffnen. Bei einer l
 ### Ereignisse, Zeitachse und weitere Zielzonen
 
 1. Als Auslöser eine HA-Szene, eine lokale Lichtszene, einen eigenen HA-Ereignistyp oder eine Änderung über Captain Connect wählen. Bei externen Ereignissen möglichst ein Datenfeld und den erwarteten Wert angeben. Ohne Filter zählt jedes Ereignis des gewählten Typs. Nur vertrauenswürdige Quellen verwenden.
-2. Unter „Aktion“ die Verzögerung, Wirkdauer, Durchläufe und Pausen einstellen. Beispielsweise startet eine Regel nach 10 Sekunden, wirkt dreimal für je 60 Sekunden und pausiert dazwischen jeweils 20 Sekunden. Nach 230 Sekunden endet der Ablauf. Ein neues passendes Ereignis startet ihn von vorn.
+2. Unter „Dann“ die Verzögerung, Wirkdauer, Durchläufe und Pausen einstellen. Beispielsweise startet eine Regel nach 10 Sekunden, wirkt dreimal für je 60 Sekunden und pausiert dazwischen jeweils 20 Sekunden. Nach 230 Sekunden endet der Ablauf. Ein neues passendes Ereignis startet ihn von vorn.
 3. Für einen Test „Ereignis annehmen“ wählen oder einen Abschnitt der Zeitachse antippen. „Vergangen (s)“ bestimmt die Position im Ablauf. Die Vorschau prüft die Bedingungen zur gewählten Uhrzeit. Sie rekonstruiert keine früheren Sensorwerte.
 4. Unter „Weitere Zielzonen“ bei Bedarf andere Zonen auswählen. Für einen gemeinsamen Probelauf beide Seiten auf Simulation stellen. Für echte Schaltungen müssen beide Seiten in Automatik sein. Pro Ziel zeigt der Test die Entscheidung, mögliche Konflikte oder eine inaktive Verbindung.
 
