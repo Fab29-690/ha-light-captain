@@ -252,6 +252,28 @@ async def room_without_automation():
     assert levels(h) == {"desk": 44}
 
 
+async def bridge_groups():
+    """A bridge offers a room as a lamp of its own. It must not switch lamps that stay dark."""
+    lights = ["light.sofa", "light.play", "light.group"]
+    h = home({"Gäste": {"living": room(level=40, lights=lights, now=True), "office": room(level=20, lights=["light.desk", "light.study"], now=True)}})
+    h.areas.update({"light.group": "living", "light.study": "office", "light.lamp": "office"})
+    h.put("light.group", "off", **COLOR, entity_id={"light.sofa", "light.play"})
+    h.put("light.lamp", "off", **DIM)
+    h.put("light.study", "off", **DIM, entity_id={"light.desk", "light.lamp"})
+    h.sensor("binary_sensor.sofa", "on")
+    await h.tick()
+    assert not {"light.group", "light.study"} & set(h.studio.lights()), "a group next to its lamps is no lamp of its own"
+    h.calls.clear()
+    choose(h, "Gäste")
+    await h.tick()
+    sent = {e for c in h.calls for e in ([c[2]["entity_id"]] if isinstance(c[2]["entity_id"], str) else c[2]["entity_id"])}
+    assert not sent & {"light.group", "light.study"}, sent
+    assert h.level("light.sofa") == 40 and h.level("light.lamp") == 20 and "floor" not in levels(h)
+    # Only the group was chosen: its lamps are meant.
+    get = h.states.get
+    assert set(house_light.wanted(h.studio, room(level=30, lights=["light.group"]), ["light.sofa", "light.floor"], get)) == {"light.sofa"}
+
+
 async def settings():
     h = home({})
     save = lambda modes: h.ws(studio_api.save_studio, revision=h.studio.revision, changes=dict(modes=modes))
@@ -269,7 +291,7 @@ async def settings():
 
 
 async def main():
-    for test in (built_in, values, rules, night_and_off, own_scene, bridge_scene, bridge_scene_limits, at_once, room_without_automation, settings):
+    for test in (built_in, values, rules, night_and_off, own_scene, bridge_scene, bridge_scene_limits, at_once, room_without_automation, bridge_groups, settings):
         await test()
         print("ok", test.__name__)
     print("House light tests passed")

@@ -1133,7 +1133,7 @@ export class Studio{
     return this.p.homeRooms().all.map(r=>{
       const own=r.zones.map(i=>zones[i]).filter(z=>z.mode&&(z.auto||z.trial)),has=k=>own.some(z=>(z.rules||[]).some(x=>(x.action||'block')===k))
       return {area:r.area,name:this.p.h.areas?.[r.area]?.name||r.area,room:r,follows:own.length>0,trial:own.length>0&&!own.some(z=>z.auto),fixed:has('level'),blocks:has('block'),
-        lights:[...new Set([...this.lightsOf({type:'area',id:r.area}),...own.flatMap(z=>z.lights)])]}
+        lights:[...new Set(own.length?own.flatMap(z=>z.lights):this.lightsOf({type:'area',id:r.area}))]}
     })
   }
   modeScenes(room){

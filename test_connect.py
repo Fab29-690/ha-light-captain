@@ -16,7 +16,7 @@ z=lc.ZONE(dict(name="Test",lights=["light.test"],presence="",lux="",away="",cove
                scenes=[],share=True,auto=False,level=80,low=5,night=False,threshold=100,delay=30))
 hass=NS(states={"light.test":NS(state="on",attributes={},last_updated=api.utc())},bus=Mock())
 c=NS(entry=NS(entry_id="entry"),zones=[z],runtime=[{}],hass=hass)
-a=api.CaptainConnect(c,[registry]*4,"1.7.0")
+a=api.CaptainConnect(c,[registry]*4,"1.7.1")
 assert not a.get_snapshot()["rooms"]
 assert not z["shareV3"] and not z["localArea"]
 hass.data={lc.DOMAIN:c}
@@ -61,7 +61,7 @@ assert not a.get_snapshot()["rooms"]
 
 async def compatibility():
     hass.loop=asyncio.get_running_loop()
-    b=api.CaptainConnect(c,[registry]*4,"1.7.0")
+    b=api.CaptainConnect(c,[registry]*4,"1.7.1")
     registry.async_get.side_effect=lambda eid:NS(id="stable",device_id="dev",area_id=None) if "." in eid else NS(id=eid,area_id="a")
     registry.async_get_area.side_effect=lambda key:NS(floor_id="first") if key in ("a","b") else None
     z.update(localArea="b",power="sensor.power",lux="sensor.lux")
@@ -194,7 +194,7 @@ for count in (5,500):
     hass.states={eid:NS(state="on",attributes={"brightness":255},last_updated=api.utc()) for eid in lamps}
     c.zones=[dict(z,lights=lamps[i:i+5],localArea="",lux="",power="",trial=True) for i in range(0,count,5)]
     c.runtime=[dict(level=80,requested_at=api.timestamp(api.utc()-timedelta(hours=2))) for _ in c.zones]
-    adapter=api.CaptainConnect(c,[registry]*4,"1.7.0")
+    adapter=api.CaptainConnect(c,[registry]*4,"1.7.1")
     rooms=adapter.get_snapshot()["rooms"]
     assert len(rooms)==count//5 and len({r["floor_id"] for r in rooms})==(1 if count==5 else 5)
     assert len(adapter.get_snapshot("area_0")["rooms"])==1

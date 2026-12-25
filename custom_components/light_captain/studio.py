@@ -224,8 +224,8 @@ class Studio:
             registry = getattr(self.c, "registry", None)
             known, found = set(ids), {}
             for eid in ids:
-                members = getattr(states.get(eid), "attributes", {}).get("entity_id")
-                if isinstance(members, (list, tuple)) and members and known.issuperset(members):
+                members = house_light.members(states.get, eid)
+                if members and known.issuperset(members):
                     continue
                 entry = registry.async_get(eid) if registry else None
                 if entry and getattr(entry, "hidden_by", None) and eid not in self.c.light_index:

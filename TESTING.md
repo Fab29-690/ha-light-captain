@@ -103,4 +103,4 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | handover.test.cjs | Suche, Auswahl, Fehler und Rückweg im Panel, Deutsch und Englisch, 320 bis 1280 Pixel, hell und dunkel |
 | captain-connect-check/joint/test_light.py | Entitäten, Rechte und Zusammenspiel mit Shutter Captain im echten Home-Assistant-Testkern |
 
-Stand 25.12.2026 (1.7.0): Alle Python-Tests liefen mit echtem Voluptuous, alle Browsertests mit Chromium und der gemeinsame Verbundtest aller vier Plugins im Home-Assistant-Testkern 2026.2. Dort schlägt `test_switch_off_is_made_up_for` fehl, mit 1.6.0 genauso: Eine zurückgekehrte Leuchte bekommt den Ausschaltbefehl doppelt. Nicht ausgeführt wurden hassfest und Prüfungen mit echten Leuchten.
+Stand 25.12.2026 (1.7.1): Alle Python-Tests liefen mit echtem Voluptuous, alle Browsertests mit Chromium und der gemeinsame Verbundtest aller vier Plugins im Home-Assistant-Testkern 2026.2. Dort schlägt `test_switch_off_is_made_up_for` fehl, mit 1.6.0 genauso: Eine zurückgekehrte Leuchte bekommt den Ausschaltbefehl doppelt. Nicht ausgeführt wurden hassfest und Prüfungen mit echten Leuchten.

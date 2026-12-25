@@ -1,3 +1,9 @@
+# 1.7.1 · Lampenauswahl im Hausmodus
+
+- **Behoben:** Unter Einstellungen → Hausmodi standen Hue-Gruppen wie „Wohnzimmer“ neben den einzelnen Lampen. Wer eine Lampe abwählte, bekam sie mit „Sofort einstellen“ über die Gruppe trotzdem an. Jetzt stehen dort nur noch die Lampen, die die Automatik des Raumes schaltet.
+- **Behoben:** Solche Gruppen zählen auch in Szenen, Lichtprofilen und Laufzeiten nicht mehr als eigene Lampen.
+- **Captain Connect:** keine neuen oder geänderten Felder. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.7.0 · Licht je Hausmodus
 
 - **Neu:** Unter Einstellungen → Hausmodi legst du für Filmabend, Nacht, Gäste, Homeoffice und Reinigung fest, wie das Licht angeht. Für jeden Raum wählst du Helligkeit und Lichtfarbe, einzelne Lampen, eine Szene aus Light Captain oder Home Assistant, oder dass es dunkel bleibt. „Alle Räume“ gilt überall, wo du nichts Eigenes festlegst.

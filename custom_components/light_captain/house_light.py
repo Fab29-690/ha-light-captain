@@ -35,12 +35,29 @@ def playable(studio, key):
     return studio.scene(key) is not None
 
 
+def members(get, eid):
+    """Lamps behind a group of Home Assistant or a bridge. Empty for a single lamp. Home Assistant reports a list or a set."""
+    found = getattr(get(eid), "attributes", {}).get("entity_id")
+    return set(found) if isinstance(found, (list, tuple, set, frozenset)) else set()
+
+
+def single(get, ids):
+    """Without groups whose lamps are listed themselves. Otherwise a group would switch what a lamp must not do."""
+    return {e for e in ids if not members(get, e) & set(ids)}
+
+
+def chosen(get, item):
+    """The chosen lamps. A chosen group counts for each of its lamps."""
+    return set(item["lights"]).union(*(members(get, e) for e in item["lights"]))
+
+
 def wanted(studio, item, lights, get):
     """Values per lamp. Lamps that are missing here stay dark in this mode."""
     if item["kind"] == "off":
         return {}
     if item["kind"] == "values":
-        return {e: {k: item[k] for k in ("level", "kelvin", "color")} for e in lights if not item["lights"] or e in item["lights"]}
+        some = chosen(get, item)
+        return {e: {k: item[k] for k in ("level", "kelvin", "color")} for e in lights if not some or e in some}
     found = studio.env_now(studio.c.clock()).scene_values(studio.scene(item["scene"]))
     result = {}
     for eid in lights:
@@ -192,7 +209,7 @@ async def at_once(c, eid, item, area):
         else:
             r["pause"] = paused
     known = {e for z, _ in zones for e in z["lights"]} or studio.expand(dict(type="area", id=area))
-    known = {e for e in known | set(item["lights"]) if not studio.taken(e) and usable(get(e))
+    known = {e for e in single(get, known | set(item["lights"])) if not studio.taken(e) and usable(get(e))
              and not ((pair := c.light_index.get(e)) and protection.blocks(*pair, get))}
     for key in known:
         studio.overrides.pop(key, None)
