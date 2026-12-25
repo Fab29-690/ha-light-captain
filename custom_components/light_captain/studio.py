@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from homeassistant.core import Context, callback
 from homeassistant.helpers.event import async_track_state_change_event
 
-from . import arbiter, circadian, engine, functions, groups, lamps, protection, releases, scenes, sensing, solar, studio_config, timeline
+from . import arbiter, circadian, engine, functions, groups, house_light, lamps, protection, releases, scenes, sensing, solar, studio_config, timeline
 from .sensing import number, occupied, usable
 
 LOG = logging.getLogger(__name__)
@@ -101,6 +101,8 @@ class Studio:
         # Who changed a lamp last. The context of its state may only belong to a later report of the device.
         self.sources, self.interest = {}, set()
         self.index, self.env, self.preview = {}, None, None
+        # Last known house mode per helper, and lamps that a scene of a house mode switched on beside the zones.
+        self.modes, self.rooms = {}, {}
         self.last_adaptive, self.failed = {}, {}
         self.next_save = 0
         self.cancel, self.listeners = None, []
@@ -723,6 +725,11 @@ class Studio:
         elif soon and z["lux"] and engine.inputs(z, env.get)[1] is not None:
             # A zone with a simple threshold sees the room as it will be behind the closed shutter.
             found["luxValue"] = 0
+        if house := house_light.resolve(self, z, env.get):
+            found["house"] = house
+            if house["scene"] and z["auto"] and r.get("owned") and not self.is_simulated(env) and self.c.zone_inputs({**z, **found}, env.get)[0] == "off" \
+                    and house_light.occupied(self.c, z, env, house["area"]):
+                found["fused"] = "on"
         return {**z, **found} if found else z
 
     @staticmethod
@@ -838,13 +845,22 @@ class Studio:
         power = POWER.get(r.get("priority"), "night" if attributes.get("brightness") == "Nachtlicht" else "presence")
         base = dict(scope="zone", since=0, after="leave", reason=r.get("reason") or name)
         result = [env.request("zone:"+name, power, name, {eid: dict(on=bool(level))}, **base)]
+        if level and r.get("scene"):
+            # The values belong to a scene of Home Assistant. Only the switching itself is known.
+            return result
+        own = (r.get("lamps") or {}).get(eid) if level else None
+        if own:
+            level, kelvin = own["level"], own["kelvin"]
         if level:
             for prop, key, value in (("brightness", "level", level), ("kelvin", "kelvin", kelvin)):
                 if value:
                     source = attributes.get(prop)
                     cls = BRIGHTNESS.get(source, "presence" if source else "base")
                     result.append(env.request(f"zone:{name}:{prop}", cls, f"{name} · {source or 'Zone'}", {eid: {key: value}}, **base))
-            if color := r.get("studio", {}).get("color"):
+            for key in ("color", "effect") if own else ():
+                if own.get(key):
+                    result.append(env.request(f"zone:{name}:{key}", "presence", name, {eid: {key: own[key]}}, **{**base, "since": 1}))
+            if not own and (color := r.get("studio", {}).get("color")):
                 result.append(env.request(f"zone:{name}:color", "adaptive", name, {eid: {"color": color}}, **{**base, "since": 1}))
         return result
 
@@ -853,6 +869,8 @@ class Studio:
         env = self.env
         found = self.index.get(eid)
         if not env or not found:
+            if level and (own := (r.get("lamps") or {}).get(eid)):
+                return dict(own, id=eid)
             color = r.get("studio", {}).get("color") if level else None
             return dict(id=eid, level=level, kelvin=kelvin, **({"color": color} if color else {}))
         result = arbiter.resolve(eid, [*found, *self.zone_requests(z, r, eid, level, kelvin, env)], env.clock)
@@ -1034,6 +1052,11 @@ class Studio:
         self.wanted.pop(eid, None)
         if zone:
             pair[1].pop("slot", None)
+            if pair[1].get("scene"):
+                # The zone starts the scene of the house mode once more.
+                pair[1].pop("house", None)
+                self.c.schedule(0)
+                return None
             return dict(arbiter.command(result) or {}, by=holder["name"], reason="Zurück zur Automatik")
         if shadow and not shadow[0]:
             return dict(level=0, by=holder["name"], reason="Raum inzwischen leer")

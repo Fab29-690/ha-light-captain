@@ -380,6 +380,36 @@ HOME_DEFAULT = {
 }
 
 
+def mode_room(item):
+    result = MODE_ROOM(item)
+    if result["kind"] == "scene" and not result["scene"]:
+        raise vol.Invalid("Szene auswählen")
+    return result
+
+
+def mode_rooms(rooms):
+    """The entry for all rooms cannot be a scene and cannot start anything by itself."""
+    base = rooms.get("*")
+    if base and (base["kind"] == "scene" or base["now"] or base["lights"]):
+        raise vol.Invalid("Für alle Räume gelten nur Helligkeit und Lichtfarbe")
+    return rooms
+
+
+# What a house mode does with the light: per room, "*" for all others. Missing entries keep the built-in values.
+LIT_MODES = ("Nacht", "Filmabend", "Gäste", "Homeoffice", "Reinigung")
+MODE_ROOM = vol.Schema({
+    vol.Optional("kind", default="values"): vol.In(("values", "scene", "off")),
+    vol.Optional("level", default=50): integer(1, 100),
+    vol.Optional("kelvin", default=0): integer(0, 10000),
+    vol.Optional("color", default=""): COLOR,
+    # Without a choice every lamp of the room counts, new ones included.
+    vol.Optional("lights", default=list): vol.All([LIGHT], vol.Length(max=500), vol.Unique()),
+    vol.Optional("scene", default=""): vol.Any("", ID, vol.Match(r"^scene\.[a-z0-9_]+\Z")),
+    # Change the room as soon as the mode is chosen, even if a rule keeps the light off.
+    vol.Optional("now", default=False): bool,
+})
+
+
 def priorities(value):
     table = vol.Schema({vol.In(tuple(arbiter.PRIORITIES)): integer(1, 100)})(value)
     try:
@@ -407,6 +437,7 @@ SCHEMA = vol.Schema({
     vol.Optional("shortcuts", default=list): listing(shortcut, 60),
     vol.Optional("quick", default=dict): QUICK,
     vol.Optional("house", default=dict): HOUSE,
+    vol.Optional("modes", default=dict): {vol.In(LIT_MODES): vol.All({vol.All(AREA, vol.Length(min=1)): mode_room}, mode_rooms)},
     vol.Optional("log", default=dict): vol.Schema({
         vol.Optional("days", default=14): integer(1, 90), vol.Optional("entries", default=500): integer(50, 2000)}),
     vol.Optional("health", default=dict): vol.Schema({
@@ -415,7 +446,7 @@ SCHEMA = vol.Schema({
         vol.Optional("reference", default=100): integer(1, 100)}),
 })
 SECTIONS = ("priorities", "release", "buildings", "groups", "profiles", "assignments", "adaptive", "lights", "zones", "scenes",
-            "palettes", "functions", "activities", "home", "shortcuts", "quick", "house", "log", "health")
+            "palettes", "functions", "activities", "home", "shortcuts", "quick", "house", "modes", "log", "health")
 
 
 def migrate(data):
@@ -493,6 +524,8 @@ def check(data):
     users = [(f["name"], f.get("scene")) for f in data["functions"]]
     users += [(a["name"], a["scene"]) for a in data["activities"]] + [(k, h["scene"]) for k, h in data["home"].items()]
     users += [(s["name"], s["scene"]) for s in data["shortcuts"]]
+    users += [(mode, room["scene"]) for mode, rooms in data["modes"].items() for room in rooms.values()
+              if room["kind"] == "scene" and not room["scene"].startswith("scene.")]
     for name, scene in users:
         if scene and scene not in scenes:
             raise ValueError("Verwendete Szene fehlt · "+name)

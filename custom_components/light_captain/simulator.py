@@ -77,13 +77,15 @@ def run(studio, make_env, now, clock, *, assume=(), elevation=None, house=None, 
         blocked = [e for e in z["lights"] if engine.state(get, e) not in ("on", "off")]
         if blocked:
             level, reason = None, "Leuchte nicht erreichbar"
-        r.update(reason=reason)
+        own = r.pop("chosen", None) if level else None
+        r.update(reason=reason, scene=bool(own and own["scene"]), lamps=own["lights"] if own else None)
+        lit = [e for e in z["lights"] if not own or own["scene"] or e in own["lights"]]
         zones.append(dict(name=z["name"], level=level, kelvin=kelvin, reason=reason, priority=r.get("priority"), trial=z["trial"],
                           suppressed=r.get("suppressed", []), presence=(r.get("studio", {}).get("presence") or {}).get("phase"),
                           lux=r.get("studio", {}).get("lux"), profile=r.get("studio", {}).get("profile")))
         if level:
-            env.owned.update(z["lights"])
-            for eid in z["lights"]:
+            env.owned.update(lit)
+            for eid in lit:
                 requests[eid] = studio.zone_requests(tuned, r, eid, level, kelvin, env)
     second = fresh()
     second.owned = env.owned

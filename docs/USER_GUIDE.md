@@ -12,7 +12,7 @@ Nichts davon läuft von selbst. Du entscheidest, was gilt.
 | Verlauf | Wann und warum die Automatik geschaltet hat, Szenen und Funktionen mit Grund. „Mit Messwerten“ zeigt jeden Eintrag und die CSV-Datei |
 | Einstellungen → Analyse | Laufzeit je Leuchte, Empfehlungen |
 | Einstellungen → Diagnose | Hinweise und Simulator |
-| Einstellungen | Prioritäten, Hauszustände, Grenzwerte, Sicherung |
+| Einstellungen | Hausmodi, Prioritäten, Hauszustände, Grenzwerte, Sicherung |
 
 Seltene Felder stehen in jedem Formular unter „Erweitert“.
 

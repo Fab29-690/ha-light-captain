@@ -14,7 +14,7 @@ from homeassistant.core import Context, callback
 from homeassistant.helpers.event import async_track_time_interval, async_track_state_change_event
 from homeassistant.util import dt
 
-from . import insights, modes, engine, timeline, protection, presence, groups, watch, fixtures, virtual, builder, dispatch, connect31, lamps, studio_config
+from . import insights, modes, engine, timeline, protection, presence, groups, watch, fixtures, virtual, builder, dispatch, connect31, lamps, studio_config, house_light
 from .studio import Studio
 from .partners import Partners
 from . import studio_api
@@ -359,6 +359,7 @@ class Controller:
             pending = []
             if self.studio:
                 self.studio.begin(monotonic())
+                await house_light.switched(self)
             for z, r in zip(self.zones, self.runtime):
                 if protection.blocks(z, r, self.hass.states.get):
                     await self.process_safe(z, r)
@@ -372,6 +373,7 @@ class Controller:
             for z,r in pending:
                 await self.process_safe(z,r)
             if self.studio:
+                await house_light.tidy(self)
                 self.studio.measure(dt.now(),monotonic())
                 await self.studio.apply()
                 self.studio.save_later(monotonic())
@@ -454,12 +456,26 @@ class Controller:
             level,kelvin,r["reason"]=studio.finish(z,r,level,kelvin,r["reason"],studio.env)
         if back and level!=0:
             r["owned"]=False
+        house=z.get("house")
+        kick=r.pop("kick",False) and house
+        if kick and not (r.get("owned") and r.get("house")==house["key"]):
+            # The mode was just chosen. Rules that only keep the light from coming on do not count now.
+            level,kelvin,r["reason"],r["priority"]=house["level"],house["kelvin"],house["reason"],"Hausmodus"
+            r["chosen"]=None if house["off"] else house
+        chosen=r.pop("chosen",None)
+        if level is None or not level or r.get("dimmed"):
+            chosen=None
         if "rule_next" in r:
             self.schedule(max(.01,r["rule_next"]-monotonic()))
         if r["reason"] in ("Nachlauf","Einschaltverzögerung"):
             delay=z["delay"] if r["reason"]=="Nachlauf" else z["onDelay"]
             self.schedule(max(.01,delay-(clock-r["since"])))
         targets=r.get("owned") or z["lights"]
+        if kick:
+            targets=[e for e in z["lights"] if level or engine.state(get,e)!="off"]
+        elif level and r.get("owned") and not r.get("dimmed"):
+            # Lamps that another mode kept dark come back.
+            targets=z["lights"] if chosen else sorted({*r["owned"],*(r.get("withheld") or ())})
         missing=[e for e in targets if engine.state(get,e) not in ("on","off")]
         if missing:
             r["attributes"]={}
@@ -481,25 +497,42 @@ class Controller:
                 elif level:
                     r["missed"]=sorted({*(r.get("missed") or ()),*missing})
         again=[e for e in r.get("missed") or () if e in (r.get("owned") or ()) and engine.state(get,e)=="on"]
+        fresh=level is not None
         if again:
             r["missed"]=[e for e in r["missed"] if e not in again] or None
-            if level is None and r.get("level"):
+            if level is None and r.get("scene"):
+                # Only the scene knows the values of this lamp.
+                r.pop("house",None)
+                self.schedule(0)
+            elif level is None and r.get("level"):
                 # The light changed while this lamp was away.
                 level,kelvin,targets=r["level"],r.get("kelvin"),again
-        if level and not z["trial"] and not r.get("owned") and any(
+        if level and not kick and not z["trial"] and not r.get("owned") and any(
                 engine.state(get,e)!="off" for e in targets if e not in back and not (studio and studio.taken(e))):
             r["reason"]="Licht bereits belegt"
             r["attributes"]={}
             level=None
+        if level and chosen and chosen["scene"]:
+            refused=""
+            if not z["trial"]:
+                r["context"]=None
+                refused=await house_light.play(self,r,chosen,self.slot(z,local),z["fade"],bool(kick))
+            if refused:
+                r["reason"],r["attributes"],level=refused,{},None
         action="Halten"
         if level is not None:
-            action=f"{level} %" if level else "Aus"
+            action="Szene" if level and chosen and chosen["scene"] else f"{level} %" if level else "Aus"
             mode=engine.state(get,z["mode"]) if z["mode"] else "Normal"
             if joint and level and connect31.wants_daylight(z,r,get):
                 r["request"]=True
                 if not z["trial"] and not r.get("owned"):
                     self.hass.bus.async_fire("light_captain_daylight_request",{"zone":z["name"],"cover":z["cover"]})
-            if not z["trial"]:
+            plain=not chosen and not r.get("lamps") and not r.get("scene")
+            if level and fresh:
+                r.update(house=chosen["key"] if chosen else None,scene=bool(chosen and chosen["scene"]),
+                         lamps=chosen["lights"] if chosen and not chosen["scene"] else None,
+                         withheld=sorted(set(z["lights"])-set(chosen["lights"])) if chosen and not chosen["scene"] else None)
+            if not z["trial"] and not (level and r.get("scene")):
                 if level:
                     r["late"]=None
                 ctx=Context()
@@ -517,26 +550,29 @@ class Controller:
                         return
                     if monotonic()<r.get("pause",0):
                         return
-                    item=studio.arbitrate(z,r,eid,level,kelvin) if studio else {"id":eid,"level":level,"kelvin":kelvin}
+                    lit=level if eid not in (r.get("withheld") or ()) else 0
+                    if level and not lit and eid not in (r.get("owned") or ()) and not (kick and engine.state(get,eid)=="on"):
+                        continue
+                    item=studio.arbitrate(z,r,eid,lit,kelvin if lit else 0) if studio else {"id":eid,"level":level,"kelvin":kelvin}
                     if item is None:
                         # A scene or special function holds this lamp. Remember an empty room, change nothing.
-                        if not level and studio.taken(eid):
+                        if not lit and studio.taken(eid):
                             r["owned"]=sorted(set(r.get("owned") or ())-{eid})
                         continue
                     await self.send(item,z["fade"],ctx,
-                                    previous=r if eid in (r.get("owned") or ()) and eid not in again and not (studio and eid in studio.index) else None)
+                                    previous=r if plain and eid in (r.get("owned") or ()) and eid not in again and not (studio and eid in studio.index) else None)
                     if monotonic()<r.get("pause",0):
                         return
                     current=set(r.get("owned") or [])
-                    (current.add if level else current.discard)(eid)
+                    (current.add if lit else current.discard)(eid)
                     r["owned"]=sorted(current)
-            else:
+            elif z["trial"]:
                 r["owned"]=list(z["lights"]) if level else []
             if level!=r.get("level") or "last_adjust" not in r:
                 r["last_adjust"]=clock
             r.update(level=level,kelvin=kelvin,requested_at=timestamp(utc()),
                      simulation=bool(level and mode=="Urlaub"),
-                     slot=(local.date(),local.hour,quarter(z,local),"Normal" if mode in engine.EXTRA else mode))
+                     slot=self.slot(z,local))
         if r.get("pulse"):
             if not r.get("owned"):
                 r.pop("pulse")
@@ -545,6 +581,10 @@ class Controller:
         if z["trial"]:
             engine.comparison(self.stats,z,r,get,local,clock)
         engine.record(self.stats,z,r,get,local,action)
+
+    def slot(self,z,local):
+        mode=engine.state(self.hass.states.get,z["mode"]) if z["mode"] else "Normal"
+        return local.date(),local.hour,quarter(z,local),"Normal" if mode in engine.EXTRA else mode
 
     def returned(self,z,r,studio):
         """Lamps that are reachable again and still have to be switched off. A person or a scene has priority."""
@@ -596,7 +636,7 @@ def read(hass, connection, msg):
         "roomViews": c.entry.options.get("roomViews", {}),
         "setup": c.entry.options.get("setup"), "household": household_enabled(c), "householdView": household_view(c),
         "energyToday": insights.today_energy(c.stats,models,hass.states.get,now.date()),
-        "sync_status": c.sync_status, "version":"1.6.0","revision":c.revision,
+        "sync_status": c.sync_status, "version":"1.7.0","revision":c.revision,
         "details": [dict(engine.detail(r.get("tuned",z),r,hass.states.get),timeline=timeline.status(r,monotonic()),
                          ruleProgress=dispatch.progress(r,monotonic()),
                          incoming=[rule["name"] for rule in r.get("incoming",[])],
@@ -720,7 +760,9 @@ def preview(hass,connection,msg):
     effective=z["rules"]+r["incoming"]
     dispatch.simulate(r,effective,event,clock,elapsed)
     statuses=[None]*len(effective)
-    level,kelvin,reason=engine.evaluate(z,r,c.stats,get,now,clock,statuses)
+    # The test shows what the chosen mode does here, own values included.
+    house=house_light.resolve(c.studio,z,get) if getattr(c,"studio",None) else None
+    level,kelvin,reason=engine.evaluate({**z,"house":house} if house else z,r,c.stats,get,now,clock,statuses)
     report=builder.report(effective,statuses)
     report.update(incoming=[rule["name"] for rule in r["incoming"]],progress=dispatch.progress(r,clock),targets=[])
     selected={name for rule in z["rules"] if not rule.get("disabled") for name in rule.get("targets",())}
@@ -1405,7 +1447,7 @@ async def register_panel(hass, household, replace=False):
     if replace:
         frontend.async_remove_panel(hass, URL)
     await panel_custom.async_register_panel(hass, webcomponent_name="light-captain-panel",
-        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.6.0",
+        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.7.0",
         sidebar_title="Light Captain", sidebar_icon="mdi:lightbulb-group", require_admin=not household)
 
 
@@ -1438,7 +1480,7 @@ async def async_setup_entry(hass, entry):
         frontend.async_remove_panel(hass, URL)
         raise
     registries=(c.registry,device_registry.async_get(hass),c.areas,floor_registry.async_get(hass))
-    adapter=c.captain_connect=CaptainConnect(c,registries,"1.6.0")
+    adapter=c.captain_connect=CaptainConnect(c,registries,"1.7.0")
     adapter.exchange=Exchange(hass,DOMAIN,entry.entry_id,adapter.own_snapshot,registries,"homeassistant://"+URL,
                               accepted=entry.options.get("connectAccepted",()))
     adapter.exchange.follower=connect31.follower(c,c.studio.data["follow"],c.studio.keep_follow)

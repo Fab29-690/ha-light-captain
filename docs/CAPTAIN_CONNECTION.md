@@ -21,6 +21,8 @@ Version 1.8.0 ändert keine Felder, Einheiten, Statuswerte oder Methoden. Die ge
 
 Version 1.9.0 ergänzt in 3.1 die Felder `room.activity`, `shutter.next_open`, `shutter.next_close` und `building.sleep` sowie im Block `house` die Angaben `modes` und `follows`. Alle vier Plugins haben dieselben gemeinsamen Dateien. Ältere Fassungen melden die neuen Felder als unbekannt und lesen alle übrigen Werte weiter.
 
+Light Captain 1.7.0 ändert keine Felder. Welches Licht zu einem Hausmodus gehört, bleibt in Light Captain. Solange eine Szene aus Home Assistant einen Raum stellt, fehlt `lighting.target`, weil der Zielwert unbekannt ist. `lighting.state`, `lighting.brightness` und `house` melden weiter den echten Zustand.
+
 ## Zuständigkeiten
 
 | Daten | Zuständig | Andere |

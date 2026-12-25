@@ -178,7 +178,7 @@ class CaptainConnect:
                 for field,name in (("brightness","lighting.brightness"),("color_temp_kelvin","lighting.temperature")):
                     if lamp and field in lamp.attributes:
                         room["values"].append(self.measure(eid,name,field,now))
-                if (z["trial"] or z["auto"]) and r.get("level") is not None and not r.get("paused") and r.get("requested_at"):
+                if (z["trial"] or z["auto"]) and r.get("level") is not None and not r.get("paused") and not r.get("scene") and r.get("requested_at"):
                     fresh=-60<=(now-parse_time(r["requested_at"])).total_seconds()<=3600
                     room["values"].append(dict(item,capability="lighting.target",kind="requested",
                         value=r["level"] if fresh else None,unit="%",source=PLUGIN,

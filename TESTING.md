@@ -93,6 +93,7 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | test_household.py | Freigabe und Auswahl der Seite, Inhalt der Übersicht und Analyse für Benutzer, Rechte je Leuchte und Sensor. Prüft, dass jeder andere Befehl einen Administrator verlangt |
 | guest.test.cjs | Übersicht, Raum und Analyse für Benutzer ohne Admin-Rechte in Deutsch und Englisch, 320 bis 1280 Pixel, HTML in Namen und Einheiten, Auswahl und Vorschau für Administratoren. Die Antworten stehen in household_fixture.json und werden mit `python test_household.py --write` erneuert |
 | test_studio.py, household_services | Die acht Aktionen ohne Freigabe, mit Freigabe, mit Rechten auf einzelne Leuchten, als Administrator und aus Automationen |
+| test_house_light.py | Licht je Hausmodus: eingebaute Werte, eigene Werte und Lampen, Vorrang gegenüber Regeln, Szenen aus Light Captain und Home Assistant, sofortiges Einstellen, Räume ohne Automatik, Sichern und Wiederherstellen |
 | test_studio.py, last_changed | „Zuletzt geändert durch“ nach Zonenautomatik, später Meldung der Leuchte, Bedienung, anderer Automation und Ausfall |
 | test_unreachable.py | Leuchte während des Betriebs oder beim Ausschalten nicht erreichbar, Rückkehr mit leerem und belegtem Raum, Handbedienung, Sperren, mehrere Leuchten |
 | test_watch.py | Schaltungen heute, letzte Schaltung, dauerhaft sperrende Regel, „Ist Absicht“ und Rückweg, Probelauf ohne Aussage |
@@ -102,4 +103,4 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | handover.test.cjs | Suche, Auswahl, Fehler und Rückweg im Panel, Deutsch und Englisch, 320 bis 1280 Pixel, hell und dunkel |
 | captain-connect-check/joint/test_light.py | Entitäten, Rechte und Zusammenspiel mit Shutter Captain im echten Home-Assistant-Testkern |
 
-Stand 22.12.2026: Alle Python-Tests liefen mit echtem Voluptuous, alle Browsertests mit Chromium und der gemeinsame Verbundtest aller vier Plugins im Home-Assistant-Testkern 2026.10. Nicht ausgeführt wurden hassfest und Prüfungen mit echten Leuchten.
+Stand 25.12.2026 (1.7.0): Alle Python-Tests liefen mit echtem Voluptuous, alle Browsertests mit Chromium und der gemeinsame Verbundtest aller vier Plugins im Home-Assistant-Testkern 2026.2. Dort schlägt `test_switch_off_is_made_up_for` fehl, mit 1.6.0 genauso: Eine zurückgekehrte Leuchte bekommt den Ausschaltbefehl doppelt. Nicht ausgeführt wurden hassfest und Prüfungen mit echten Leuchten.

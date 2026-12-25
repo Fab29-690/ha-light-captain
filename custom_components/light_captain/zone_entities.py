@@ -36,7 +36,8 @@ ENGLISH = {
     "Kein passender Auslöser im Zeitfenster": "No matching trigger within the time window", "Heimkehr": "Arrival",
     "Orientierungslicht": "Path lighting", "Heimkehr beendet": "Arrival lighting ended", "Orientierungslicht beendet": "Path lighting ended",
     "Zusatzlicht aktiv": "Extra light active", "Zusatzlicht beendet": "Extra light ended", "Folge pausiert": "Sequence paused",
-    "Szene": "Scene",
+    "Szene": "Scene", "Nacht": "Night", "Filmabend": "Movie night", "Gäste": "Guests", "Homeoffice": "Home office", "Reinigung": "Cleaning",
+    "Licht bleibt aus": "Light stays off", "Szene oder Sonderfunktion aktiv": "Scene or special function active", "Szene beendet": "Scene ended",
 }
 
 

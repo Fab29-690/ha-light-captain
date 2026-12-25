@@ -105,6 +105,9 @@ def echo(sent, state, clock):
     """A lamp reports while it fades. These steps belong to our own command."""
     if not sent or not 0 <= clock-sent["at"] <= sent["fade"]+8 or getattr(state.context, "user_id", None):
         return False
+    if sent.get("scene"):
+        # Nobody knows beforehand what a scene of Home Assistant does with this lamp.
+        return True
     if (state.state == "on") != sent["on"]:
         return False
     if not sent["on"]:

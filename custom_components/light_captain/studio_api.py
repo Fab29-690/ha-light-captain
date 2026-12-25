@@ -148,7 +148,7 @@ def import_studio(hass, connection, msg):
             if msg["merge"] and isinstance(new, list):
                 ids = {i["id"] for i in new}
                 new = [i for i in old if i["id"] not in ids]+new
-            elif msg["merge"] and key in ("zones", "lights", "home"):
+            elif msg["merge"] and key in ("zones", "lights", "home", "modes"):
                 new = {**old, **new}
             config[key] = new
         # Imported functions never start by themselves. A person switches them on again.

@@ -253,6 +253,7 @@ def daylight_series(r,clock):
 def evaluate(z,r,db,get,now,clock,rule_statuses=None):
     r["attributes"]={}
     r["suppressed"]=[]
+    r.pop("chosen",None)
     rules=z["rules"]+r.get("incoming",[])
     matches=list(matching_rules(rules,get,now,z,rule_statuses,r,clock))
     controls=[m for m in matches if m["action"] not in ATTRIBUTE_ACTIONS]
@@ -322,6 +323,12 @@ def evaluate_control(z,r,db,get,now,clock,rule,modifiers):
         return plan(local,r,vals,now,elapsed,decide)
     if local["away"] and vals.get(local["away"])!="off":
         return None,0,"Abwesenheit oder Status fehlt"
+    house=z.get("house")
+    if house and house["off"] and (house["own"] or rule.get("action")!="level"):
+        r["priority"]="Hausmodus"
+        if z.get("holdOff") and state(get,z["holdOff"])!="off":
+            return None,0,"Ausschalten gesperrt"
+        return (0 if r.get("owned") else None),0,house["reason"]
     if rule:
         r["priority"]="Zeitprogramm" if scheduled else "Regel"
     if rule.get("action")=="block":
@@ -343,7 +350,8 @@ def evaluate_control(z,r,db,get,now,clock,rule,modifiers):
         r.pop("bright",None)
     if not r.get("owned") and clock<r.get("lock",0):
         return None,0,"Wiedereinschaltsperre"
-    signature = (mode,rule.get("name"),rule.get("action"),rule.get("level"),rule.get("kelvin"))
+    signature = (mode,rule.get("name"),rule.get("action"),rule.get("level"),rule.get("kelvin"),
+                 *([house["key"]] if house else ()))
     night=mode=="Nacht" or (z["night"] and (now.hour>=22 or now.hour<6))
     active=modifiers if mode=="Normal" and not night and rule.get("action")!="level" else []
     modifier_key=tuple((m["action"],m["priority"],m["level"],m["kelvin"]) for m in active if not m.get("missing"))
@@ -358,6 +366,14 @@ def evaluate_control(z,r,db,get,now,clock,rule,modifiers):
     level,temp,reason=plan(local,profile_state,vals,now,elapsed,decide)
     if not r.get("owned") and not level:
         return level,temp,reason
+    if house and (house["own"] or rule.get("action")!="level"):
+        r["priority"]="Hausmodus"
+        r["attributes"]=dict(power="Zeitprogramm" if scheduled else "Präsenz",
+                             brightness=mode,kelvin=mode if house["kelvin"] else None)
+        if r.get("owned") and r.get("house")==house["key"]:
+            return None,0,house["reason"]
+        r["chosen"]=house
+        return house["level"],house["kelvin"],house["reason"]
     if rule.get("action")=="level":
         r["attributes"]=dict(power="Zeitprogramm" if scheduled else "Präsenz",
                              brightness=rule["name"],kelvin=rule["name"] if rule["kelvin"] else None)
@@ -503,7 +519,7 @@ def detail(z,r,get):
             "attributes":r.get("attributes",{}),
             "suppressed":r.get("suppressed",[]),
             "testFallback":unreachable(z,get),
-            "auto":z["auto"],"target":r.get("level"),"kelvin":r.get("kelvin"),
+            "auto":z["auto"],"target":None if r.get("scene") else r.get("level"),"kelvin":r.get("kelvin"),
             "conflicts":[e for e in z["guard"] if state(get,e)!="off"],
             "request":r.get("request",False),"pause":bool(r.get("paused")),
             "actual":True if any(state(get,e)=="on" for e in z["lights"]) else

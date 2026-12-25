@@ -11,11 +11,11 @@ FILE = Path("studio_fixture.json")
 LAMPS = {"light.sofa": ("living", COLOR), "light.ceiling": ("living", WHITE), "light.strip": ("living", COLOR), "light.desk": ("office", WHITE),
          "light.hall": ("hall", DIM), "light.stairs": ("hall", DIM), "light.bath": ("bath", WHITE), "light.plug": ("bath", PLUG)}
 SENSORS = {"binary_sensor.hall": "off", "binary_sensor.living": "on", "binary_sensor.bell": "off", "binary_sensor.door": "off",
-           "sensor.lux": 180, "media_player.tv": "idle", "person.a": "home", "input_boolean.guests": "off", "input_boolean.sleep": "off"}
+           "sensor.lux": 180, "media_player.tv": "idle", "person.a": "home", "input_boolean.guests": "off", "input_boolean.sleep": "off", "input_select.house": "Normal", "scene.cinema": "unknown"}
 NAMES = {"light.sofa": "Stehlampe <Sofa>", "light.ceiling": "Decke Wohnen", "light.strip": "Lichtband", "light.desk": "Schreibtisch", "light.hall": "Flur",
          "light.stairs": "Treppe", "light.bath": "Bad", "light.plug": "Spiegel", "binary_sensor.hall": "Bewegung Flur", "binary_sensor.living": "Präsenz Wohnen",
          "binary_sensor.bell": "Klingel", "binary_sensor.door": "Badtür", "sensor.lux": "Helligkeit Büro", "media_player.tv": "Fernseher", "person.a": "Bewohner A",
-         "input_boolean.guests": "Gäste da", "input_boolean.sleep": "Schlafmodus", "event.remote": "Taster Bett"}
+         "input_boolean.guests": "Gäste da", "input_boolean.sleep": "Schlafmodus", "event.remote": "Taster Bett", "input_select.house": "Hausmodus", "scene.cinema": "Kino"}
 FLOORS = {"living": "ground", "office": "upper", "hall": "ground", "bath": "upper"}
 STUDIO = dict(
     groups=[dict(id="decke", name="Deckenlicht", kind="ceiling", area="living", lights=["light.ceiling"])],
@@ -34,13 +34,15 @@ STUDIO = dict(
     shortcuts=[dict(id="lesen", name="Lese<b>ecke", icon="book-open-variant", targets=[light("light.sofa")], level=60, kelvin=3000),
                dict(id="schlafen", name="Schlafen", kind="state", state="sleep", icon="bed-outline")],
     home=dict(night=dict(active=True, off=[dict(type="home", id="")], states=dict(sleep=True))),
+    modes={"Filmabend": dict(living=dict(level=15, color="#ff8a2a", lights=["light.sofa", "light.strip"]), hall=dict(kind="off")),
+           "Gäste": {"*": dict(level=60, kelvin=2700)}},
     zones={"Wohnen": dict(presence=dict(active=True, hold=600, dynamic=True), lux=dict(active=True, target=300, sensors=[dict(entity="sensor.lux")]))},
 )
 
 
 def zones():
-    return [zone("Wohnen", ["light.sofa", "light.ceiling", "light.strip"], presence="binary_sensor.living", lux="sensor.lux", auto=True),
-            zone("Flur", ["light.hall", "light.stairs"], presence="binary_sensor.hall")]
+    return [zone("Wohnen", ["light.sofa", "light.ceiling", "light.strip"], presence="binary_sensor.living", lux="sensor.lux", auto=True, mode="input_select.house"),
+            zone("Flur", ["light.hall", "light.stairs"], presence="binary_sensor.hall", trial=True, mode="input_select.house")]
 
 
 async def later(home, command):
@@ -56,6 +58,8 @@ async def record():
     TIME.tick, TIME.wall = 1000.0, TIME.wall.replace(year=2026, month=3, day=18, hour=18, minute=30, second=0, microsecond=0)
     home = Home(LAMPS, zones(), STUDIO, FLOORS, SENSORS)
     home.put("event.remote", "unknown", event_types=["initial_press", "long_press"])
+    home.put("input_select.house", "Normal", options=["Normal", "Abwesend", "Nacht", "Urlaub", "Filmabend", "Gäste", "Homeoffice", "Reinigung", "Manuell"])
+    home.put("scene.cinema", "unknown", entity_id=["light.sofa", "light.ceiling"])
     home.lamp("light.sofa", "on", brightness=120, color_mode="color_temp", color_temp_kelvin=2700)
     for _ in range(3):
         await home.tick(10)

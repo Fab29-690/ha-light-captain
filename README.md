@@ -1,4 +1,4 @@
-# Light Captain 1.6.0
+# Light Captain 1.7.0
 
 Light Captain controls the lights in Home Assistant by presence, daylight and time of day. You set everything up in its own panel in the sidebar.
 
@@ -63,6 +63,18 @@ The overview shows all rooms from Home Assistant that contain lights. The room o
 Every room tile says how often the automation switched the light on today, or which rule blocks it. If a rule keeps the light off for more than twelve hours and at least five visits, a notice appears above the rooms. “This is intended” hides it, **Settings → Show notices again** brings it back.
 
 Hiding only changes the display. Automation and zones keep running. New rooms appear at the end. Lights without a room are listed as a notice below the rooms.
+
+## Light per house mode
+
+Under **Settings → House modes** you decide what movie night, night, guests, home office and cleaning do with the light. The same page can be reached from the house mode under Captain Connect.
+
+1. Choose the mode at the top. “All rooms” applies wherever you choose nothing else. Without a choice the built-in values stay, for example 15 % and 2400 K for movie night.
+2. Tap a room and choose: same as all rooms, own brightness and light colour for all or single lights, a scene from Light Captain or Home Assistant, or the light stays off.
+3. A mode does not switch on empty rooms. The light turns on as usual when somebody enters. “Set at once” changes the room when the mode is chosen, if somebody is there. This also works while a rule keeps the light from turning on with movement, and in rooms without automation.
+
+Own values of a room come before fixed brightnesses from rules, the values for all rooms do not. A scene from Home Assistant sets the whole room. It does not start if a light is already on there that somebody switched on. Lights that only the scene switched on go off together with the room. If the scene is missing or unavailable, the values for all rooms apply.
+
+Normal uses the values of each zone. Away and vacation switch off, manual pauses the automation.
 
 ## Your own quick actions
 

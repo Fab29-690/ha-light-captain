@@ -1,4 +1,4 @@
-# Light Captain 1.6.0
+# Light Captain 1.7.0
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
@@ -63,6 +63,18 @@ Die Übersicht zeigt alle Räume aus Home Assistant, in denen es Leuchten gibt. 
 Auf jeder Raumkachel steht, wie oft die Automatik das Licht heute eingeschaltet hat oder welche Regel sie sperrt. Hält eine Regel das Licht länger als zwölf Stunden und bei mindestens fünf Besuchen aus, erscheint darüber ein Hinweis. „Ist Absicht“ blendet ihn aus, unter **Einstellungen → Hinweise wieder zeigen** kommt er zurück.
 
 Ausblenden ändert nur die Anzeige. Automatik und Zonen laufen weiter. Neue Räume erscheinen am Ende. Leuchten ohne Raum stehen als Hinweis unter den Räumen.
+
+## Licht je Hausmodus
+
+Unter **Einstellungen → Hausmodi** legst du fest, was Filmabend, Nacht, Gäste, Homeoffice und Reinigung mit dem Licht machen. Der gleiche Weg steht unter Captain Connect beim Hausmodus.
+
+1. Oben den Modus wählen. „Alle Räume“ gilt überall, wo du nichts Eigenes festlegst. Ohne Auswahl bleiben die eingebauten Werte, zum Beispiel 15 % und 2400 K bei Filmabend.
+2. Einen Raum antippen und wählen: wie alle Räume, eigene Helligkeit und Lichtfarbe für alle oder einzelne Lampen, eine Szene aus Light Captain oder Home Assistant, oder das Licht bleibt aus.
+3. Der Modus schaltet leere Räume nicht ein. Das Licht geht wie gewohnt an, sobald jemand hereinkommt. „Sofort einstellen“ ändert den Raum gleich beim Wechsel, wenn dort jemand ist. Das wirkt auch, wenn eine Regel das Einschalten bei Bewegung gerade verhindert, und in Räumen ohne Automatik.
+
+Eigene Werte eines Raumes gehen festen Helligkeiten aus Regeln vor, die Werte für alle Räume nicht. Eine Szene aus Home Assistant stellt den ganzen Raum. Sie startet nicht, wenn dort schon Licht brennt, das jemand selbst eingeschaltet hat. Leuchten, die nur die Szene eingeschaltet hat, gehen mit dem Raum wieder aus. Fehlt die Szene oder ist sie nicht erreichbar, gelten die Werte für alle Räume.
+
+Normal nutzt die Werte jeder Zone. Abwesend und Urlaub schalten aus, Manuell pausiert die Automatik.
 
 ## Eigene Schnellzugriffe
 

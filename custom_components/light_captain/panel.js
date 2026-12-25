@@ -45,7 +45,7 @@ const english={
   'Sicherung':'Backup','Private Sicherung exportieren':'Export private backup','Die Sicherung enthält private Namen, Geräte, Leuchtenprofile, Gruppen, Regeln, Bildzuordnungen sowie die Ansicht von Übersicht und Räumen. Für Bilddateien zusätzlich Home Assistant sichern. Zum Weitergeben bei der Zone „Neutrale Vorlage speichern“ verwenden.':'The backup contains private names, devices, light profiles, groups, rules, picture assignments and the view of the overview and rooms. Back up Home Assistant as well for picture files. To pass something on, use “Save portable preset” at the zone.',
   'Ungültige Sicherung':'Invalid backup','Auch die privaten Leuchtenprofile ersetzen?':'Replace the private light profiles as well?','Lichtgruppen ersetzen? Bestehende Zonen bleiben erhalten.':'Replace light groups? Existing zones are kept.','Auch die Lichtgruppen ersetzen?':'Replace the light groups as well?','Auch die privaten Bildzuordnungen für diese Installation ersetzen? Bilddateien müssen bereits in Home Assistant vorhanden sein.':'Replace the private picture assignments of this installation as well? The picture files must already exist in Home Assistant.','Auch die Ansicht der Übersicht ersetzen?':'Replace the view of the overview as well?','Auch die Ansicht der Räume ersetzen?':'Replace the view of the rooms as well?',
   'Hausmodus':'Home mode','In der Zone einrichten':'Set up in the zone','Erkannte Integrationen':'Loaded integrations','Keine weiteren Captains geladen':'No other Captains loaded','Freigaben in der jeweiligen Zone bearbeiten. Die Zuordnung von Rollladen und Thermostat dient der Anzeige.':'Edit sharing in each zone. Assigned shutters and thermostats are for display only.',
-  'Abwesend':'Away','Nacht':'Night','Urlaub':'Vacation','Filmabend':'Movie night','Gäste':'Guests','Homeoffice':'Home office',
+  'Abwesend':'Away','Nacht':'Night','Urlaub':'Vacation','Filmabend':'Movie night','Gäste':'Guests','Homeoffice':'Home office','Reinigung':'Cleaning','Licht bleibt aus':'Light stays off',
   'Hausmodus übernommen':'Home mode applied','Keine externen Ziele':'No external targets','Synchronisierung ausstehend':'Synchronisation pending','Pausiert':'Paused','Quelle fehlt':'Source missing','Urlaubsschalter von Shutter Captain prüfen':'Check the vacation switch of Shutter Captain',
   // Zone settings
   '1 · Lichtzone':'1 · Light zone','2 · Automatik':'2 · Automation','Bereich vorschlagen':'Suggest an area','Vorschläge vor dem Speichern prüfen, besonders Gruppen und Messgeräte.':'Check suggestions before saving, especially groups and meters.','Lichtvorlage auswählen':'Choose lighting preset','Neutrale Vorlage laden':'Load portable preset','Neutrale Vorlage speichern':'Save portable preset','Beispiele':'Examples','Durchgang':'Passage','Arbeitsplatz':'Workspace','Sanftes Abendlicht':'Soft evening light',
@@ -408,7 +408,7 @@ class LightCaptain extends HTMLElement {
   async guestLoad(){
     const request=this.request=1+(this.request||0),here=()=>request===this.request&&this.plain()
     let file
-    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.6.0'))}
+    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.7.0'))}
     catch{this.homeFile=null;if(here()&&!this.data)this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
     if(!here())return
     if(!this.guest)this.language=this.guestLanguage()
@@ -452,7 +452,7 @@ class LightCaptain extends HTMLElement {
   async household(){
     if(!this.house){
       // The element must exist before it gets its values.
-      try{await (this.homeFile??=import('/light_captain/household.js?v=1.6.0'))}
+      try{await (this.homeFile??=import('/light_captain/household.js?v=1.7.0'))}
       catch{this.homeFile=null;this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
       if(!this.plain())return
       if(!this.house){
@@ -501,8 +501,8 @@ class LightCaptain extends HTMLElement {
   }
   // Scenes, light profiles and special functions live in their own file. Without it the panel works as before.
   async studioLoad(){
-    this.studioFile??=import('/light_captain/studio.js?v=1.6.0').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
-    this.handoverFile??=import('/light_captain/handover.js?v=1.6.0').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
+    this.studioFile??=import('/light_captain/studio.js?v=1.7.0').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
+    this.handoverFile??=import('/light_captain/handover.js?v=1.7.0').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
     await Promise.all([this.studioFile,this.handoverFile])
     try{await this.studio?.load();return null}catch(err){return err}
   }
@@ -2572,7 +2572,7 @@ class LightCaptain extends HTMLElement {
   }
   decisionText(text,priority){
     // A rule carries the name the user gave it.
-    return priority==='Komfort'?this.say(text):text
+    return ['Komfort','Hausmodus'].includes(priority)?this.say(text):text
   }
   trace(z,i,d){
     const en=this.language==='en'
@@ -3453,6 +3453,7 @@ class LightCaptain extends HTMLElement {
     return `<div class="settingsGroups">${group(t('Automatik','Automation'),[
         line('data-tab="8"','layers-outline',t('Zonen','Zones'),t('Welche Leuchten gemeinsam schalten und worauf sie reagieren','Which lights switch together and what they react to')),
         line('data-tab="7"','robot-outline',t('Automationen','Automations'),t('Regeln, Sonderfunktionen und Vorlagen','Rules, special functions and templates')),
+        this.studio?.modesLine(line),
         line('data-tab="10"','palette-outline',t('Szenen & Profile','Scenes & profiles'),t('Szenen, Tagesverläufe und Lichtbereiche','Scenes, daily curves and light areas')),
         line('data-su="open"','auto-fix',t('Einrichtungsassistent','Setup assistant'),t('Automatisches Licht Raum für Raum einrichten','Set up automatic light room by room'))])}
       ${group(t('Übersicht','Overview'),[
@@ -4012,7 +4013,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [items,{deviationsView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_deviations',...change}),
-        import('/light_captain/captain-deviations.js?v=1.6.0')])
+        import('/light_captain/captain-deviations.js?v=1.7.0')])
       if(!box.isConnected)return
       box.hidden=!items.length
       const agree=this.root.querySelector('#connectAgree')
@@ -4028,7 +4029,7 @@ class LightCaptain extends HTMLElement {
   houseMode(){
     const show=file=>file.placeHouse(this,this.root.querySelector('[data-house]'),this.h,{self:'light_captain',en:this.language==='en'})
     if(this.houseFile)show(this.houseFile)
-    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.6.0')
+    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.7.0')
       .then(file=>{show(this.houseFile=file)},()=>{this.houseLoad=null})
   }
   /** Whether Light Captain adopts the house mode of 3D Captain, and what each mode does here. */
@@ -4039,7 +4040,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [state,{followView,followValues,modeName}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_follow',...change}),
-        import('/light_captain/captain-deviations.js?v=1.6.0')])
+        import('/light_captain/captain-deviations.js?v=1.7.0')])
       if(!box.isConnected)return
       const values=()=>box.querySelector('.cc-follow')?JSON.stringify(followValues(box.querySelector('.cc-follow'))):''
       // Without 3D Captain there is nothing to adopt. Choices that are not saved yet outlive the regular refresh.
@@ -4145,6 +4146,7 @@ class LightCaptain extends HTMLElement {
     <article class="connectHouse"><h2>${t('Hausmodus','House mode')}</h2>
       ${modes||`<p>${t('Noch keine Zone nutzt einen Hausmodus. Du wählst ihn beim Bearbeiten einer Zone unter Captain Connect.','No zone uses a house mode yet. You choose it under Captain Connect when you edit a zone.')}</p>`}
       ${zones.some(z=>z.sync)?`<p>${t('Übertragung an Heizung und Rollläden','Transfer to heating and shutters')}: ${esc(this.say(this.data.sync_status))}</p>`:''}
+      ${helpers.length&&this.studio?.data?`<button class="line" data-st="open|9|modes">${icon('home-lightbulb-outline')}<span><strong>${t('Licht je Hausmodus einstellen','Set the light per house mode')}</strong><small>${t('Lampen, Szene, Lichtfarbe und Helligkeit für jeden Raum','Lights, scene, light colour and brightness for every room')}</small></span>${icon('chevron-right')}</button>`:''}
       <div id="follow"></div></article>
     <article><h2>${t('Das teilt Light Captain','What Light Captain shares')}</h2>
       <p>${zones.length?t(`${shared.length} von ${zones.length} Zonen sind geteilt. Tippe auf eine Zone, um das zu ändern.`,`${shared.length} of ${zones.length} zones are shared. Tap a zone to change that.`):t('Noch keine Zonen eingerichtet.','No zones set up yet.')}</p>
@@ -4586,7 +4588,7 @@ class LightCaptain extends HTMLElement {
 <g fill="none" stroke="#ffca63" stroke-width="20" stroke-linecap="round">
 <path d="M256 60v28M134 109l20 20M378 109l-20 20M85 232h26M427 232h-26M218 387h76M237 418h38"/>
 </g><path fill="#112336" d="M256 154l18 57 56 19-56 17-18 83-18-83-56-17 56-19z"/>
-<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.6.0</div>
+<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.7.0</div>
     <button class="plain" data-collapse="1" aria-expanded="${!this.collapsed}" aria-label="Navigation">${this.collapsed?'»':'«'}</button></div>
     <nav>${(pages.length>1?pages:[]).map(i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" data-tab="${i}" class="tab ${page===i?'active':''}" aria-current="${page===i?'page':'false'}">${icon(icons[i])}<span>${tabs[i]}</span></button>`).join('')}</nav>
     <div class="sidefoot"><div><i></i><b>System OK</b></div><div><small>${this.language==='en'?'Last update':'Letzte Aktualisierung'}:<br>${this.loadedAt?this.loadedAt.toLocaleTimeString(this.language):'–'}</small>
@@ -4699,7 +4701,7 @@ class LightCaptain extends HTMLElement {
           return
         }
         if(d.deviation){await this.deviations({signature:d.deviation,accepted:d.accept==='true'});return}
-        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.6.0');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
+        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.7.0');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
         if(d.virtual){this.virtualManager();return}
         if(d.handover){this.handover.act(d.handover);return}
         if(d.fixture){this.editFixture(d.fixture);return}

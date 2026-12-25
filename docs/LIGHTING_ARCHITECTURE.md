@@ -37,6 +37,10 @@ Ein Wunsch hat Schlüssel, Klasse, Name, Ziele mit Werten, Priorität, Bereich, 
 | 30 | eco | Energiesparen |
 | 10 | base | Grundeinstellung |
 
+### Licht je Hausmodus
+
+`house_light.py` übersetzt den Abschnitt `modes` der Studio-Einstellungen: Modus → Raum (HA-Bereich) oder `*` → `kind` (`values`, `scene`, `off`), `level`, `kelvin`, `color`, `lights`, `scene`, `now`. `Studio.tune` legt das Ergebnis als `house` in die Zone, `engine.evaluate` entscheidet damit über Einschalten, Helligkeit und Begründung. Ein eigener Eintrag des Raumes geht vor Regeln mit fester Helligkeit, `*` nicht. Sperrregeln und Schutz gehen immer vor, außer bei `now`, denn das Wählen eines Modus ist eine Bedienung von Hand. Eine Szene aus Home Assistant gilt für den ganzen Raum. Ihre Werte sind nicht lesbar, deshalb fehlt solange `lighting.target` in Captain Connect.
+
 Bei gleicher Priorität gewinnt der engere Bereich (Leuchte vor Lichtbereich, Zone, Raum, Etage, Gebäude, Haus), dann der neuere Wunsch, dann der Schlüssel. Das Ergebnis ist damit immer gleich. Alarm und Notfall müssen über allen anderen Stufen liegen, sonst lehnt `arbiter.check_priorities` das Speichern ab. Energiesparen ist eine Obergrenze und wirkt nur auf automatische Werte.
 
 Das bestehende Zusatzlicht (`protection.py`) steht außerhalb dieser Schleife. Ist es aktiv, lässt das Studio die Leuchte ganz in Ruhe.

@@ -71,13 +71,13 @@ const SHORTCUT_USES={light:['do','targets','except','level','kelvin','color'],sc
 const STARTABLE=['sleep','cleaning','guest']
 const PROPS={power:['Ein und Aus','On and off'],brightness:['Helligkeit','Brightness'],color:['Farbe','Colour'],effect:['Effekt','Effect']}
 const SCOPES=[['home','Ganzes Haus','Whole home'],['building','Gebäude','Buildings'],['floor','Etagen','Floors'],['area','Räume','Rooms'],['zone','Zonen','Zones'],['group','Lichtbereiche','Light areas'],['light','Einzelne Leuchten','Single lights']]
-const SECTIONS={priorities:['Prioritäten','Priorities'],release:['Rückkehr zur Automatik','Return to automation'],buildings:['Gebäude','Buildings'],groups:['Lichtbereiche','Light areas'],profiles:['Lichtprofile','Light profiles'],assignments:['Zuordnungen der Profile','Profile assignments'],adaptive:['Tempo der Anpassung','Adjustment speed'],lights:['Grenzwerte je Leuchte','Limits per light'],zones:['Erweiterte Regelung der Zonen','Advanced zone control'],scenes:['Szenen','Scenes'],palettes:['Farbpaletten','Colour palettes'],functions:['Sonderfunktionen','Special functions'],activities:['Raumaktivitäten','Room activities'],home:['Hausaktionen','Whole-home actions'],shortcuts:['Eigene Schnellzugriffe','Own quick actions'],quick:['Reihenfolge im Schnellzugriff','Order of the quick actions'],house:['Hauszustände','House states'],log:['Aufbewahrung','Retention'],health:['Diagnosewerte','Diagnosis values']}
+const SECTIONS={priorities:['Prioritäten','Priorities'],release:['Rückkehr zur Automatik','Return to automation'],buildings:['Gebäude','Buildings'],groups:['Lichtbereiche','Light areas'],profiles:['Lichtprofile','Light profiles'],assignments:['Zuordnungen der Profile','Profile assignments'],adaptive:['Tempo der Anpassung','Adjustment speed'],lights:['Grenzwerte je Leuchte','Limits per light'],zones:['Erweiterte Regelung der Zonen','Advanced zone control'],scenes:['Szenen','Scenes'],palettes:['Farbpaletten','Colour palettes'],functions:['Sonderfunktionen','Special functions'],activities:['Raumaktivitäten','Room activities'],home:['Hausaktionen','Whole-home actions'],shortcuts:['Eigene Schnellzugriffe','Own quick actions'],quick:['Reihenfolge im Schnellzugriff','Order of the quick actions'],house:['Hauszustände','House states'],modes:['Licht je Hausmodus','Light per house mode'],log:['Aufbewahrung','Retention'],health:['Diagnosewerte','Diagnosis values']}
 const PRESENT='binary_sensor|input_boolean|switch|person|device_tracker|media_player'
 const words=list=>Object.fromEntries(list.map(([k,...n])=>[k,n]))
 // Notes of the engine come in German. Everything unknown stays as it is.
 const NOTES={'Wartet auf die Aufwachzeit':'Waiting for the wake-up time','Dimmt hoch':'Dimming up','Volle Helligkeit':'Full brightness','Beendet':'Finished','Beendet, Licht bleibt an':'Finished, light stays on','Bereit':'Ready','Dimmt ab':'Dimming down','Wartet auf Bewegung':'Waiting for movement','Aktiv':'Active','Pause':'Paused','Draußen ist es hell':'It is bright outside','Licht im Raum war schon an':'The light was already on','Kein direkter Übergang aus dem vorherigen Raum':'No direct way from the previous room','Wartet auf Urlaub':'Waiting for vacation mode','Zeichnet auf, wartet auf Urlaub':'Recording, waiting for vacation mode','Beendet: jemand ist zu Hause':'Finished: somebody is home','Noch keine Aufzeichnung vorhanden':'No recording yet','Außerhalb der Nachtzeit':'Outside the night hours','Beendet, Normalbetrieb':'Finished, normal operation','Wartet auf Wiedergabe':'Waiting for playback','Auslöser wird geprüft':'Checking the trigger','Auslöser ist zurückgesetzt':'Trigger was reset','Beendet, Auslöser noch aktiv':'Finished, trigger still active','Wartet auf den Auslöser':'Waiting for the trigger','Ruhezeit, kein Signal':'Quiet hours, no signal','Kurz zuvor schon gemeldet':'Already shown a moment ago','Zuletzt gemeldet':'Shown recently','Signal läuft':'Signal running','Von Hand beendet':'Stopped by hand','Abgebrochen durch Bedienung':'Stopped because the light was used','Ausgelassen: niemand zu Hause':'Skipped: nobody home','Ausgelassen: Person nicht zu Hause':'Skipped: person not home','Fehler, siehe Protokoll von Home Assistant':'Error, see the Home Assistant log',
   'nach Ablauf der Zeit':'when the time is over','beim nächsten Betreten':'when the room is entered again','beim Verlassen des Raumes':'when the room is left','beim nächsten Profilwechsel':'at the next profile change','bei Sonnenaufgang':'at sunrise','bei Sonnenuntergang':'at sunset','nur von Hand':'only by hand','beim nächsten Einschalten':'when switched on again',
-  'Bedienung in Home Assistant':'Used in Home Assistant','andere Automation':'Another automation','Schalter, App oder Gerät':'Switch, app or device','Gestartet':'Started','Szene gestartet':'Scene started','Szene beendet':'Scene ended','Automatik wieder aktiv':'Automation active again','Raumaktivität gewählt':'Room activity chosen','Zurück zur Automatik':'Back to automation','Vorheriger Zustand':'Previous state','Raum inzwischen leer':'Room is empty by now','Lichtprofil':'Light profile','Von Hand eingestellt':'Set by hand','Von Hand geändert':'Changed by hand','Hausaktion':'Whole-home action','Befehl fehlgeschlagen':'Command failed','Angepasst':'Adjusted'}
+  'Bedienung in Home Assistant':'Used in Home Assistant','andere Automation':'Another automation','Schalter, App oder Gerät':'Switch, app or device','Gestartet':'Started','Szene gestartet':'Scene started','Szene beendet':'Scene ended','Automatik wieder aktiv':'Automation active again','Raumaktivität gewählt':'Room activity chosen','Zurück zur Automatik':'Back to automation','Vorheriger Zustand':'Previous state','Raum inzwischen leer':'Room is empty by now','Lichtprofil':'Light profile','Von Hand eingestellt':'Set by hand','Von Hand geändert':'Changed by hand','Hausaktion':'Whole-home action','Befehl fehlgeschlagen':'Command failed','Angepasst':'Adjusted','Hausmodus':'House mode','Hausmodus gewählt':'House mode chosen'}
 
 // Forms. A field is described once and used by editors, templates and settings alike.
 const num=(k,l,min,max,unit='',x={})=>({k,kind:'number',l,min,max,unit,...x})
@@ -122,6 +122,9 @@ const FUNCTIONS={
     fields:[{k:'triggers',kind:'rows',l:['Auslöser','Triggers'],add:['Auslöser hinzufügen','Add trigger'],min:1,blank:{entity:'',state:'on'},fields:[entity('entity',['Melder oder Alarmanlage','Detector or alarm system'],'binary_sensor|alarm_control_panel|input_boolean|switch|sensor',{required:true}),{k:'state',kind:'text',l:['Zustand bei Alarm','State during the alarm'],required:true}]},
       targets('targets',['Leuchten','Lights']),num('level',['Helligkeit','Brightness'],0,100,'%'),TONE,{k:'scene',kind:'scene',l:['Stattdessen eine Szene verwenden','Use a scene instead'],adv:true},num('minutes',['Endet spätestens nach','Ends at the latest after'],1,720,'min'),num('confirmSeconds',['Erst nach dieser Zeit auslösen','Start only after this time'],0,60,'s',adv),pick('reset',['Beenden','End'],[['source','wenn der Auslöser endet','when the trigger ends'],['manual','nur von Hand oder nach Ablauf','only by hand or when the time is over']],adv)]},
 }
+// House modes with their own light, and what they do without any choice of the household. 0 keeps the night brightness of the zone.
+const MODES=[['Filmabend','Movie night','television',15,2400],['Nacht','Night','weather-night',0,2200],['Gäste','Guests','account-group',75,3000],['Homeoffice','Home office','book-open-variant',90,4200],['Reinigung','Cleaning','broom',100,5000]]
+const MODE_BLANK={kind:'values',level:50,kelvin:0,color:'',lights:[],scene:'',now:false}
 const VALUES=[num('level',['Helligkeit (0 = aus)','Brightness (0 = off)'],0,100,'%'),TONE]
 const ITEM=[{k:'target',kind:'target',l:['Leuchte oder Bereich','Light or area'],required:true},...VALUES,{k:'effect',kind:'effect',l:['Effekt','Effect']},{k:'fade',kind:'maybe',l:['Eigene Überblendung','Own transition'],min:0,max:7200,unit:'s',adv:true},num('delay',['Startet später','Starts later'],0,3600,'s',adv)]
 const BLANK_ITEM={target:{type:'light',id:''},level:60,kelvin:2700,color:'',effect:'',fade:null,delay:0}
@@ -236,6 +239,9 @@ export class Studio{
   quickLine(line){
     return this.data?line('data-st="sub|9|quick"','lightning-bolt',this.t('Schnellzugriff','Quick actions'),this.t('Eigene Knöpfe für die Übersicht hinzufügen, bearbeiten und sortieren','Add, edit and sort your own buttons for the overview')):''
   }
+  modesLine(line){
+    return this.data?line('data-st="sub|9|modes"','home-lightbulb-outline',this.t('Hausmodi','House modes'),this.t('Welche Lampen, Szene, Lichtfarbe und Helligkeit bei Filmabend, Nacht oder Gästen gelten','Which lights, scene, light colour and brightness apply for movie night, night or guests')):''
+  }
   settingsLines(line){
     if(!this.data)return ''
     return line('data-st="sub|9|priorities"','hand-back-right-outline',this.t('Prioritäten und Rückkehr','Priorities and return'),this.t('Wer gewinnt, wenn sich Wünsche widersprechen, und wann die Automatik wieder übernimmt','Who wins if requests contradict each other, and when automation takes over again'))+
@@ -319,7 +325,7 @@ export class Studio{
         return group(`<div class="days">${rows.map(([k,de,en])=>`<label><input type="checkbox" value="${k}" ${v?.includes(k)?'checked':''}>${this.t(de,en)}</label>`).join('')}</div>`)
       }
       case 'entity':return wrap(`<label>${label}<select ${req} ${f.watch?'data-watch':''}><option value="">${this.t('Auswählen','Choose')}</option>${this.entityOptions(f.domains,v).map(([id,n])=>`<option value="${esc(id)}" ${id===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`)
-      case 'entities':return group(this.checklist(this.entityOptions(f.domains,v||[]),v||[]))
+      case 'entities':return group(this.checklist(f.rows||this.entityOptions(f.domains,v||[]),v||[]))
       case 'targets':return group(this.checklist(this.targetList(f.types).flatMap(([k,n,rows])=>rows.map(([id,label])=>[k+'|'+id,label,k==='home'?'':n])),(v||[]).map(t=>t.type+'|'+t.id)))
       case 'target':return wrap(`<label>${label}<select ${req} data-target><option value="">${this.t('Auswählen','Choose')}</option>${this.targetList(f.types).map(([k,n,rows])=>`<optgroup label="${esc(n)}">${rows.map(([id,label])=>`<option value="${esc(k+'|'+id)}" ${v&&v.type===k&&v.id===id&&(id||k==='home')?'selected':''}>${esc(label)}</option>`).join('')}</optgroup>`).join('')}</select></label>`)
       case 'area':return wrap(`<label>${label}<select ${req}><option value="">${esc(f.empty?this.w(f.empty):this.t('Auswählen','Choose'))}</option>${(this.targetList(['area'])[0]?.[2]||[]).map(([id,n])=>`<option value="${esc(id)}" ${id===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`)
@@ -1119,6 +1125,87 @@ export class Studio{
       <button data-st="editHouse">${this.t('Schalter und Bewohner zuordnen','Assign switches and residents')}</button></article>
       <article><h2>${this.t('Gebäude','Buildings')}</h2><p>${this.t('Fasse Etagen zu Gebäuden zusammen, wenn du mehrere hast.','Combine floors into buildings if you have several.')}</p>${this.c.buildings.map(b=>`<p>${esc(b.name)} · ${b.floors.map(f=>esc(this.p.h.floors?.[f]?.name||f)).join(', ')} <button data-st="building|${b.id}">${this.t('Bearbeiten','Edit')}</button></p>`).join('')}<button data-st="building|new">${this.t('Gebäude anlegen','Create building')}</button></article>`
   }
+  // House modes: what the automation does in each room while a mode is chosen
+  get modeHelpers(){return [...new Set(this.p.data.zones.map(z=>z.mode).filter(id=>/^(input_)?select\./.test(id||'')))]}
+  /** Rooms with lights. first are those where an automation or a trial follows a house mode. */
+  modeRooms(){
+    const zones=this.p.data.zones
+    return this.p.homeRooms().all.map(r=>{
+      const own=r.zones.map(i=>zones[i]).filter(z=>z.mode&&(z.auto||z.trial)),has=k=>own.some(z=>(z.rules||[]).some(x=>(x.action||'block')===k))
+      return {area:r.area,name:this.p.h.areas?.[r.area]?.name||r.area,room:r,follows:own.length>0,trial:own.length>0&&!own.some(z=>z.auto),fixed:has('level'),blocks:has('block'),
+        lights:[...new Set([...this.lightsOf({type:'area',id:r.area}),...own.flatMap(z=>z.lights)])]}
+    })
+  }
+  modeScenes(room){
+    const own=new Set(this.c.scenes.map(s=>s.id)),list=this.p.roomScenes(room.room).filter(s=>s.scene&&!own.has(s.scene)).map(s=>[s.scene,s.name])
+    return [...this.c.scenes.filter(s=>!s.area||s.area===room.area).map(s=>[s.id,s.name]),...list]
+  }
+  modeScene(id){return id.startsWith('scene.')?this.p.h.states[id]?this.name(id):esc(id)+this.t(' · fehlt',' · missing'):esc(this.c.scenes.find(s=>s.id===id)?.name||id)}
+  modeTone(x){return x.color?`<i class="dot" style="background:${esc(x.color)}"></i>${this.t('Farbe','Colour')}`:x.kelvin?`${this.t(...(x.kelvin<2600?['sehr warm','very warm']:x.kelvin<3500?['warm','warm']:x.kelvin<4600?['neutral','neutral']:['kühl','cool']))} (${x.kelvin} K)`:''}
+  modeText(mode,item,room){
+    if(!item){
+      const [,,,level,kelvin]=MODES.find(m=>m[0]===mode)
+      return (level?level+' %':this.t('Nachthelligkeit der Zone','Night brightness of the zone'))+' · '+this.modeTone({kelvin})
+    }
+    const now=item.now?' · '+this.t('sofort beim Wechsel','at once'):''
+    if(item.kind==='off')return this.t('Licht bleibt aus','Light stays off')+now
+    if(item.kind==='scene')return this.t('Szene: ','Scene: ')+this.modeScene(item.scene)+now
+    const some=item.lights.length?item.lights.length<3?item.lights.map(id=>this.name(id)).join(', '):this.t(`${item.lights.length} von ${room?.lights.length} Lampen`,`${item.lights.length} of ${room?.lights.length} lights`):''
+    return [some,item.level+' %',this.modeTone(item)].filter(Boolean).join(' · ')+now
+  }
+  modesPage(){
+    const helpers=this.modeHelpers,offered=new Set(helpers.flatMap(id=>this.p.h.states[id]?.attributes?.options||[])),active=new Set(helpers.map(id=>this.p.h.states[id]?.state))
+    const list=MODES.filter(m=>offered.has(m[0])||this.c.modes[m[0]])
+    if(!helpers.length||!list.length)return this.backBar()+`<article><h2>${this.t('Hausmodi','House modes')}</h2><p>${this.t('Noch keine Zone folgt einem Hausmodus. Du wählst ihn unter „Zone bearbeiten“ im Abschnitt „Captain Connect“.','No zone follows a house mode yet. Choose it under “Edit zone” in the section “Captain Connect”.')}</p><button data-tab="8">${this.t('Zonen öffnen','Open zones')}</button></article>`
+    const mode=(list.find(m=>m[0]===this.mode)||list.find(m=>active.has(m[0]))||list[0])[0],set=this.c.modes[mode]||{},rooms=this.modeRooms(),base=set['*']
+    const line=(area,name,glyph,text,hint='')=>`<button class="line" data-st="modeEdit|${mode}|${esc(area)}">${this.icon(glyph)}<span><strong>${name}</strong><small>${text}</small>${hint?`<small>${hint}</small>`:''}</span>${this.icon('chevron-right')}</button>`
+    const row=r=>{
+      const item=set[r.area]
+      const hint=item&&!r.follows&&!item.now?this.t('Wirkt hier erst mit „Sofort einstellen“, weil keine Automatik dem Hausmodus folgt.','Only works here with “Set at once”, because no automation follows the house mode.'):
+        !item&&r.fixed?this.t('Feste Helligkeit aus deinen Regeln geht hier vor.','A fixed brightness from your rules comes first here.'):r.trial&&!item?.now?this.t('Die Automatik läuft hier noch im Probelauf und schaltet nicht.','The automation is still in trial here and does not switch.'):''
+      return line(r.area,esc(r.name),item?item.kind==='off'?'lightbulb-off-outline':item.kind==='scene'?'palette-outline':'lightbulb-on-outline':'lightbulb-group-outline',item?this.modeText(mode,item,r):r.follows?this.t('Wie alle Räume','Same as all rooms'):this.t('Bleibt unverändert','Stays unchanged'),hint)
+    }
+    const main=rooms.filter(r=>r.follows||set[r.area]),rest=rooms.filter(r=>!main.includes(r))
+    return this.backBar()+`<article class="settingsList modeList"><h2>${this.t('Hausmodi','House modes')}</h2>
+      <p>${this.t('Wähle einen Modus und lege fest, wie das Licht dann angeht. Es geht wie gewohnt an, sobald jemand den Raum betritt.','Choose a mode and decide how the light then turns on. It turns on as usual when somebody enters the room.')}</p>
+      <div class="chips" role="group" aria-label="${this.t('Hausmodus','House mode')}">${list.map(([k,en,glyph])=>`<button class="pill" data-st="mode|${k}" aria-pressed="${k===mode}">${this.icon(glyph)}${this.t(k,en)}${active.has(k)?` · ${this.t('aktiv','active')}`:''}</button>`).join('')}</div>
+      ${line('*',this.t('Alle Räume','All rooms'),'home-lightbulb-outline',this.modeText(mode,base)+(base?'':' · '+this.t('Standard','default')))}
+      ${main.map(row).join('')}
+      ${rest.length?`<details data-keep="modeRest"><summary>${this.t('Räume ohne Automatik','Rooms without automation')} (${rest.length})</summary>${rest.map(row).join('')}</details>`:''}</article>
+      <article class="settingsList"><h2>${this.t('Die anderen Modi','The other modes')}</h2>
+        <p><b>Normal</b> · ${this.t('Es gelten die Werte jeder Zone.','The values of each zone apply.')}<br><b>${this.t('Abwesend und Urlaub','Away and vacation')}</b> · ${this.t('Die Automatik schaltet das Licht aus und nicht wieder ein.','The automation turns the light off and not on again.')}<br><b>${this.t('Manuell','Manual')}</b> · ${this.t('Die Automatik pausiert, du schaltest selbst.','The automation pauses, you switch by yourself.')}</p>
+        <button class="line" data-tab="2">${this.icon('link-variant')}<span><strong>${this.t('Hausmodus umschalten','Switch the house mode')}</strong><small>${this.t('Und festlegen, welcher Modus von 3D Captain welchem entspricht','And decide which mode of 3D Captain matches which one')}</small></span>${this.icon('chevron-right')}</button></article>`
+  }
+  editMode(mode,area){
+    const known=MODES.find(m=>m[0]===mode),set=this.c.modes[mode]||{},all=area==='*',room=all?null:this.modeRooms().find(r=>r.area===area),old=set[area],base=set['*'],title=this.t(mode,known[1])
+    if(!all&&!room)return
+    const like=all?this.t('Standard','Default'):room.follows?this.t('Wie alle Räume','Same as all rooms'):this.t('Unverändert lassen','Leave unchanged'),label=id=>this.p.data.lightProfiles?.[id]?.alias||this.p.h.states[id]?.attributes?.friendly_name||id
+    const start=base?.kind==='values'?base:{level:known[3]||10,kelvin:known[4]},value={...MODE_BLANK,level:start.level,kelvin:start.kelvin,color:start.color||'',now:!all&&!room.follows,...clone(old||{}),kind:old?.kind||'like'}
+    const scenes=all?[]:this.modeScenes(room)
+    if(old?.scene&&!scenes.some(s=>s[0]===old.scene))scenes.unshift([old.scene,this.p.h.states[old.scene]?label(old.scene):old.scene+this.t(' · fehlt',' · missing')])
+    if(!all&&!value.lights.length)value.lights=[...room.lights]
+    const values={kind:['values']},own={kind:['values','scene','off']}
+    const list=[pick('kind',['Licht in diesem Modus','Light in this mode'],[['like',like],['values','Eigene Helligkeit und Lichtfarbe','Own brightness and light colour'],...(scenes.length?[['scene','Szene starten','Start a scene']]:[]),['off','Licht bleibt aus','Light stays off']]),
+      num('level',['Helligkeit','Brightness'],1,100,'%',{when:values}),{...TONE,when:values},
+      ...(all?[]:[...(room.lights.length>1?[entities('lights',['Diese Lampen. Alle anderen im Raum bleiben aus.','These lights. All others in the room stay off.'],'light',{required:true,when:values,rows:room.lights.map(id=>[id,label(id)])})]:[]),
+        pick('scene',['Szene','Scene'],[['','Auswählen','Choose'],...scenes],{required:true,when:{kind:['scene']}}),
+        flag('now',['Sofort einstellen, sobald der Modus gewählt wird und jemand im Raum ist','Set at once when the mode is chosen and somebody is in the room'],{when:own})])]
+    const intro=all?this.t('Gilt in jedem Raum, für den du nichts Eigenes festlegst. Feste Helligkeiten aus deinen Regeln gehen vor.','Applies in every room without its own choice. Fixed brightnesses from your rules come first.'):
+      !room.follows?this.t('Hier folgt keine Automatik dem Hausmodus. Deshalb wirkt die Auswahl nur mit „Sofort einstellen“.','No automation follows the house mode here. So the choice only works with “Set at once”.'):
+      room.blocks?this.t('Eine Regel in diesem Raum kann verhindern, dass das Licht bei Bewegung angeht. „Sofort einstellen“ wirkt trotzdem.','A rule in this room can keep the light from turning on with movement. “Set at once” works anyway.'):''
+    this.form({title:(all?this.t('Alle Räume','All rooms'):room.name)+' · '+title,intro,value,list,save:v=>{
+      const modes=clone(this.c.modes),rooms={...modes[mode]}
+      if(v.kind==='like')delete rooms[area]
+      else{
+        const lights=v.kind==='values'&&!all&&v.lights.length<room.lights.length?v.lights:[]
+        rooms[area]={...MODE_BLANK,...(v.kind==='values'?{level:v.level,kelvin:v.kelvin,color:v.color}:{}),kind:v.kind,lights,scene:v.kind==='scene'?v.scene:'',now:!all&&v.now}
+      }
+      if(Object.keys(rooms).length)modes[mode]=rooms
+      else delete modes[mode]
+      return this.save({modes})
+    }})
+  }
+
   limitsPage(){
     const l=this.c.lights,h=this.c.health
     return this.backBar()+`<article><h2>${this.t('Grenzwerte je Leuchte','Limits per light')}</h2><p>${this.t('Hilfreich, wenn eine Leuchte unter einer Helligkeit flackert oder nie voll leuchten soll.','Helpful if a light flickers below a brightness or should never be at full power.')}</p>${Object.entries(l).map(([id,x])=>`<p>${this.name(id)} · ${x.min}–${x.max} %${x.warm||x.cool?` · ${x.warm||'–'}–${x.cool||'–'} K`:''} <button data-st="limit|${id}">${this.t('Bearbeiten','Edit')}</button></p>`).join('')}<button data-st="limit|new">${this.t('Leuchte hinzufügen','Add light')}</button></article>
@@ -1244,6 +1331,8 @@ export class Studio{
         this.form({title:old?.name||this.t('Gebäude anlegen','Create building'),value:{name:'',...clone(old||{}),floors:(old?.floors||[]).map(id=>({type:'floor',id}))},list:[{k:'name',kind:'text',l:['Name','Name'],required:true},targets('floors',['Etagen','Floors'],{types:['floor'],required:true})],
           save:v=>this.put('buildings',{...v,id:v.id||this.newId('buildings',v.name),floors:v.floors.map(f=>f.id)}),remove:old?()=>this.drop('buildings',old.id):null});break
       }
+      case 'mode':this.mode=a;p.draw();break
+      case 'modeEdit':this.editMode(a,b);break
       case 'limit':{
         const known=a!=='new',value=known?{light:a,...this.c.lights[a]}:{light:'',min:1,max:100,warm:0,cool:0}
         this.form({title:this.t('Grenzwerte','Limits'),value,list:[entity('light',['Leuchte','Light'],'light',{required:true}),num('min',['Mindestens','At least'],1,100,'%'),num('max',['Höchstens','At most'],1,100,'%'),num('warm',['Wärmste Lichtfarbe (0 = Gerätewert)','Warmest light colour (0 = device value)'],0,10000,'K',adv),num('cool',['Kälteste Lichtfarbe (0 = Gerätewert)','Coolest light colour (0 = device value)'],0,10000,'K',adv)],
@@ -1321,4 +1410,5 @@ const CSS=`.studioBar{margin:0 0 14px}.studioCard{display:flex;flex-direction:co
 .curve polyline{fill:none;stroke-width:2.5}.curve .level{stroke:var(--accent)}.curve .kelvin{stroke:var(--green)}.curve circle{fill:var(--bg);stroke-width:3;cursor:grab}.curve circle.chosen{fill:currentColor}.curve circle.level{color:var(--accent)}.curve circle.kelvin{color:var(--green)}.curve circle:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 .finding strong{display:flex;align-items:center;gap:8px}.finding p{margin:4px 0}.finding.error strong :is(.ic,ha-icon){color:var(--red,#e5484d)}.finding.warning strong :is(.ic,ha-icon){color:var(--accent)}
 .tableWrap{overflow-x:auto}.tableWrap table{width:100%;color:var(--text);border-collapse:collapse;font-size:13px}.tableWrap :is(th,td){padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.tableWrap :is(th,td):first-child{text-align:left;white-space:normal;min-width:130px}.tableWrap th{color:var(--dim);font-weight:500}
+.modeList .chips{margin:4px 0 10px}.modeList .pill{align-items:center;gap:7px;min-height:44px}.modeList .line small+small{margin-top:2px;opacity:.8}
 @media(max-width:600px){.curve text{font-size:19px}.curve circle{r:13px}.formEnd button{flex:1 1 auto}}`

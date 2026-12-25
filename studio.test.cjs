@@ -68,7 +68,7 @@ const shots=process.env.STUDIO_SHOTS
     await page.evaluate(()=>panel.load())
 
     // Every page in both languages, both looks and on small and large screens
-    const pages=[[10,'scenes'],[10,'profiles'],[10,'groups'],[10,'palettes'],[7,'functions'],[7,'activities'],[7,'home'],[7,'library'],[5,'health'],[5,'simulator'],[4,'log'],[3,'lamps'],[3,'advice'],[9,'quick'],[9,'priorities'],[9,'house'],[9,'limits'],[9,'backup']]
+    const pages=[[10,'scenes'],[10,'profiles'],[10,'groups'],[10,'palettes'],[7,'functions'],[7,'activities'],[7,'home'],[7,'library'],[5,'health'],[5,'simulator'],[4,'log'],[3,'lamps'],[3,'advice'],[9,'quick'],[9,'priorities'],[9,'house'],[9,'modes'],[9,'limits'],[9,'backup']]
     const seen={}
     const sound=async where=>{
       const found=await page.evaluate(()=>{
@@ -101,6 +101,46 @@ const shots=process.env.STUDIO_SHOTS
     assert.equal(await page.evaluate(()=>panel.root.innerHTML.includes('<Sofa>')),false,'names are escaped')
     await page.setViewportSize({width:1280,height:900})
     await page.evaluate(()=>{panel.language='de';panel.draw()})
+
+    // House modes: own values, a scene or no light per room
+    await go(9);await click('.settingsList [data-st="sub|9|modes"]')
+    const modeRow=a=>loc(`[data-st$="|${a}"][data-st^=modeEdit]`),modes=()=>page.evaluate(()=>panel.studio.c.modes),saveForm=async()=>{const n=await page.evaluate(()=>window.sent.length);await click('.studioForm [type=submit]');await page.waitForFunction(n=>window.sent.length>n&&!panel.root.querySelector('.studioForm'),n)}
+    assert.equal(await page.locator('.modeList .pill').count(),5)
+    assert.match(await modeRow('*').innerText(),/Alle Räume\s+15 % · sehr warm \(2400 K\) · Standard/)
+    assert.match(await modeRow('living').innerText(),/Wohnzimmer\s+Stehlampe <Sofa>, Lichtband · 15 % · Farbe/)
+    assert.match(await modeRow('hall').innerText(),/Licht bleibt aus[\s\S]*Probelauf/)
+    await modeRow('living').click()
+    assert.deepEqual(await page.evaluate(()=>[...panel.root.querySelectorAll('.studioForm .field:not([hidden])')].map(e=>e.dataset.f)),['kind','level','tone','lights','now'])
+    await sound('mode form');await shot('form-mode')
+    await loc('[data-f=kind] select').selectOption('scene')
+    assert.deepEqual(await page.evaluate(()=>[...panel.root.querySelectorAll('.studioForm .field:not([hidden])')].map(e=>e.dataset.f)),['kind','scene','now'])
+    await click('.studioForm [type=submit]')
+    assert.match(await loc('.studioForm [role=alert]').innerText(),/Szene/)
+    await loc('[data-f=scene] select').selectOption('scene.cinema');await loc('[data-f=now] input').check();await saveForm()
+    assert.deepEqual((await modes()).Filmabend.living,{kind:'scene',level:50,kelvin:0,color:'',lights:[],scene:'scene.cinema',now:true})
+    assert.match(await modeRow('living').innerText(),/Szene: Kino · sofort beim Wechsel/)
+    await modeRow('living').click();await loc('[data-f=kind] select').selectOption('values')
+    assert.equal(await page.locator('[data-f=lights] :checked').count(),3,'all lamps of the room are chosen at first')
+    await loc('[data-f=level] input').fill('25');await loc('[data-f=now] input').uncheck();await saveForm()
+    assert.deepEqual((await modes()).Filmabend.living.lights,[],'all lamps are kept as all, so that new ones join in')
+    await modeRow('hall').click();await loc('[data-f=kind] select').selectOption('like');await saveForm()
+    assert.equal('hall' in (await modes()).Filmabend,false)
+    await click('.modeList details summary');await modeRow('bath').click()
+    assert.match(await loc('.studioForm').innerText(),/keine Automatik/)
+    assert.equal(await loc('[data-f=now] input').isChecked(),true)
+    await loc('[data-f=kind] select').selectOption('off');await saveForm()
+    assert.equal((await modes()).Filmabend.bath.now,true)
+    await click('[data-st="mode|Gäste"]')
+    assert.match(await modeRow('*').innerText(),/60 % · warm \(2700 K\)$/m)
+    await modeRow('*').click()
+    assert.equal(await page.locator('.studioForm [data-f=now],.studioForm [data-f=lights]').count(),0)
+    await loc('[data-f=kind] select').selectOption('like');await saveForm()
+    assert.equal('Gäste' in (await modes()),false)
+    await go(9);await click('.settingsList [data-tab="2"]');await click('.connectHouse [data-st="open|9|modes"]')
+    assert.match(await text(),/Hausmodi/)
+    // Without a zone that follows a house mode the page says how to get there.
+    await page.evaluate(()=>{base.zones=base.zones.map(z=>({...z,mode:''}));return panel.load()})
+    assert.match(await text(),/Noch keine Zone folgt einem Hausmodus/)
 
     // A new scene from the current light, with own values for one lamp
     await go(10,'scenes')

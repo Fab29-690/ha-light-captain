@@ -1,3 +1,10 @@
+# 1.7.0 · Licht je Hausmodus
+
+- **Neu:** Unter Einstellungen → Hausmodi legst du für Filmabend, Nacht, Gäste, Homeoffice und Reinigung fest, wie das Licht angeht. Für jeden Raum wählst du Helligkeit und Lichtfarbe, einzelne Lampen, eine Szene aus Light Captain oder Home Assistant, oder dass es dunkel bleibt. „Alle Räume“ gilt überall, wo du nichts Eigenes festlegst.
+- **Neu:** „Sofort einstellen“ ändert einen Raum gleich beim Wechsel des Modus, wenn dort jemand ist. Ohne diese Auswahl geht das Licht wie bisher erst an, wenn jemand hereinkommt.
+- Ohne eigene Auswahl bleibt alles wie bisher, zum Beispiel 15 % und 2400 K bei Filmabend.
+- **Captain Connect:** keine neuen oder geänderten Felder. Der Hausmodus und sein Abgleich mit 3D Captain bleiben gleich. Solange eine Szene aus Home Assistant einen Raum stellt, nennt Light Captain keinen Zielwert für die Helligkeit, weil Home Assistant ihn nicht verrät. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.6.0 · Aufgeräumt
 
 - **Geändert:** Das Menü hat nur noch drei Einträge: Übersicht, Verlauf und Einstellungen. Zonen, Automationen, Szenen & Profile, Alle Leuchten und Raumkarte stehen jetzt unter Einstellungen, geordnet nach Automatik, Übersicht, Auswertung und Feineinstellung. Von jeder Seite führt ein Knopf zurück.
