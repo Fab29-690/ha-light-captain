@@ -11,7 +11,8 @@ const SETTINGS='form,[data-edit],[data-home],[data-photo],[data-room-edit],[data
   page.setDefaultTimeout(4000)
   const errors=[],file='custom_components/light_captain/'
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('dialog',d=>d.accept())
+  const asked=[]
+  page.on('dialog',d=>{asked.push(d.message());return d.accept()})
   await page.route('**/*',r=>{
     const url=new URL(r.request().url()),name=url.pathname.split('/').pop()
     if(url.pathname.startsWith('/light_captain/rooms/'))return r.fulfill({contentType:'image/webp',body:fs.readFileSync(file+'rooms/'+name)})
@@ -85,6 +86,7 @@ const SETTINGS='form,[data-edit],[data-home],[data-photo],[data-room-edit],[data
   assert.deepEqual(await page.locator('.w-actions .quick button').allInnerTexts(),['Flurlicht','Fernseher','Angezeigte Räume an','Couch','Alles ausschalten','Filmstart'])
   await page.locator('.w-actions').getByRole('button',{name:'Couch'}).click()
   assert.deepEqual(await calls(),[{type:'light_captain/household_run',action:'shortcut',key:'couch'}])
+  assert.deepEqual(asked,[],'quick actions do not ask')
 
   // Room with single lamps, scenes and the automation
   await page.getByRole('button',{name:'Raum öffnen · Wohnzimmer'}).click()

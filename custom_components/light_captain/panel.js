@@ -4690,7 +4690,8 @@ class LightCaptain extends HTMLElement {
           await this.load()
         }
         if(d.preset){this.scrollTop=0;this.preset(...d.preset.split(',').map(Number))}
-        if(d.mode&&confirm(this.say('Hausmodus '+d.mode+' für alle verbundenen Zonen und Geräte aktivieren?'))){
+        // Quick actions switch at once. The same mode on the Captain Connect page asks first.
+        if(d.mode&&(e.target.closest('.quick')||confirm(this.say('Hausmodus '+d.mode+' für alle verbundenen Zonen und Geräte aktivieren?')))){
           await this.h.callService(d.source.split('.')[0],'select_option',{entity_id:d.source,option:d.mode})
         }
         if(d.profile!==undefined){

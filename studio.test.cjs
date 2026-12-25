@@ -260,8 +260,10 @@ const shots=process.env.STUDIO_SHOTS
     assert.match(await text(),/Schnellzugriff“ noch nicht/)
     await page.evaluate(()=>{base.overview={widgets:['rooms','actions','favorites']}})
     await click('nav [data-tab="0"]');await page.evaluate(()=>panel.load())
+    const prompts=dialogs.length
     await click('.quick [data-st="home|leave"]')
     await page.waitForFunction(()=>window.sent.at(-1).action==='home')
+    assert.equal(dialogs.length,prompts,'a whole-home action in the quick actions does not ask')
 
     // Own quick actions: edit from the overview, add one per effect, sort, hide, replace a built-in one, delete
     const labels=()=>page.evaluate(()=>[...panel.root.querySelectorAll('.quick button')].map(b=>b.textContent.trim()))

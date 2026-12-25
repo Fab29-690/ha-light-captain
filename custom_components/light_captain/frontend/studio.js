@@ -1210,7 +1210,7 @@ export class Studio{
       case 'act':await run('activity',b,{area:a});break
       case 'home':{
         const row=HOME.find(h=>h[0]===a)
-        if(!confirm(this.t(row[1],row[2])+'?'))return
+        if(!node.closest('.quick')&&!confirm(this.t(row[1],row[2])+'?'))return
         await run('home',a);break
       }
       case 'homeEdit':this.editHome(a);break
