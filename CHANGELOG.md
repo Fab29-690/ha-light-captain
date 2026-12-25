@@ -1,3 +1,10 @@
+# 1.5.0 · Kürzeres Menü, Schnellzugriff ohne Rückfrage
+
+- **Geändert:** Analyse und Diagnose stehen nicht mehr im Hauptmenü, sondern unter Einstellungen. Oben auf beiden Seiten führt ein Knopf zurück zu den Einstellungen. Ein Tipp auf die Leistung oder den Verbrauch in der Übersicht öffnet die Analyse weiterhin direkt.
+- Benutzer ohne Admin-Rechte haben keine Einstellungen. Hast du ihnen die Analyse freigegeben, bleibt sie bei ihnen im Menü.
+- **Geändert:** Alle Knöpfe im Schnellzugriff schalten sofort, jetzt auch Hausmodus und Hausaktionen wie „Haus verlassen“. Auf den Einstellungsseiten fragen sie weiterhin nach.
+- **Captain Connect:** keine neuen oder geänderten Felder. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.4.0 · Regeln in ganzen Sätzen
 
 - **Neu:** Unter Automationen steht je Zone, was das Licht schaltet: die Grundregel der Zone und deine eigenen Regeln mit „Wenn“, „Und wenn“, „Außer wenn“ und „Dann“. Neben jeder Bedingung steht, wie es gerade ist. „Wirkt gerade“ markiert die Regel, die im Moment entscheidet.
