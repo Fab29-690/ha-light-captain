@@ -4299,7 +4299,7 @@ class LightCaptain extends HTMLElement {
     #rules .addAttr{grid-column:1/-1;justify-self:start;min-height:0;padding:0;border:none;background:none;color:var(--dim);font-size:12px;text-decoration:underline}
     #rules .reading{grid-column:1/-1;overflow-wrap:anywhere}#rules .reading:empty{display:none}
     #rules [hidden]{display:none!important}#rules .logicGroup{padding:10px;border:1px solid var(--line);border-left:2px solid var(--brand);border-radius:10px;margin-top:10px;container:logic / inline-size}
-    @container rules (max-width:630px){#rules .condition,#rules .condition:has([hidden]),#rules .condition:has(.entity[hidden]):has(.attr[hidden]){grid-template-columns:104px minmax(0,1fr) 40px}#rules .condition :is(.entity,.attr){grid-column:1/-1}}
+    @container rules (max-width:630px){#rules .condition,#rules .condition:has(.attr[hidden]),#rules .condition:has(.entity[hidden]),#rules .condition:has(.entity[hidden]):has(.attr[hidden]){grid-template-columns:104px minmax(0,1fr) 40px}#rules .condition :is(.entity,.attr){grid-column:1/-1}}
     @container logic (max-width:545px){#rules .condition,#rules .condition:has(.attr[hidden]){grid-template-columns:104px minmax(0,1fr) 40px}#rules .condition :is(.entity,.attr){grid-column:1/-1}}
     @container rules (max-width:420px){#rules .flowRule{padding:9px}#rules .flowStep{padding-left:0}#rules .flowStep:before{display:none}#rules .flowStep h3{margin-left:0}#rules .logicGroup{padding:7px 3px 7px 6px}#rules .days label{padding:7px}#rules :is(button,input,select):not([type=checkbox]){min-height:40px;padding-inline:6px}}
     @container(max-width:980px){.builderBody{grid-template-columns:minmax(0,1fr)}.testBench{position:static;max-height:none}}
