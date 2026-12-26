@@ -1,3 +1,10 @@
+# 1.8.0 · Urlaub mit Rückkehr
+
+- **Neu:** Der Hausmodus auf der Übersicht zeigt, wann du aus dem Urlaub zurückkommst. Administratoren und Benutzer, die den Hausmodus wählen dürfen, tragen Tag und Uhrzeit dort ein oder ändern sie. Gespeichert wird in 3D Captain, es gilt für das ganze Haus.
+- Zur Rückkehr steht das Haus von selbst wieder auf „Anwesend“. Folgt Light Captain dem Hausmodus, endet damit auch hier der Urlaub.
+- Die Anzeige braucht 3D Captain ab 1.40.0.
+- **Captain Connect:** neues Feld `until` im Hausmodus. 3D Captain ab 1.40.0 sendet es. Shutter Captain und Heating Captain ohne dieses Feld überlesen es und arbeiten weiter wie bisher.
+
 # 1.7.2 · Eigenes Licht nach einem Neustart
 
 - **Behoben:** Startete Home Assistant neu, während die Automatik ein Licht eingeschaltet hatte, galt es danach als von Hand eingeschaltet und blieb an. Light Captain erkennt sein eigenes Licht jetzt wieder und schaltet es wie gewohnt aus, wenn niemand mehr da ist.

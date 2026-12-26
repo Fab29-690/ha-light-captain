@@ -104,4 +104,6 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | handover.test.cjs | Suche, Auswahl, Fehler und Rückweg im Panel, Deutsch und Englisch, 320 bis 1280 Pixel, hell und dunkel |
 | captain-connect-check/joint/test_light.py | Entitäten, Rechte und Zusammenspiel mit Shutter Captain im echten Home-Assistant-Testkern |
 
+Stand 26.12.2026 (1.8.0): Alle 32 Python- und 17 Browser-Testreihen bestanden lokal. Zusammengeführt aus 1.7.2 und „Urlaub mit Rückkehr“. Gemeinsamer Verbundtest im Home-Assistant-Testkern 2026.2 mit 3D Captain 1.40.0 und den Arbeitsständen Shutter Captain 4.13.0 und Heating Captain 1.11.0: 113 von 114 bestanden, offen ist weiter nur `test_switch_off_is_made_up_for` (siehe 1.7.2). Mit Shutter Captain 4.10.2 zeigt 1.8.0 keine Fehler, die 1.7.2 dort nicht auch hat.
+
 Stand 25.12.2026 (1.7.2): Alle Python-Tests liefen mit echtem Voluptuous. Der gemeinsame Verbundtest lief im Home-Assistant-Testkern 2026.2 mit 3D Captain 1.39.1, Shutter Captain 4.11.0 und dem Arbeitsstand Heating Captain 1.10.0, dazu Neuladen, Herunterfahren und Entfernen mit dem echten Speicher von Home Assistant. Dort schlägt `test_switch_off_is_made_up_for` fehl, seit 1.6.0 unverändert: Eine zurückgekehrte Leuchte bekommt den Ausschaltbefehl doppelt. Nicht ausgeführt wurden Prüfungen mit echten Leuchten.

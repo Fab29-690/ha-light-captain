@@ -1,4 +1,4 @@
-# Light Captain 1.7.2
+# Light Captain 1.8.0
 
 Light Captain steuert die Leuchten in Home Assistant nach Anwesenheit, Tageslicht und Uhrzeit. Alles richtest du in einem eigenen Panel in der Seitenleiste ein.
 
