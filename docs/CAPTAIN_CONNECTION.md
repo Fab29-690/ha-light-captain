@@ -19,6 +19,8 @@ Captain Connection ist das vorhandene Captain Connect. Es gibt kein zweites Verb
 
 Version 1.8.0 ändert keine Felder, Einheiten, Statuswerte oder Methoden. Die gemeinsamen Dateien `captain_contract.py`, `captain_exchange.py` und `frontend/captain-deviations.js` entsprechen dem Stand mit Hausmodus aus 1.7.1, der in allen vier Plugins gleich ist.
 
+Der Schalter für die Bewegungsautomatik je Raum (Stand 26.12.2026) nutzt nur vorhandene Felder. Partner erfahren daraus „Automatik aus“ in `light_captain/studio_scenes`. Die Namen der Helfer gibt Light Captain nicht weiter.
+
 Version 1.9.0 ergänzt in 3.1 die Felder `room.activity`, `shutter.next_open`, `shutter.next_close` und `building.sleep` sowie im Block `house` die Angaben `modes` und `follows`. Alle vier Plugins haben dieselben gemeinsamen Dateien. Ältere Fassungen melden die neuen Felder als unbekannt und lesen alle übrigen Werte weiter.
 
 Light Captain 1.7.0 ändert keine Felder. Welches Licht zu einem Hausmodus gehört, bleibt in Light Captain. Solange eine Szene aus Home Assistant einen Raum stellt, fehlt `lighting.target`, weil der Zielwert unbekannt ist. `lighting.state`, `lighting.brightness` und `house` melden weiter den echten Zustand.

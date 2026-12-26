@@ -58,6 +58,10 @@ Jede Funktion hat drei Stellungen. **Aus** tut nichts. **Probelauf** rechnet mit
 
 Das Alarmlicht ist eine Komfortfunktion. Es ersetzt keine zertifizierte Alarmanlage, Notbeleuchtung oder Brandmeldeanlage.
 
+## Bewegungsautomatik in einem Raum ausschalten
+
+Auf der Raumkachel der Übersicht steht der Schalter „Automatik“. Aus heißt: Das Licht reagiert dort nicht mehr auf Bewegung und du bedienst es von Hand, bis du wieder einschaltest. Brennendes Licht bleibt an. „2 von 3“ bedeutet, dass zwei von drei Zonen des Raumes laufen. Einzelne Zonen schaltest du auf der Raumseite unter „Automatik in diesem Raum“. Ein Raum im Probelauf bekommt den Schalter, sobald du ihn dort scharf stellst.
+
 ## Wenn du das Licht von Hand bedienst
 
 Die Automatik tritt zurück und fasst genau das nicht an, was du geändert hast. Wann sie zurückkehrt, stellst du unter Einstellungen → Prioritäten und Rückkehr ein, für eine Zone auch dort. „Automatik jetzt fortsetzen“ im Raum beendet die Pause sofort.

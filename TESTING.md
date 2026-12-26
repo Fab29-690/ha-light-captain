@@ -96,6 +96,9 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | test_house_light.py | Licht je Hausmodus: eingebaute Werte, eigene Werte und Lampen, Vorrang gegenüber Regeln, Szenen aus Light Captain und Home Assistant, sofortiges Einstellen, Räume ohne Automatik, Sichern und Wiederherstellen |
 | test_studio.py, last_changed | „Zuletzt geändert durch“ nach Zonenautomatik, später Meldung der Leuchte, Bedienung, anderer Automation und Ausfall |
 | test_unreachable.py | Leuchte während des Betriebs oder beim Ausschalten nicht erreichbar, Rückkehr mit leerem und belegtem Raum, Handbedienung, Sperren, mehrere Leuchten |
+| test_room_switch.py | Schalter je Raum: aus und ein, einzeln pausierte Zonen, Helfer und deren Freigabe, Probelauf, Neustart, geänderte Leuchten und Namen, Weggehen, Angaben für Captain Connect |
+| motion.test.cjs | Schalter auf Kachel und Raumseite mit Maus, Tastatur und Finger, Hinweis auf den Helfer, Fehlermeldung, „Scharf stellen“, alle Kachelgrößen bei 320 bis 1440 Pixel, hell und dunkel, Englisch. MOTION_SHOTS nennt einen Ordner für Bildschirmfotos |
+| test_leaving.py | Ausschalten durch eine Automation, wenn alle gegangen sind: Rückkehr, Sensor an der Tür, hängender Sensor, frühere Pause, Pause nach einer Schutzmeldung, eigene Rückkehrregel, Bedienung aus der Ferne, Probelauf und fehlendes zone.home |
 | test_restart.py | Neustart mit eigenem, fremdem und verändertem Licht, Absturz ohne Speichern, späte und fehlende Leuchten, Bedienung während des Starts, lange Pause, beschädigte Datei, Konstantlicht, Regeln, Hausmodus, Szenen, Orientierungslicht und Zahl der Schreibvorgänge |
 | test_watch.py | Schaltungen heute, letzte Schaltung, dauerhaft sperrende Regel, „Ist Absicht“ und Rückweg, Probelauf ohne Aussage |
 | slim.test.cjs | Menü mit drei Einträgen, Rückweg aus jeder Seite, Hinweis zur sperrenden Regel mit seinen drei Knöpfen, Verlauf in Sätzen, ausgeblendete Zonen, fünf Ansichten in Hell und Dunkel. SLIM_SHOTS nennt einen Ordner für Bildschirmfotos |
@@ -103,6 +106,8 @@ Auf dem Entwicklungsrechner fehlt Python. Die Python-Tests liefen deshalb in Pyo
 | english.test.cjs | Alle Seiten, Formulare, Dialoge, Rückfragen und Fehlermeldungen des Panels auf Deutsch und Englisch, kein Text bleibt unübersetzt |
 | handover.test.cjs | Suche, Auswahl, Fehler und Rückweg im Panel, Deutsch und Englisch, 320 bis 1280 Pixel, hell und dunkel |
 | captain-connect-check/joint/test_light.py | Entitäten, Rechte und Zusammenspiel mit Shutter Captain im echten Home-Assistant-Testkern |
+
+Stand 26.12.2026 (1.9.0): Alle 34 Python- und 18 Browser-Testreihen bestanden lokal. Gemeinsamer Verbundtest im Home-Assistant-Testkern 2026.2 mit 3D Captain 1.40.0, Shutter Captain 4.13.0 und dem Arbeitsstand Heating Captain 1.11.0: 86 von 92 bestanden. Dieselben 6 schlagen auch mit 1.8.0 fehl, fünf davon erwarten Antworten älterer Versionen, dazu `test_switch_off_is_made_up_for`. Der Befehl `room_automation` lief dort über die echte WebSocket-Schnittstelle, mit Helfer, Neuladen und fehlenden Rechten. Nicht ausgeführt wurden Prüfungen mit echten Leuchten.
 
 Stand 26.12.2026 (1.8.0): Alle 32 Python- und 17 Browser-Testreihen bestanden lokal. Zusammengeführt aus 1.7.2 und „Urlaub mit Rückkehr“. Gemeinsamer Verbundtest im Home-Assistant-Testkern 2026.2 mit 3D Captain 1.40.0 und den Arbeitsständen Shutter Captain 4.13.0 und Heating Captain 1.11.0: 113 von 114 bestanden, offen ist weiter nur `test_switch_off_is_made_up_for` (siehe 1.7.2). Mit Shutter Captain 4.10.2 zeigt 1.8.0 keine Fehler, die 1.7.2 dort nicht auch hat.
 

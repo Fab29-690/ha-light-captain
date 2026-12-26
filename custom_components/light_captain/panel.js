@@ -65,7 +65,7 @@ const english={
   'Hausmodus übertragen? Der Urlaubsschalter wird im Urlaub aktiviert und sonst deaktiviert. Zugeordnete Heizprofile werden angewendet.':'Transfer the home mode? The vacation switch is turned on during vacation and off otherwise. Assigned heating profiles are applied.','Zone entfernen':'Remove zone','Zone entfernen? Die Geräte bleiben unverändert.':'Remove zone? The devices stay unchanged.','Ungültige Lichtvorlage':'Invalid lighting preset','Ungültiger Profilwert':'Invalid preset value','Vorlage übernommen. Werte prüfen und speichern.':'Preset applied. Check the values and save.','Vorlage zu groß':'Preset too large',
   // Decisions of the automation
   'Komfort':'Comfort','Automatik':'Automatic','Zeitprogramm':'Time program','Konfliktschutz':'Conflict protection','Bereit':'Ready','Pause':'Pause','Manuelle Pause':'Manual pause','Manuelle Gruppe':'Manual group','Automatik pausiert':'Automation paused','Fehler':'Error','Pause 60 s':'paused for 60 s','Leuchte nicht erreichbar':'Light not reachable','Ausschalten wird nachgeholt':'switches off as soon as it is back','Licht bereits belegt':'Light is already on','Licht bereits eingeschaltet':'Light is already on',
-  'Bestehende Automatik aktiv oder unbekannt':'Existing automation active or unknown','Andere Automatik aktiv oder unbekannt':'Another automation active or unknown','Präsenz unbekannt':'Unknown occupancy','Präsenz aktiv':'Occupied','Raum belegt':'Room occupied','Raum frei':'Room empty','Nachlauf':'Switch-off delay','Nachlauf beendet':'Switch-off delay ended','Luxwert fehlt':'Lux reading missing','Luxwert ungültig':'Lux reading invalid','Genug Tageslicht':'Sufficient daylight','Tageslicht ausreichend':'Sufficient daylight',
+  'Alle unterwegs':'Everybody away','Bestehende Automatik aktiv oder unbekannt':'Existing automation active or unknown','Andere Automatik aktiv oder unbekannt':'Another automation active or unknown','Präsenz unbekannt':'Unknown occupancy','Präsenz aktiv':'Occupied','Raum belegt':'Room occupied','Raum frei':'Room empty','Nachlauf':'Switch-off delay','Nachlauf beendet':'Switch-off delay ended','Luxwert fehlt':'Lux reading missing','Luxwert ungültig':'Lux reading invalid','Genug Tageslicht':'Sufficient daylight','Tageslicht ausreichend':'Sufficient daylight',
   'Abwesend oder Status fehlt':'Away or state missing','Abwesenheit oder Status fehlt':'Away or state missing','Gesperrt':'Blocked','Daten fehlen':'data missing','Ausschalten gesperrt':'Switch-off blocked','Wiedereinschaltsperre':'Restart blocked','Einschaltverzögerung':'Switch-on delay','Kein aktives Zeitfenster':'No active time window','Freigabe beendet':'Permission ended','Nachtlicht':'Night light','Beschattung':'shading','Sonne':'sun','Lernwert':'learned value','Rollladen in Bewegung':'Shutter is moving','Schaltet gleich aus':'Switches off soon',
   'Modus pausiert':'Mode paused','Hausmodus pausiert':'Home mode paused','Simulation beendet':'Simulation ended','Regel sperrt Komfortlicht':'Rule blocks comfort lighting','Anwesenheitsfreigabe fehlt':'Presence permission missing','Warte auf Auslöser':'Waiting for a trigger','Kein passender Auslöser im Zeitfenster':'No matching trigger within the time window','Heimkehr':'Arrival','Heimkehr beendet':'Arrival lighting ended','Orientierungslicht':'Path lighting','Orientierungslicht beendet':'Path lighting ended',
   'Zusatzlicht':'Supplementary light','Zusatzlicht aktiv':'Supplementary light active','Zusatzlicht beendet':'Supplementary light ended','Quelle prüfen':'check source','Gerätefehler':'device error','Szene':'Scene','Folge pausiert':'Sequence paused','Folge beendet':'Sequence ended','Folge abgeschlossen':'Sequence finished','Folge gestoppt':'Sequence stopped','externer Eingriff':'external change','Hausaktion':'whole-home action','Folge nach Änderung beendet':'Sequence ended after a change','Folge durch Zusatzlicht beendet':'Sequence ended by supplementary light',
@@ -73,7 +73,7 @@ const english={
   'Alles ausschalten':'Everything off','Haus verlassen':'Leave home','Nach Hause kommen':'Come home','Aufwachlicht':'Wake-up light','Einschlaflicht':'Fall-asleep light','Mitlaufendes Licht':'Follow-me light','Urlaubslicht':'Vacation light','Nachtweg':'Night path','Reinigungslicht':'Cleaning light','Fernsehlicht':'Cinema light','Alarmlicht':'Alarm light','Lichtsignal':'Light signal','Energiesparen':'Energy saving',
   'Pause oder Szenenfolge aktiv':'Pause or scene sequence active','Optionale Sperre nicht erreichbar, sie wird übersprungen':'Optional lock not reachable, it is skipped','Präsenzsensor oder Zeitprogramm fehlt':'Occupancy sensor or time program missing','Simulation oder Automatikpause aktiv':'Simulation or automation pause active','Abwesenheit oder Sperre prüfen':'Check absence or lock','Hausmodus ist nicht Normal':'Home mode is not Normal',
   // Messages when something cannot be saved or started
-  'Bitte neu laden':'Please reload','Bitte erneut versuchen':'Please try again','Bitte neu laden und erneut versuchen':'Please reload and try again','Zonen wurden zwischenzeitlich geändert. Bitte neu laden.':'Zones were changed in the meantime. Please reload.','Einstellungen wurden inzwischen geändert. Bitte neu laden.':'Settings were changed in the meantime. Please reload.','Gruppen wurden geändert. Bitte neu laden.':'Groups were changed. Please reload.','Gruppen oder Zonen geändert. Bitte neu laden.':'Groups or zones were changed. Please reload.','Gruppen neu laden':'Reload groups','Verfügbare Ziele geändert. Bitte neu laden.':'Available targets changed. Please reload.','Geräteprofil geändert. Bitte neu laden.':'Light profile changed. Please reload.','Geräteprofile neu laden':'Reload light profiles','Leuchten wurden geändert. Bitte neu laden.':'Lights were changed. Please reload.','Übersicht wurde inzwischen geändert. Bitte neu laden.':'The overview was changed in the meantime. Please reload.','Raum wurde inzwischen geändert. Bitte neu laden.':'The room was changed in the meantime. Please reload.','Raumbild wurde inzwischen geändert':'The room picture was changed in the meantime','Die Abweichung besteht nicht mehr. Bitte neu laden.':'The difference no longer exists. Please reload.','Zonen mit derselben Automation gehen gemeinsam zurück. Bitte neu laden.':'Zones with the same automation go back together. Please reload.',
+  'Bitte neu laden':'Please reload','Bitte erneut versuchen':'Please try again','Der Helfer für diesen Raum ist nicht freigegeben':'The helper for this room is not released','Bitte neu laden und erneut versuchen':'Please reload and try again','Zonen wurden zwischenzeitlich geändert. Bitte neu laden.':'Zones were changed in the meantime. Please reload.','Einstellungen wurden inzwischen geändert. Bitte neu laden.':'Settings were changed in the meantime. Please reload.','Gruppen wurden geändert. Bitte neu laden.':'Groups were changed. Please reload.','Gruppen oder Zonen geändert. Bitte neu laden.':'Groups or zones were changed. Please reload.','Gruppen neu laden':'Reload groups','Verfügbare Ziele geändert. Bitte neu laden.':'Available targets changed. Please reload.','Geräteprofil geändert. Bitte neu laden.':'Light profile changed. Please reload.','Geräteprofile neu laden':'Reload light profiles','Leuchten wurden geändert. Bitte neu laden.':'Lights were changed. Please reload.','Übersicht wurde inzwischen geändert. Bitte neu laden.':'The overview was changed in the meantime. Please reload.','Raum wurde inzwischen geändert. Bitte neu laden.':'The room was changed in the meantime. Please reload.','Raumbild wurde inzwischen geändert':'The room picture was changed in the meantime','Die Abweichung besteht nicht mehr. Bitte neu laden.':'The difference no longer exists. Please reload.','Zonen mit derselben Automation gehen gemeinsam zurück. Bitte neu laden.':'Zones with the same automation go back together. Please reload.',
   'Zone fehlt':'Zone missing','Zone fehlt oder ist nicht freigegeben':'Zone missing or not released','Keine aktive Zone':'No active zone','Keine aktive Raumpräsenz':'No active room occupancy','Zonennamen müssen eindeutig sein':'Zone names must be unique','Gruppennamen müssen eindeutig sein':'Group names must be unique','Namen oder Kennungen müssen eindeutig sein':'Names or keys must be unique','Dieser Name ist bereits vergeben':'This name is already taken','Bereich nicht gefunden':'Area not found','Bereich nicht mehr vorhanden':'Area no longer exists','Unbekannter Bereich in der Bildsicherung':'Unknown area in the picture backup','Light Captain ist nicht geladen':'Light Captain is not loaded','Einstellungen stammen aus einer neueren Version von Light Captain':'The settings come from a newer version of Light Captain',
   'Doppelte Leuchte, fehlende Präsenz oder Steuerung beschäftigt':'Duplicate light, missing occupancy or control busy','Zonen mit virtuellen Leuchten bleiben lokal. Connect-Freigaben ausschalten.':'Zones with virtual lights stay local. Turn off Connect sharing.','Auslöser für Zusatzlicht auswählen':'Select a trigger for the supplementary light','Im Simulationsbetrieb nur Vorschau möglich':'Only a preview is possible in simulation','Zusatzlicht ausdrücklich bestätigen':'Confirm the supplementary light explicitly','Rauchmelder oder Alarmanlage prüfen':'Check smoke detector or alarm system','Paniklicht nicht freigegeben':'Panic light not released',
   'Zeitprogramm benötigt eine zeitlich oder durch Bedingungen begrenzte Startregel ohne Präsenz- und Urlaubssimulation':'A time program needs a start rule limited by time or conditions, without occupancy and vacation simulation','Sensoren oder Ausschaltsperre prüfen':'Check sensors or switch-off lock','Simulation, Sensoren, Luxgrenzen oder Leistung prüfen':'Check simulation, sensors, illuminance limits or power','Rollladen oder Heizzone und Profil fehlen':'Shutter or heating zone and profile missing','Szenennamen oder Lichtzuordnung prüfen':'Check scene names or assigned lights','Alle vier Heizprofile angeben':'Enter all four heating profiles','Helligkeit fehlt':'Brightness missing','Zusatzaktionen erneut bestätigen':'Confirm the additional actions again','Captain-Dienst fehlt':'Captain service missing','Nicht geladen':'Not loaded','Helligkeitssensor liefert keinen Wert':'The illuminance sensor reports no value','Unbekannte Hausaktion':'Unknown whole-home action','Unbekannter Hauszustand':'Unknown home state','Unbekannte Sonderfunktion':'Unknown special function',
@@ -244,7 +244,7 @@ const glyphs={
   'radiator':'M5 7v11 M9 7v11 M13 7v11 M17 7v11 M3 9h18 M3 16h18',
   'window-open-variant':'M4 4h16v16H4z M12 4v16 M12 12h8',
   'window-shutter':'M4 4h16v16H4z M4 8h16 M4 12h16 M4 16h16',
-  'motion-sensor':'M10 5a2 2 0 1 0 .1 0z M6 20c0-7 8-7 8 0 M17 5c2 2 2 6 0 8',
+  'motion-sensor':'M10 5a2 2 0 1 0 .1 0z M6 20c0-7 8-7 8 0 M17 5c2 2 2 6 0 8','motion-sensor-off':'M10 5a2 2 0 1 0 .1 0z M6 20c0-7 8-7 8 0 M3 3l18 18',
   'white-balance-sunny':'M12 8a4 4 0 1 0 .1 0z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2',
   'check':'M5 13l5 5L20 7',
   'cube-outline':'M12 3l8 4.500v9L12 21l-8-4.500v-9z M4 7.500l8 4.500 8-4.500 M12 12v9',
@@ -408,7 +408,7 @@ class LightCaptain extends HTMLElement {
   async guestLoad(){
     const request=this.request=1+(this.request||0),here=()=>request===this.request&&this.plain()
     let file
-    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.8.0'))}
+    try{file=await (this.homeFile??=import('/light_captain/household.js?v=1.9.0'))}
     catch{this.homeFile=null;if(here()&&!this.data)this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
     if(!here())return
     if(!this.guest)this.language=this.guestLanguage()
@@ -452,7 +452,7 @@ class LightCaptain extends HTMLElement {
   async household(){
     if(!this.house){
       // The element must exist before it gets its values.
-      try{await (this.homeFile??=import('/light_captain/household.js?v=1.8.0'))}
+      try{await (this.homeFile??=import('/light_captain/household.js?v=1.9.0'))}
       catch{this.homeFile=null;this.root.textContent=this.language==='en'?'Light Captain could not be loaded. Please reload.':'Light Captain ließ sich nicht laden. Bitte neu laden.';return}
       if(!this.plain())return
       if(!this.house){
@@ -501,8 +501,8 @@ class LightCaptain extends HTMLElement {
   }
   // Scenes, light profiles and special functions live in their own file. Without it the panel works as before.
   async studioLoad(){
-    this.studioFile??=import('/light_captain/studio.js?v=1.8.0').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
-    this.handoverFile??=import('/light_captain/handover.js?v=1.8.0').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
+    this.studioFile??=import('/light_captain/studio.js?v=1.9.0').then(m=>{if(!this.visiting)this.studio=new m.Studio(this,icon)},()=>{this.studio=null})
+    this.handoverFile??=import('/light_captain/handover.js?v=1.9.0').then(m=>{if(!this.visiting)this.handover=new m.Handover(this,icon)},()=>{this.handover=null})
     await Promise.all([this.studioFile,this.handoverFile])
     try{await this.studio?.load();return null}catch(err){return err}
   }
@@ -3133,7 +3133,34 @@ class LightCaptain extends HTMLElement {
     return {presence:seen.includes('on')?'on':seen.length?'off':null,
       lux:lux.length?Math.round(lux.reduce((a,b)=>a+b,0)/lux.length):null,
       watts:meters.length?meters.reduce((a,b)=>a+b,0):null,
-      paused:details.some(({d})=>d.suspended||d.remaining>0)}
+      paused:details.some(({d})=>d.suspended?d.suspended!=='manual':d.remaining>0)}
+  }
+  // The automation of a room as one switch. Only zones that switch by themselves count, a trial has nothing to switch off.
+  roomMotion(room){
+    const rows=room.zones.map(i=>({i,z:this.data.zones[i],d:this.data.details?.[i]||{}})).filter(x=>x.d.motion)
+    if(!rows.length)return null
+    const count=rows.filter(x=>x.d.motion.on).length,near=[...this.rooms.values()].filter(r=>r!==room&&r.area&&rows.some(x=>r.zones.includes(x.i)))
+    return {rows,count,on:count>0,near,locked:rows.some(x=>x.d.control===false),
+      helpers:[...new Set(rows.filter(x=>!x.d.suspended).flatMap(x=>x.d.motion.helpers||[]))]}
+  }
+  motionText(m){
+    // Why the light does not turn on by itself. Empty while the automation works.
+    const t=(de,en)=>this.language==='en'?en:de
+    if(m.on)return ''
+    if(m.helpers.length)return t('Aus, weil ','Off because ')+m.helpers.map(id=>this.quoted(this.name(id))).join(', ')+t(' aus ist',' is off')
+    return m.rows.some(x=>x.d.suspended&&x.d.suspended!=='manual')?t('Automatik pausiert','Automation paused'):t('Licht nur von Hand','Lights by hand only')
+  }
+  motionSwitch(room,m){
+    const t=(de,en)=>this.language==='en'?en:de,part=m.on&&m.count<m.rows.length?m.count+t(' von ',' of ')+m.rows.length:''
+    const also=m.near.length?t(' · schaltet auch ',' · also switches ')+m.near.map(r=>r.name).join(', '):''
+    return `<button class="tag motion" role="switch" aria-checked="${m.on}" data-motion="${esc(room.area)}" ${m.locked?'disabled':''} title="${esc(t('Bewegungsautomatik ','Motion automation ')+(m.on?t('ausschalten','off'):t('einschalten','on'))+also)}"
+      aria-label="${esc(t('Bewegungsautomatik','Motion automation')+' · '+room.name)}">${icon(m.on?'motion-sensor':'motion-sensor-off')}<span>${t('Automatik','Automatic')}${part?' · '+part:''}</span><i></i></button>`
+  }
+  async switchMotion(rows,active,alone=false){
+    const zones=rows.map(x=>x.z.name)
+    if(this.guest)return this.guest.run({action:'automation',zones,active})
+    await this.h.callWS({type:'light_captain/room_automation',zones,active,...(alone?{alone}:{})})
+    await this.load()
   }
   legacyOverview(){
     // Before 1.3 the choice lived in one browser. It stays valid until a layout is saved in Home Assistant.
@@ -3184,7 +3211,7 @@ class LightCaptain extends HTMLElement {
     const present=named.filter(r=>this.roomReadings(r).presence==='on'),occupied=present.length
     // A number alone does not say where, so the rooms are named.
     const names=list=>list.slice(0,3).map(r=>r.name).join(', ')+(list.length>3?' +'+(list.length-3):'')
-    const auto=zones.filter(z=>z.auto).length,trial=zones.filter(z=>z.trial).length,able=zones.filter(z=>z.auto||z.trial).length||zones.length,meters=new Map()
+    const auto=zones.filter((z,i)=>z.auto&&details[i]?.motion?.on!==false).length,trial=zones.filter(z=>z.trial).length,able=zones.filter(z=>z.auto||z.trial).length||zones.length,meters=new Map()
     zones.forEach((z,i)=>{if(z.power&&Number.isFinite(details[i]?.watts))meters.set(z.power,details[i].watts)})
     const watts=[...meters.values()].reduce((a,b)=>a+b,0),energy=this.data.energyToday,of=en?'of ':'von ',share=(n,all)=>all?100*n/all:0
     return {
@@ -3223,12 +3250,12 @@ class LightCaptain extends HTMLElement {
   roomTile(room,size='m'){
     const en=this.language==='en',id=esc(room.area),name=esc(room.name),big=['l','xl'].includes(size),zones=room.zones.map(i=>this.data.zones[i])
     const facts=this.roomFacts(room,{s:3,m:4}[size]||8,big)
-    const did=this.roomWatch(room)
-    const mode=did.blocked?['robot-outline',en?'Blocked':'Gesperrt']:zones.some(z=>z.auto)?['robot-outline',en?'Automatic':'Automatik']:zones.some(z=>z.trial)?['flask-outline','Simulation']:null
+    const motion=this.roomMotion(room),did=motion&&!motion.on?{text:this.motionText(motion)}:this.roomWatch(room)
+    const mode=did.blocked?['robot-outline',en?'Blocked':'Gesperrt']:motion?null:zones.some(z=>z.auto)?['robot-outline',en?'Automatic':'Automatik']:zones.some(z=>z.trial)?['flask-outline','Simulation']:null
     const scenes=big?this.roomScenes(room).filter(s=>!room.view.hidden.includes(s.key)).slice(0,size==='xl'?6:3):[]
     return `<article class="roomTile size-${size}" data-tile="${id}">
       <button class="tilePhoto" data-area-open="${id}" tabindex="-1" aria-hidden="true" style="${photoStyle(this.imageChoice(room.area)||photoDefaults)}">${this.roomThumb(room.area)}</button>
-      <div class="tileTop"><span class="tag" data-tile-count></span>${mode&&(size!=='s'||did.blocked)?`<span class="tag ${did.blocked?'held':''}">${icon(mode[0])}${mode[1]}</span>`:''}${this.roomReadings(room).paused?`<span class="tag">${en?'Paused':'Pausiert'}</span>`:''}<span class="grow"></span>
+      <div class="tileTop"><span class="tag" data-tile-count></span>${motion?this.motionSwitch(room,motion):''}${mode&&(size!=='s'||did.blocked)?`<span class="tag ${did.blocked?'held':''}">${icon(mode[0])}${mode[1]}</span>`:''}${this.roomReadings(room).paused?`<span class="tag">${en?'Paused':'Pausiert'}</span>`:''}<span class="grow"></span>
         ${room.shown.length?`<button class="round" data-area-power="${id}" aria-label="${en?'Room light':'Raumlicht'} · ${name}">${icon('power')}</button>`:''}</div>
       <div class="tileBody"><button class="tileName" data-area-open="${id}" aria-label="${en?'Open room':'Raum öffnen'} · ${name}">${name}</button>
         ${did.text&&size!=='s'?`<small class="tileDid">${did.text}</small>`:''}
@@ -3593,10 +3620,17 @@ class LightCaptain extends HTMLElement {
     const en=this.language==='en',id=esc(room.area),name=esc(room.name),zones=this.data.zones,hidden=new Set(room.view.hidden)
     const facts=this.roomValues(room).filter(v=>!hidden.has('value:'+v.key)),chips=this.roomScenes(room).filter(s=>!hidden.has(s.key)).map(s=>this.sceneChip(s))
     const power=room.shown.length?`<button class="round" data-area-power="${id}" aria-label="${en?'Room light':'Raumlicht'} · ${name}">${icon('power')}</button>`:''
+    const motion=this.guest?null:this.roomMotion(room),also=motion?.near.map(r=>esc(r.name)).join(', ')
+    const whole=motion?`<div class="connectSwitch"><span id="motionRoom"><strong>${en?'Motion automation':'Bewegungsautomatik'}</strong><small>${motion.on?(motion.count<motion.rows.length?motion.count+(en?' of ':' von ')+motion.rows.length+(en?' zones switch by themselves':' Zonen schalten von selbst'):
+      en?'The light switches by itself when somebody is there.':'Das Licht schaltet von selbst, wenn jemand da ist.'):this.motionText(motion)+'.'}${also?' '+(en?'Also applies to ':'Gilt auch für ')+also+'.':''}</small></span><button role="switch" aria-checked="${motion.on}" aria-labelledby="motionRoom" data-motion="${id}"><i></i></button></div>`:''
     const automation=room.zones.map(i=>{
       const z=zones[i],d=this.data.details?.[i]||{}
-      return `<button class="line" data-open="${i}">${icon(z.trial?'flask-outline':z.auto?'robot-outline':'layers-outline')}<span><strong>${esc(z.name)}</strong>
+      const line=`<button class="line" data-open="${i}">${icon(z.trial?'flask-outline':z.auto?'robot-outline':'layers-outline')}<span><strong>${esc(z.name)}</strong>
         <small>${z.trial?'Simulation':z.auto?(en?'Automatic':'Automatik'):(en?'Manual':'Manuell')} · ${esc(this.decisionText(this.data.status?.[i]||'–',d.priority))}</small></span>${icon('chevron-right')}</button>`
+      // A zone in its trial has no switch yet. It gets one by moving to Light Captain.
+      const own=motion&&d.motion?motion.rows.length>1?`<span class="connectSwitch"><button role="switch" aria-checked="${d.motion.on}" aria-label="${en?'Motion automation':'Bewegungsautomatik'} · ${esc(z.name)}" data-motion-zone="${i}"><i></i></button></span>`:'':
+        z.trial&&this.handover?.view.zones[i]?.ready?`<button class="pill" data-handover="take|${i}" aria-label="${en?'Turn on for real':'Scharf stellen'} · ${esc(z.name)}">${en?'Turn on for real':'Scharf stellen'}</button>`:''
+      return own?`<div class="zoneLine">${line}${own}</div>`:line
     }).join('')
     const extraScenes=this.studio?.sceneChips(room.area)||''
     const own=room.zones.filter(i=>zones[i].lights.length),fresh=en?'New scene from current light':'Neue Szene aus aktuellem Licht'
@@ -3618,7 +3652,7 @@ class LightCaptain extends HTMLElement {
           <button class="active pickJump" data-pick-jump="1">${icon('palette-outline')}${en?'Change brightness and colour':'Helligkeit und Farbe ändern'}</button></article>
         ${tiles.length?`<article class="picker">${this.pickerBody(room)}</article>`:''}</div>
       ${this.guest?this.guest.automation(room):`<article><h2>${en?'Automation in this room':'Automatik in diesem Raum'}</h2>
-        ${automation||`<p>${en?'No zone yet. You can still control all lights by hand.':'Noch keine Zone. Alle Leuchten lassen sich trotzdem von Hand bedienen.'}</p>`}
+        ${whole}${automation||`<p>${en?'No zone yet. You can still control all lights by hand.':'Noch keine Zone. Alle Leuchten lassen sich trotzdem von Hand bedienen.'}</p>`}
         ${room.lamps.length&&!room.zones.length?`<button class="active" data-su="open|${id}">${icon('auto-fix')}${en?'Set up with the assistant':'Mit Assistent einrichten'}</button>`:''}
         <button data-edit="-1" data-for-area="${id}">＋ ${en?'Set up zone':'Zone einrichten'}</button></article>`}</div>`
   }
@@ -4013,7 +4047,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [items,{deviationsView}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_deviations',...change}),
-        import('/light_captain/captain-deviations.js?v=1.8.0')])
+        import('/light_captain/captain-deviations.js?v=1.9.0')])
       if(!box.isConnected)return
       box.hidden=!items.length
       const agree=this.root.querySelector('#connectAgree')
@@ -4029,7 +4063,7 @@ class LightCaptain extends HTMLElement {
   houseMode(){
     const show=file=>file.placeHouse(this,this.root.querySelector('[data-house]'),this.h,{self:'light_captain',en:this.language==='en'})
     if(this.houseFile)show(this.houseFile)
-    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.8.0')
+    else if(this.root.querySelector('[data-house]'))this.houseLoad??=import('/light_captain/captain-deviations.js?v=1.9.0')
       .then(file=>{show(this.houseFile=file)},()=>{this.houseLoad=null})
   }
   /** Whether Light Captain adopts the house mode of 3D Captain, and what each mode does here. */
@@ -4040,7 +4074,7 @@ class LightCaptain extends HTMLElement {
     try{
       const [state,{followView,followValues,modeName}]=await Promise.all([
         this.h.callWS({type:'light_captain/connect_follow',...change}),
-        import('/light_captain/captain-deviations.js?v=1.8.0')])
+        import('/light_captain/captain-deviations.js?v=1.9.0')])
       if(!box.isConnected)return
       const values=()=>box.querySelector('.cc-follow')?JSON.stringify(followValues(box.querySelector('.cc-follow'))):''
       // Without 3D Captain there is nothing to adopt. Choices that are not saved yet outlive the regular refresh.
@@ -4287,6 +4321,10 @@ class LightCaptain extends HTMLElement {
     .tilePhoto:after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(to top,#0c0b0ae6 0%,#0c0b0aa8 34%,#0c0b0a1f 68%,#0c0b0a40 100%)}.size-s>.tilePhoto:after{background:linear-gradient(to right,#0c0b0ad9 0%,#0c0b0a99 55%,#0c0b0a4d 100%)}
     .editing>.tilePhoto:after{background:#0c0b0a99}
     .tileTop{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#0c0b0ab3;color:#fff;font-size:12.5px;font-weight:600;line-height:1.35}.tag :is(ha-icon,.ic){--mdc-icon-size:14px;width:14px;height:14px}
+    .tileTop:has(>[data-area-power]){position:relative;min-height:42px;padding-right:52px}.roomTile:not(.editing) .tileTop>[data-area-power]{position:absolute;right:0;top:0}
+    .tag.motion{position:relative;z-index:1;margin:0;border:0;gap:7px;padding-right:6px;color:#ffffffc4}.tag.motion:hover:not(:disabled){background:#0c0b0ae0}.tag.motion i{position:relative;flex:none;width:28px;height:16px;border-radius:99px;background:#ffffff40}.tag.motion i:after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+    .tag.motion[aria-checked=true]{color:#fff}.tag.motion[aria-checked=true] i{background:#22a35a}.tag.motion[aria-checked=true] i:after{transform:translateX(12px)}.size-s .tag.motion span{display:none}
+    .zoneLine{display:flex;align-items:center;gap:10px;padding:0;border-top:1px solid var(--line)}.zoneLine .line{flex:1;width:auto;border-top:0;margin:0}.zoneLine :is(.pill,.connectSwitch){flex:none;margin:0;padding-block:0}.zoneLine .pill{padding:6px 14px}
     .lit .tileTop [data-tile-count]{background:var(--brand);color:#261b09}
     .roomTile .round{background:#0c0b0a99;color:#fff;border-color:#ffffff38}.roomTile .round[aria-pressed=true]{background:var(--primary);color:var(--onbrand);border-color:transparent}
     .tileFacts,.tileScenes{display:flex;flex-wrap:wrap;gap:6px}.tileFacts>span{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;margin-right:8px}.tileFacts :is(ha-icon,.ic){--mdc-icon-size:16px;width:16px;height:16px;color:#ffd089}.tileFacts .alert,.tileFacts .alert :is(ha-icon,.ic){color:#ffb0a3}
@@ -4575,7 +4613,7 @@ class LightCaptain extends HTMLElement {
     }
     @container(max-width:480px){nav{padding:6px 2px;gap:1px}.brand{padding:6px 0 6px 4px}.brand .logo{display:none}.tab{gap:5px;padding:8px 6px;font-size:13.5px}.tab :is(ha-icon,.ic){--mdc-icon-size:18px}.tab.active:before{left:6px;right:6px}}@container(max-width:380px){nav .tab :is(ha-icon,.ic){display:none}}
     @container(max-width:700px){.workspace{--gap:12px;--pad:14px}.roomCover.framed{min-height:155px}}
-    @media(pointer:coarse){button,.coverTools button{min-height:42px}.coverTools button{width:42px}.tileName,.linkish{min-height:28px}.tileTools>button{width:42px;height:42px}.tileDim input{height:34px}.roomTile .round{width:50px;height:50px}.editing .round{width:42px;height:42px}}
+    @media(pointer:coarse){.tileTop:has(>[data-area-power]){min-height:50px;padding-right:58px}button,.coverTools button{min-height:42px}.coverTools button{width:42px}.tileName,.linkish{min-height:28px}.tileTools>button{width:42px;height:42px}.tileDim input{height:34px}.roomTile .round{width:50px;height:50px}.editing .round{width:42px;height:42px}}
     .homeEditing [data-language]{display:none}
     .guestNote{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:10px 16px;border-color:color-mix(in srgb,var(--brand) 45%,transparent)}.guestNote span{flex:1 1 260px}.guestNote button{margin:0}
     .choice{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0}.choice .segment button{min-height:40px}
@@ -4588,7 +4626,7 @@ class LightCaptain extends HTMLElement {
 <g fill="none" stroke="#ffca63" stroke-width="20" stroke-linecap="round">
 <path d="M256 60v28M134 109l20 20M378 109l-20 20M85 232h26M427 232h-26M218 387h76M237 418h38"/>
 </g><path fill="#112336" d="M256 154l18 57 56 19-56 17-18 83-18-83-56-17 56-19z"/>
-<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.8.0</div>
+<circle cx="256" cy="230" r="13" fill="#fff1cd"/></svg></span><div class="appname"><span>Light</span> <span>Captain</span></div><div class="version">v1.9.0</div>
     <button class="plain" data-collapse="1" aria-expanded="${!this.collapsed}" aria-label="Navigation">${this.collapsed?'»':'«'}</button></div>
     <nav>${(pages.length>1?pages:[]).map(i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" data-tab="${i}" class="tab ${page===i?'active':''}" aria-current="${page===i?'page':'false'}">${icon(icons[i])}<span>${tabs[i]}</span></button>`).join('')}</nav>
     <div class="sidefoot"><div><i></i><b>System OK</b></div><div><small>${this.language==='en'?'Last update':'Letzte Aktualisierung'}:<br>${this.loadedAt?this.loadedAt.toLocaleTimeString(this.language):'–'}</small>
@@ -4672,6 +4710,14 @@ class LightCaptain extends HTMLElement {
         if(d.quietBack){await this.h.callWS({type:'light_captain/quiet',zones:this.quietBlocks(),rule:''});await this.load();return}
         if(d.asleep){this.showAsleep=!this.showAsleep;this.page=0;this.draw();return}
         if(d.history){this.fullHistory=!this.fullHistory;this.draw();return}
+        if(d.motion!==undefined||d.motionZone!==undefined){
+          const button=e.target,one=d.motionZone!==undefined,rows=one?[{z:zones[+d.motionZone]}]:this.roomMotion(this.rooms.get(d.motion))?.rows
+          if(!rows)return
+          button.disabled=true
+          try{await this.switchMotion(rows,button.getAttribute('aria-checked')!=='true',one)}finally{button.disabled=false}
+          this.root.querySelector(`[data-motion${one?'-zone':''}="${CSS.escape(one?d.motionZone:d.motion)}"]`)?.focus({preventScroll:true})
+          return
+        }
         if(d.areaPower!==undefined){
           const locked=this.lockedLights()
           const ids=(this.rooms.get(d.areaPower)?.shown||[]).filter(id=>!locked.has(id)&&this.capabilities(id).online)
@@ -4701,7 +4747,7 @@ class LightCaptain extends HTMLElement {
           return
         }
         if(d.deviation){await this.deviations({signature:d.deviation,accepted:d.accept==='true'});return}
-        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.8.0');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
+        if(d.followSave!==undefined){const {followValues}=await import('/light_captain/captain-deviations.js?v=1.9.0');await this.follow(followValues(this.root.querySelector('.cc-follow')));return}
         if(d.virtual){this.virtualManager();return}
         if(d.handover){this.handover.act(d.handover);return}
         if(d.fixture){this.editFixture(d.fixture);return}

@@ -65,7 +65,7 @@ def view(c, z, r):
     result = summary(c.stats.get(insights.key(z), {}).get("log", []), now.date().isoformat())
     visits, since = result.pop("visits"), result.pop("since")
     hours = (now-now.fromisoformat(since)).total_seconds()/3600 if since else 0
-    rule = blocking(z, r, c.hass.states.get, now) if visits >= VISITS and hours >= HOURS else None
+    rule = blocking(z, r, c.hass.states.get, now) if visits >= VISITS and hours >= HOURS and not r.get("suspended") else None
     if rule:
         result["blocked"] = dict(rule=rule, visits=visits, since=since,
                                  quiet=c.entry.options.get("quietBlocks", {}).get(z["name"]) == rule)

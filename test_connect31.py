@@ -34,7 +34,7 @@ async def test():
     hass = NS(states=states, services=NS(async_call=AsyncMock(), has_service=lambda *a: True), bus=Mock())
     entry = NS(entry_id="entry", options={"zones": [zone]})
     c = lc.Controller(hass, entry)
-    adapter = c.captain_connect = api.CaptainConnect(c, [registry] * 4, "1.8.0")
+    adapter = c.captain_connect = api.CaptainConnect(c, [registry] * 4, "1.9.0")
     adapter.schedule = Mock()
     # Nothing leaves the plugin and nothing is compared before a zone is released.
     assert adapter.own_snapshot() is None and adapter.get_snapshot_v31()["rooms"] == []

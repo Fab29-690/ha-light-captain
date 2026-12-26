@@ -14,7 +14,7 @@ from homeassistant.core import Context, callback
 from homeassistant.helpers.event import async_track_time_interval, async_track_state_change_event
 from homeassistant.util import dt
 
-from . import insights, modes, engine, timeline, protection, presence, groups, watch, fixtures, virtual, builder, dispatch, connect31, lamps, studio_config, house_light
+from . import insights, modes, engine, timeline, protection, presence, groups, watch, fixtures, virtual, builder, dispatch, connect31, lamps, studio_config, house_light, room_switch
 from .ownership import Ownership
 from .studio import Studio
 from .partners import Partners
@@ -167,7 +167,7 @@ class Controller:
             prev=previous.get(tuple(sorted(z["lights"])),{})
             if not any(o==z for o in old):
                 timeline.stop(z,prev,monotonic(),"Folge nach Änderung beendet")
-                prev={k:prev[k] for k in ("owned","late","gone","missed","context","pause","simulation","pulse") if k in prev} if z["auto"] and any(o["auto"] and sorted(o["lights"])==sorted(z["lights"]) for o in old) else {}
+                prev={k:prev[k] for k in ("owned","late","gone","missed","context","pause","vacated","simulation","pulse") if k in prev} if z["auto"] and any(o["auto"] and sorted(o["lights"])==sorted(z["lights"]) for o in old) else {}
                 if not presence.enabled(z) and prev.pop("pulse",None):
                     prev["owned"]=False
             prev["suspended"]=self.entry.options.get("holds",{}).get(insights.key(z)) if z["auto"] or z["trial"] else None
@@ -304,6 +304,10 @@ class Controller:
             if new.context.id != r.get("context") and not self.own(new):
                 if self.ownership.settling(z,old,new):
                     return
+                if z["auto"] and not z["trial"] and old.state=="on" and self.deserted(new):
+                    self.vacate(z,r)
+                    return
+                r.pop("vacated",None)
                 dispatch.clear(r)
                 if not z["trial"] or new.context.user_id:
                     presence.discard(r)
@@ -322,6 +326,33 @@ class Controller:
                 if self.studio and not self.studio.empty:
                     self.studio.zone_paused(z,r,monotonic())
                 self.publish()
+
+    def deserted(self,new):
+        """A lamp went dark while nobody is home. The last person left, nobody wants to take over."""
+        home=self.hass.states.get("zone.home")
+        return bool(new.state=="off" and not new.context.user_id and home and home.state=="0")
+
+    def vacate(self,z,r):
+        """Everybody left and something switched the light off. The next one to come home finds the automation ready."""
+        dispatch.clear(r)
+        presence.discard(r)
+        timeline.stop(z,r,monotonic(),"Folge gestoppt · externer Eingriff")
+        # The sensor may still see the last person at the door. That must not bring the light back.
+        r.update(owned=False,late=None,level=None,simulation=False,vacated=monotonic()+60*z["pauseMinutes"])
+        if not r.get("release"):
+            # Only the pause after an alarm outlasts this.
+            r["pause"]=min(r.get("pause",0),r.get("calm",0))
+        self.publish()
+
+    def away(self,z,r,clock):
+        """True until the room was empty once, somebody is home again or the usual pause is over."""
+        if "vacated" not in r:
+            return False
+        home=self.hass.states.get("zone.home")
+        if clock>=r["vacated"] or not home or home.state!="0" or engine.inputs(z,self.hass.states.get)[0]=="off":
+            r.pop("vacated")
+            return False
+        return True
 
     def own(self,state):
         """Commands of the studio and reports that belong to a running fade."""
@@ -449,6 +480,12 @@ class Controller:
             presence.discard(r)
             r.update(reason="Bestehende Automatik aktiv oder unbekannt",owned=False,late=None,level=None,priority="Konfliktschutz")
             engine.record(self.stats,z,r,get,local,"Konflikt")
+            return
+        if self.away(z,r,clock):
+            dispatch.clear(r)
+            presence.discard(r)
+            r.update(reason="Alle unterwegs",priority="Automatik")
+            engine.record(self.stats,z,r,get,local,"Alle unterwegs")
             return
         # A stored difference stops only what uses the shutter. The zone itself keeps running.
         joint=not ((z["daylightRequest"] or z["shade"]) and connect31.paused(self,z))
@@ -642,8 +679,9 @@ def read(hass, connection, msg):
         "roomViews": c.entry.options.get("roomViews", {}),
         "setup": c.entry.options.get("setup"), "household": household_enabled(c), "householdView": household_view(c),
         "energyToday": insights.today_energy(c.stats,models,hass.states.get,now.date()),
-        "sync_status": c.sync_status, "version":"1.8.0","revision":c.revision,
+        "sync_status": c.sync_status, "version":"1.9.0","revision":c.revision,
         "details": [dict(engine.detail(r.get("tuned",z),r,hass.states.get),timeline=timeline.status(r,monotonic()),
+                         motion=room_switch.view(z,r,hass.states.get),
                          ruleProgress=dispatch.progress(r,monotonic()),
                          incoming=[rule["name"] for rule in r.get("incoming",[])],
                          protection=protection.status(z,r,hass.states.get),
@@ -916,8 +954,7 @@ def save(hass, connection, msg):
             return connection.send_error(msg["id"],"group",str(err))
         options["lightGroups"]=msg["lightGroups"]
     if "holds" in options:
-        active={insights.key(z) for z in zones if z["auto"] or z["trial"]}
-        options["holds"]={k:v for k,v in options["holds"].items() if k in active}
+        options["holds"]=room_switch.carry(zones,c.zones,options["holds"])
     if "roomImages" in msg:
         if any(c.areas.async_get_area(area) is None for area in msg["roomImages"]):
             return connection.send_error(msg["id"], "unknown_area", "Unbekannter Bereich in der Bildsicherung")
@@ -1430,7 +1467,7 @@ async def async_setup(hass, config):
     studio_api.register(hass)
     from . import household
     from . import handover
-    for command in (*household.COMMANDS, *handover.COMMANDS):
+    for command in (*household.COMMANDS, *handover.COMMANDS, *room_switch.COMMANDS):
         ws.async_register_command(hass, command)
     return True
 
@@ -1453,7 +1490,7 @@ async def register_panel(hass, household, replace=False):
     if replace:
         frontend.async_remove_panel(hass, URL)
     await panel_custom.async_register_panel(hass, webcomponent_name="light-captain-panel",
-        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.8.0",
+        frontend_url_path=URL, module_url="/light_captain/panel.js?v=1.9.0",
         sidebar_title="Light Captain", sidebar_icon="mdi:lightbulb-group", require_admin=not household)
 
 
@@ -1489,7 +1526,7 @@ async def async_setup_entry(hass, entry):
         frontend.async_remove_panel(hass, URL)
         raise
     registries=(c.registry,device_registry.async_get(hass),c.areas,floor_registry.async_get(hass))
-    adapter=c.captain_connect=CaptainConnect(c,registries,"1.8.0")
+    adapter=c.captain_connect=CaptainConnect(c,registries,"1.9.0")
     adapter.exchange=Exchange(hass,DOMAIN,entry.entry_id,adapter.own_snapshot,registries,"homeassistant://"+URL,
                               accepted=entry.options.get("connectAccepted",()))
     adapter.exchange.follower=connect31.follower(c,c.studio.data["follow"],c.studio.keep_follow)

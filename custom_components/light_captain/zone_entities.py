@@ -22,7 +22,7 @@ ENGLISH = {
     "Manuelle Gruppe": "Manual group", "Fehler": "Error", "Pause 60 s": "paused for 60 s", "Leuchte nicht erreichbar": "Light not reachable",
     "Ausschalten wird nachgeholt": "switches off as soon as it is back",
     "Licht bereits belegt": "Light is already on", "Bestehende Automatik aktiv oder unbekannt": "Existing automation active or unknown",
-    "Präsenz unbekannt": "Unknown occupancy", "Präsenz aktiv": "Occupied", "Präsenz": "Occupied", "Raum frei": "Room empty",
+    "Präsenz unbekannt": "Unknown occupancy", "Präsenz aktiv": "Occupied", "Präsenz": "Occupied", "Raum frei": "Room empty", "Alle unterwegs": "Everybody away",
     "Nachlauf": "Switch-off delay", "Nachlauf beendet": "Switch-off delay ended", "Luxwert fehlt": "Lux reading missing",
     "Luxwert ungültig": "Lux reading invalid", "Genug Tageslicht": "Sufficient daylight", "Tageslicht ausreichend": "Sufficient daylight",
     "Abwesend": "Away", "Abwesend oder Status fehlt": "Away or state missing", "Abwesenheit oder Status fehlt": "Away or state missing",

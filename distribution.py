@@ -7,7 +7,7 @@ import zipfile
 ROOT = Path("custom_components/light_captain")
 COMPONENT = tuple(ROOT / name for name in (
     "__init__.py", "config_flow.py", "engine.py", "insights.py", "logic.py",
-    "modes.py", "profiles.py", "panel.js", "manifest.json", "strings.json","connect_v3.py","timeline.py","protection.py","presence.py","groups.py","fixtures.py","house_light.py",
+    "modes.py", "profiles.py", "panel.js", "manifest.json", "strings.json","connect_v3.py","timeline.py","protection.py","presence.py","groups.py","fixtures.py","house_light.py", "room_switch.py",
     "light.py", "virtual.py", "builder.py", "dispatch.py", "captain_contract.py", "captain_exchange.py", "connect31.py", "frontend/captain-deviations.js",
     "arbiter.py", "circadian.py", "functions.py", "health.py", "lamps.py", "library.py", "partners.py", "releases.py", "scene.py", "scenes.py",
     "sensing.py", "services.yaml", "simulator.py", "solar.py", "studio.py", "studio_api.py", "studio_config.py", "household.py", "frontend/household.js", "handover.py", "ownership.py", "frontend/handover.js", "sensor.py", "switch.py", "zone_entities.py", "watch.py", "frontend/studio.js", "translations/de.json", "translations/en.json",

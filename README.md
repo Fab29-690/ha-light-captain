@@ -1,4 +1,4 @@
-# Light Captain 1.8.0
+# Light Captain 1.9.0
 
 Light Captain controls the lights in Home Assistant by presence, daylight and time of day. You set everything up in its own panel in the sidebar.
 
@@ -22,6 +22,7 @@ All light sources send their requests to one place: zones, rules, scenes, light 
 
 - **Light profiles** with curves over the day, points at sunrise and sunset, assigned to the house, a room, a light area or a single light.
 - **Scenes** for a room or the house with sequences, individual transitions per light, colour palettes and a return to the previous light. Available as scenes in Home Assistant on request.
+- **A switch per room** on the overview: motion automation off and on again.
 - **Daylight and presence** with several weighted sensors, the measured share of the lights, a growing follow-up time and door contacts.
 - **Special functions**: wake-up light, fall-asleep light, light that follows you, vacation light, night path, guest mode, cleaning light, TV light, alarm light, light signal, energy saving. Fall-asleep light and cleaning light start by hand or with a trigger, for example a switch or button.
 - **Diagnostics** with notices, a simulator and an explanation for every light.

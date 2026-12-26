@@ -2,7 +2,7 @@
 
 The format itself lives in captain_contract.py. Grants stay exactly as in 3.0.
 """
-from . import captain_contract as contract, captain_exchange, engine, modes
+from . import captain_contract as contract, captain_exchange, engine, modes, room_switch
 
 DOMAIN = "light_captain"
 SENSORS = (("lux", "room.illuminance"), ("secondLux", "room.illuminance"),
@@ -144,8 +144,8 @@ def snapshot(adapter, area_id=None):
             out.add(area, floor, contract.make("room.activity", kind, "calculated"))
         if z["cover"]:
             add(area, floor, z["cover"], "device.area", area, "configured")
-            # Only a zone that really controls light may ask for daylight. A simulation never does.
-            if z["auto"] and r.get("owned") and wants_daylight(z, r, states.get):
+            # Only a zone that really controls light may ask for daylight. A simulation or a paused zone never does.
+            if z["auto"] and r.get("owned") and not r.get("suspended") and wants_daylight(z, r, states.get):
                 add(area, floor, z["cover"], "shutter.recommendation", "open", "requested")
     return out.result()
 
@@ -163,10 +163,12 @@ def lighting(adapter, area_id=None):
         room = rooms.setdefault(area, dict(area_id=area, floor_id=floor, lights=[], groups=[], automation="manual", override=False,
                                            profile=None, unavailable=0))
         room["lights"] = sorted({*room["lights"], *z["lights"]})
-        state = "automatic" if z["auto"] and not z["trial"] else "trial" if z["trial"] else "manual"
+        # Switched off for good is no automation. A pause that ends by itself stays an automation with an override.
+        off = room_switch.off(z, r)
+        state = "manual" if off else "automatic" if z["auto"] and not z["trial"] else "trial" if z["trial"] else "manual"
         if ("manual", "trial", "automatic").index(state) > ("manual", "trial", "automatic").index(room["automation"]):
             room["automation"] = state
-        room["override"] |= bool(r.get("paused")) or bool(studio and any(e in studio.overrides for e in z["lights"]))
+        room["override"] |= bool(r.get("paused")) and not off or bool(studio and any(e in studio.overrides for e in z["lights"]))
         room["unavailable"] += sum(engine.state(states.get, e) not in ("on", "off") for e in z["lights"])
         if profile := r.get("studio", {}).get("profile"):
             room["profile"] = profile["name"]

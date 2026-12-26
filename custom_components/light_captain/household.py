@@ -11,7 +11,7 @@ from homeassistant.components import websocket_api as ws
 from homeassistant.core import callback
 from homeassistant.exceptions import Unauthorized, UnknownUser
 
-from . import engine, fixtures, insights, protection, set_hold, studio_api, studio_config, zone_entities
+from . import engine, fixtures, insights, protection, room_switch, set_hold, studio_api, studio_config, zone_entities
 from . import PAGES, VIEW, effects, hold_of, play, register_panel
 from . import household_enabled as enabled, household_view as shown
 
@@ -22,7 +22,7 @@ DENIED = "Die Lichtbedienung ist für diesen Benutzer nicht freigegeben"
 FIGURES = ("kwh", "cost", "measured", "missing_price", "estimated", "estimated_cost", "counter_kwh", "counter_resets", "seconds", "empty",
            "unoccupied_wh", "months", "periods", "forecast")
 NAME = vol.All(str, vol.Length(max=128))
-ACTIONS = ("pause", "resume", "preset", "scene", "scene_stop", "home", "shortcut")
+ACTIONS = ("pause", "resume", "preset", "scene", "scene_stop", "home", "shortcut", "automation")
 
 
 def allowed(c, connection):
@@ -153,7 +153,7 @@ def overview(c, connection, language, analysis):
         found = engine.detail(r.get("tuned", z), r, get)
         sensors = (z["presence"], *z["extra"], z["alternateSwitch"], z["alternatePresence"])
         info, moment = zone_entities.details(c, z, r, language), zone_entities.until(c, r, c.utc())
-        locked = bool(protection.blocks(z, r, get))
+        locked, motion = bool(protection.blocks(z, r, get)), room_switch.view(z, r, get)
         zones.append(dict(
             name=z["name"], lights=z["lights"], auto=z["auto"], trial=z["trial"], localArea=z["localArea"], lux=source(z["lux"]), power=source(z["power"]),
             scenes=[e for e in z["scenes"] if readable(e)], protectionMode="live" if locked else "off", dailyWh=z["dailyWh"] if analysis else 0,
@@ -161,7 +161,7 @@ def overview(c, connection, language, analysis):
         details.append(dict(
             presence=found["presence"] if readable(*sensors) else None,
             lux=found["lux"] if readable(z["lux"], z["secondLux"], z["alternateSwitch"], z["alternateLux"]) else None, watts=found["watts"] if readable(z["power"]) else None,
-            protection=dict(blocked=locked), long_running=protection.long_running(z, get, c.utc()),
+            motion=motion and dict(on=motion["on"]), protection=dict(blocked=locked), long_running=protection.long_running(z, get, c.utc()),
             suspended=(r.get("suspended") or {}).get("mode"), remaining=max(0, round((moment-c.utc()).total_seconds())) if moment else 0,
             status=zone_entities.status(c, z, r), automation=info["automation"], paused=bool(r.get("suspended")), minutes=z["pauseMinutes"],
             until=moment.isoformat() if moment else None, control=may(connection, z["lights"]) and not locked))
@@ -244,7 +244,8 @@ def household(hass, connection, msg):
 
 @ws.websocket_command({vol.Required("type"): "light_captain/household_run", vol.Required("action"): vol.In(ACTIONS),
                        vol.Optional("zone", default=""): NAME, vol.Optional("key", default=""): NAME,
-                       vol.Optional("mode", default="timed"): vol.In(("timed", "day", "manual"))})
+                       vol.Optional("mode", default="timed"): vol.In(("timed", "day", "manual")),
+                       vol.Optional("zones", default=list): vol.All([NAME], vol.Length(max=500)), vol.Optional("active", default=True): bool})
 @ws.async_response
 async def household_run(hass, connection, msg):
     c = hass.data.get(DOMAIN)
@@ -272,6 +273,11 @@ async def household_run(hass, connection, msg):
                 set_hold(c, z, r, hold_of(z, msg["mode"]) if action == "pause" else None)
                 c.schedule(0)
                 c.publish()
+        elif action == "automation":
+            found = [z for z in c.zones if z["name"] in msg["zones"]]
+            if len(found) != len(set(msg["zones"])) or not all(may(connection, z["lights"]) for z in found):
+                raise ValueError("Zone fehlt oder ist nicht freigegeben")
+            await room_switch.switch(c, msg["zones"], msg["active"], connection.user.id, lambda entities: may(connection, entities))
         elif action in ("scene", "scene_stop"):
             scene = studio.scene(key)
             if not scene or not scene["expose"] or not may(connection, studio.scene_lights(key)):

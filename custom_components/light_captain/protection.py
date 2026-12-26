@@ -89,7 +89,8 @@ async def apply(controller, z, r, clock):
             del r["incident"]
             r.update(owned=False, late=None, level=None, paused=z["auto"], priority="Pause" if z["auto"] else "Bereit",
                      hold="Manuell", reason="Zusatzlicht beendet" + (" · Pause" if z["auto"] else ""),
-                     pause=max(r.get("pause", 0), clock + 60*z["pauseMinutes"]) if z["auto"] else 0)
+                     pause=max(r.get("pause", 0), clock + 60*z["pauseMinutes"]) if z["auto"] else 0,
+                     calm=clock + 60*z["pauseMinutes"] if z["auto"] else 0)
             return True
         return False
 

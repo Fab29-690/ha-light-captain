@@ -1,3 +1,15 @@
+# 1.9.0 · Bewegungsautomatik je Raum
+
+- **Neu:** Auf jeder Raumkachel der Übersicht schaltest du die Bewegungsautomatik dieses Raumes aus und wieder ein. Ausgeschaltet geht das Licht dort nur noch von Hand an und aus, bis du wieder einschaltest, auch nach einem Neustart. Licht, das gerade an ist, bleibt an.
+- Auf der Raumseite steht derselbe Schalter unter „Automatik in diesem Raum“. Hat der Raum mehrere Zonen, schaltest du sie dort auch einzeln.
+- Sperrt eine Regel den Raum, solange ein Helfer wie „Bewegungsmelder Wohnzimmer“ aus ist, steht das auf der Kachel. Einschalten schaltet den Helfer mit ein.
+- Räume im Probelauf haben noch keinen Schalter, weil dort nichts von selbst schaltet. „Scharf stellen“ steht jetzt direkt auf der Raumseite.
+- Hast du die Übersicht für andere Benutzer freigegeben, sehen sie den Schalter ebenfalls. Bedienen können sie ihn nur für Leuchten, die sie steuern dürfen.
+- Eine ausgeschaltete Zone bleibt aus, wenn du ihre Leuchten änderst. Bisher lief sie danach wieder los.
+- **Behoben:** Schaltet eine Automation wie „Leaving Home“ das Licht aus, weil alle gegangen sind, zählt das nicht mehr als Handbetrieb. Kommt jemand zurück, geht das Licht sofort wieder von selbst an. Bisher blieb es bis zu 60 Minuten aus.
+- Eine Pause, die vor dem Weggehen lief, endet dabei ebenfalls. Eigene Regeln für die Rückkehr zur Automatik gelten weiter, und ein ausgeschalteter Raum bleibt ausgeschaltet.
+- **Captain Connect:** keine neuen oder geänderten Felder. Einen ausgeschalteten Raum zeigt 3D Captain als „Automatik aus“ und nicht mehr als „Von Hand eingestellt“. Solange ein Raum ausgeschaltet oder pausiert ist, bittet Light Captain Shutter Captain dort nicht mehr um Tageslicht. 3D Captain, Heating Captain und Shutter Captain brauchen keine Anpassung.
+
 # 1.8.0 · Urlaub mit Rückkehr
 
 - **Neu:** Der Hausmodus auf der Übersicht zeigt, wann du aus dem Urlaub zurückkommst. Administratoren und Benutzer, die den Hausmodus wählen dürfen, tragen Tag und Uhrzeit dort ein oder ändern sie. Gespeichert wird in 3D Captain, es gilt für das ganze Haus.

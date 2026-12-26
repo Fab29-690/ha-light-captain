@@ -10,6 +10,8 @@ Gesendet werden lighting.state, lighting.brightness, room.occupancy, room.illumi
 
 `light_captain/connect_deviations` liefert Administratoren die Abweichungen und speichert mit signature und accepted eine Bestätigung in den Optionen unter connectAccepted. Ohne freigegebene Zone wird nichts gelesen oder verglichen.
 
+Ab 1.9.0: Ist die Automatik eines Raumes ausgeschaltet, meldet `light_captain/studio_scenes` für ihn `automation` „manual“ und kein `override`. Während einer Pause entfällt `shutter.recommendation`. Felder, Werte und Version bleiben gleich.
+
 Ab 1.8.0: 3D Captain ab 1.40.0 kann im Block `house` das optionale Feld `until` senden, die Rückkehr aus dem Urlaub in UTC. Light Captain zeigt sie an und sendet sie zurück, wenn es den Urlaub übernommen hat. Das Licht ändert sich dadurch nicht. Ältere Versionen überlesen das Feld, die Version bleibt 3.1.
 
 ## Captain Connect 3.0

@@ -55,6 +55,9 @@
     "presence": "on",
     "lux": 80.0,
     "watts": 12.0,
+    "motion": {
+     "on": true
+    },
     "protection": {
      "blocked": false
     },
@@ -72,6 +75,7 @@
     "presence": null,
     "lux": null,
     "watts": null,
+    "motion": null,
     "protection": {
      "blocked": false
     },
@@ -276,6 +280,9 @@
     "presence": "on",
     "lux": 80.0,
     "watts": 12.0,
+    "motion": {
+     "on": true
+    },
     "protection": {
      "blocked": false
     },
@@ -293,6 +300,7 @@
     "presence": null,
     "lux": null,
     "watts": null,
+    "motion": null,
     "protection": {
      "blocked": false
     },
